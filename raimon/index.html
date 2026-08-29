@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proyecto Raimon — Carlos Botiz</title>
+  <meta name="description" content="Un draft de fútbol con 4.726 jugadores en Roblox: cómo está hecho, qué decisiones lo definen y qué números hay detrás de cada una." />
+  <meta property="og:title" content="Proyecto Raimon" />
+  <meta property="og:description" content="Cuatro cartas, te quedas una, catorce veces. Lo que decide la partida no es la media, es la química." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://botizlab.github.io/raimon/" />
+  <meta property="og:image" content="https://botizlab.github.io/assets/raimon/portada.jpg" />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../css/styles.css?v=15" />
+
+  <!-- Estilos propios de esta página. Van aquí y no en styles.css porque solo
+       los usa la ficha del proyecto: la hoja compartida no tiene por qué
+       cargar con la galería ni con los bloques de cifras. -->
+  <style>
+    .volver {
+      display: inline-flex; align-items: center; gap: 7px;
+      color: var(--faint); font-size: 13px; font-weight: 600;
+      text-decoration: none; margin-bottom: 18px;
+    }
+    .volver:hover { color: var(--accent); }
+
+    .portada { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #000; }
+    .portada img { display: block; width: 100%; height: auto; }
+
+    .ficha-head h1 { font-size: 26px; letter-spacing: -.02em; margin-bottom: 4px; }
+    .ficha-head .sub { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .03em; }
+    .ficha-head p { color: var(--muted); margin-top: 12px; }
+
+    /* Cada apartado del proceso es una caja: se lee de una en una y se puede
+       saltar la que no interese sin perder el hilo. */
+    .bloque { margin-bottom: 16px; }
+    .bloque h3 { font-size: 16px; font-weight: 800; letter-spacing: -.01em; margin-bottom: 8px; }
+    .bloque p { color: var(--muted); font-size: 14.5px; margin-bottom: 10px; }
+    .bloque p:last-child { margin-bottom: 0; }
+    .bloque b { color: var(--text); font-weight: 700; }
+
+    /* Los números medidos, destacados: son la prueba de que la decisión no se
+       tomó a ojo, así que merecen no estar enterrados en el párrafo. */
+    .cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0 4px; }
+    .cifra {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 11px 13px;
+    }
+    .cifra .num { display: block; font-size: 19px; font-weight: 800; color: var(--accent); letter-spacing: -.02em; }
+    .cifra .pie { display: block; font-size: 11.5px; color: var(--faint); line-height: 1.45; margin-top: 3px; }
+
+    .lista { list-style: none; margin: 4px 0 0; }
+    .lista li {
+      color: var(--muted); font-size: 14.5px; padding: 9px 0 9px 15px;
+      border-top: 1px solid var(--border); position: relative;
+    }
+    .lista li:first-child { border-top: 0; padding-top: 2px; }
+    .lista li::before {
+      content: ""; position: absolute; left: 0; top: 18px;
+      width: 5px; height: 5px; border-radius: 1px; background: var(--accent); opacity: .55;
+    }
+    .lista li:first-child::before { top: 11px; }
+    .lista b { color: var(--text); font-weight: 700; }
+
+    .galeria { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .galeria figure { margin: 0; }
+    .galeria img {
+      display: block; width: 100%; height: auto;
+      border-radius: 9px; border: 1px solid var(--border); background: #000;
+    }
+    .galeria figcaption { color: var(--faint); font-size: 11.5px; margin-top: 6px; line-height: 1.5; }
+    .galeria .ancha { grid-column: 1 / -1; }
+
+    .pantallas { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .pantallas img {
+      display: block; width: 100%; height: auto;
+      border-radius: 9px; border: 1px solid var(--border); background: #000;
+    }
+    .pantallas figcaption { color: var(--faint); font-size: 11.5px; margin-top: 6px; line-height: 1.5; }
+    .pantallas figure { margin: 0; }
+
+    @media (max-width: 620px) {
+      .galeria { grid-template-columns: 1fr; }
+      .ficha-head h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="mono" href="/" aria-label="Inicio">N<i>C</i>B</a>
+      <div class="nav-derecha">
+        <div class="nav-links" id="navLinks">
+          <a href="/#proyectos">Proyectos</a>
+          <a href="/#contacto">Contacto</a>
+        </div>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menú" aria-expanded="false">≡</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="lados" aria-hidden="true">
+    <div class="lado lado-izq"><span class="cinta"></span></div>
+    <div class="lado lado-der"><span class="cinta"></span></div>
+  </div>
+
+  <main class="wrap">
+
+    <a class="volver" href="/#proyectos">← Proyectos</a>
+
+    <!-- Portada y qué es -->
+    <section class="card reveal ficha-head">
+      <div class="portada">
+        <img src="../assets/raimon/portada.jpg" alt="Proyecto Raimon" />
+      </div>
+      <div style="margin-top:18px">
+        <p class="sub">ROBLOX · EN PRUEBAS</p>
+        <h1>Proyecto Raimon</h1>
+        <p>
+          Un draft de fútbol de anime. Te reparte cuatro cartas de un catálogo de <b>4.726
+          jugadores</b>, te quedas una, y así catorce veces hasta tener el once. No hay repeticiones
+          y no se puede volver atrás.
+        </p>
+        <p>
+          El objetivo cabe en una frase: <b>que la decisión difícil no sea «cuál tiene más media»,
+          sino «cuál encaja»</b>. Todo lo demás del juego existe para sostener eso.
+        </p>
+        <ul class="datos">
+          <li>Luau</li>
+          <li>Servidor autoritativo</li>
+          <li>DataStore</li>
+          <li>9 idiomas</li>
+          <li>Gamepasses</li>
+        </ul>
+        <div class="acciones">
+          <a class="btn btn-primary" href="https://www.roblox.com/games/106293508053428/" target="_blank" rel="noopener">Jugar</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reparto de trabajo -->
+    <section class="card bloque reveal">
+      <h3>Hecho entre dos</h3>
+      <p>
+        El proyecto es de Droxxo y mío. <b>El instituto, el estadio y el mundo entero son suyos</b>:
+        el recinto con su dojo, la piscina, el torii, el cohete y una torre de acero de setecientos
+        studs. Yo llevo el juego que pasa dentro — el draft, la química, la economía, la interfaz, el
+        servidor y los datos — y el sitio está publicado en su cuenta.
+      </p>
+    </section>
+
+    <!-- La química -->
+    <section class="card bloque reveal">
+      <h3>La química es la idea entera</h3>
+      <p>
+        Al estilo de EA FC, con tres ejes: <b>club, universo y elemento</b>. Juntar jugadores que
+        comparten algo sube las estadísticas del once completo, así que un equipo bien engranado gana
+        a uno con mejor media.
+      </p>
+      <p>
+        La primera versión no funcionaba, y no se veía a ojo. La banda de calidad iba de 76 a 96, o
+        sea que daba por hecho que un draft normal llega a 90. Medido sobre partidas de verdad, la
+        realidad era otra:
+      </p>
+      <div class="cifras">
+        <div class="cifra"><span class="num">79,7</span><span class="pie">media del que ficha a lo loco</span></div>
+        <div class="cifra"><span class="num">81,6</span><span class="pie">media del que elige con cuidado</span></div>
+      </div>
+      <p>
+        Menos de dos puntos de diferencia, y los dos por debajo del suelo de la banda: <b>la escala
+        entera no estaba haciendo nada</b>. Se bajó a 76–90 y se movió el peso a la química, 0,30 la
+        media contra 0,50 la química. Con eso, veinte drafts sin pensar pagan 420 monedas y cinco
+        drafts cuidados pagan 526: jugar bien cinco veces renta más que jugar mal veinte.
+      </p>
+    </section>
+
+    <!-- Pantallas -->
+    <section class="card bloque reveal">
+      <h3>Las pantallas</h3>
+      <div class="pantallas">
+        <figure>
+          <img src="../assets/raimon/coleccion.jpg" alt="Pantalla de colección" loading="lazy" />
+          <figcaption>
+            La colección: 4.726 jugadores paginados, filtro por posición, orden por media o rareza, y
+            la barra de la derecha con los escudos de los clubes. Los 144 escudos son de verdad, no
+            iniciales sobre un color.
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="../assets/raimon/tienda.jpg" alt="Tienda del día" loading="lazy" />
+          <figcaption>
+            La tienda del día. Cuatro cartas, las mismas para todo el mundo, y se ven antes de
+            comprarlas: no hay sobres ni sorpresas.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Tienda diaria -->
+    <section class="card bloque reveal">
+      <h3>Una tienda diaria que no guarda nada</h3>
+      <p>
+        Las cuatro cartas del día no se sortean ni se escriben en ninguna base de datos: salen de dos
+        barajas fijas que se recorren en círculo con una semilla. El día número N da siempre las
+        mismas cuatro. Eso significa que <b>la tienda es idéntica en todos los servidores</b>, que
+        sobrevive a un reinicio y que no cuesta una sola escritura.
+      </p>
+      <p>
+        Y como el recorrido es cíclico y no aleatorio, los huecos son exactos por construcción, no
+        por suerte:
+      </p>
+      <div class="cifras">
+        <div class="cifra"><span class="num">24 días</span><span class="pie">en volver, si es un icono</span></div>
+        <div class="cifra"><span class="num">54 días</span><span class="pie">en volver, el resto</span></div>
+        <div class="cifra"><span class="num">400</span><span class="pie">días simulados para comprobarlo</span></div>
+      </div>
+    </section>
+
+    <!-- Servidor -->
+    <section class="card bloque reveal">
+      <h3>El servidor decide, el cliente pinta</h3>
+      <p>
+        El reparto de cartas, las tiradas de los cofres, los precios y quién puede jugar en cada
+        posición los decide el servidor. No es paranoia de manual: la primera versión de los cofres
+        tiraba el premio en el cliente, y eso convertía abrir un cofre en <b>escribir tu propio
+        saldo</b>.
+      </p>
+      <p>
+        Y el orden de las comprobaciones importa tanto como dónde están. Un fichaje gastaba la carta
+        pagada <b>antes</b> de seis validaciones: si fallaba la última, te habías quedado sin ella y
+        sin nada a cambio. Ahora se cobra al final, siempre, en el draft, en los rerolls y en la
+        tienda.
+      </p>
+    </section>
+
+    <!-- El proceso -->
+    <section class="card bloque reveal">
+      <h3>Cómo se trabaja: medir, no mirar</h3>
+      <p>
+        Casi todo lo que ha cambiado de sitio en este proyecto cambió porque alguien puso un número
+        encima, no porque «se viera raro». Cinco ejemplos reales:
+      </p>
+      <ul class="lista">
+        <li>
+          <b>Los cofres pagaban demasiado.</b> Medido: una vuelta a los dieciséis daba 1.924 monedas
+          en veinte minutos. La forma óptima de jugar pasaba a ser correr en círculos y no hacer
+          drafts. Ahora es una ronda al día de 12 a 32 monedas por cofre.
+        </li>
+        <li>
+          <b>El reroll dorado era demasiado fuerte.</b> Con el multiplicador a ×6 sacaba un 32% de
+          míticos. Bajado a ×3, y uno por draft como mucho.
+        </li>
+        <li>
+          <b>El brillo bajaba al abrir los menús</b>, pero solo en el juego de verdad, nunca en el
+          editor. Era una viñeta que tintaba el centro de la pantalla un 23% y no se quitaba jamás;
+          en el editor no se notaba porque el fallo de base de datos hace que la intro salga entera y
+          su fundido a negro tapaba la transición.
+        </li>
+        <li>
+          <b>Los rectángulos salían cortados</b> en cinco pantallas a la vez. Un contorno se dibuja
+          por fuera del marco y una lista que rueda recorta lo que se sale: 2 píxeles justos, en
+          catorce cajas. Arreglado en un solo sitio, y de catorce se pasó a cero.
+        </li>
+        <li>
+          <b>Las canciones sonaban a volúmenes distintos.</b> Entre la más alta y la más baja había
+          14,7 LUFS — la fuerte se oía cinco veces más. Igualadas las quince a −18 LUFS, quedan 0,3
+          de diferencia, que no la distingue nadie.
+        </li>
+      </ul>
+    </section>
+
+    <!-- Documentación -->
+    <section class="card bloque reveal">
+      <h3>Documentar siempre, y también lo que se tiró</h3>
+      <p>
+        El proyecto lleva un documento de <b>más de 3.300 líneas</b> que no explica qué hace el
+        código — eso ya se lee en el código — sino <b>por qué ese número y no otro</b>, qué se probó
+        antes y por qué se descartó.
+      </p>
+      <p>
+        Suena a burocracia y es justo lo contrario: la mitad de los arreglos de arriba salieron de
+        volver a leer por qué se había puesto un número, encontrar que la razón ya no valía, y
+        cambiarlo con criterio en vez de a tientas.
+      </p>
+    </section>
+
+    <!-- El mundo -->
+    <section class="card bloque reveal">
+      <h3>El recinto</h3>
+      <p>
+        El mundo es obra de Droxxo. Está aquí porque explica una decisión de diseño: los cofres
+        repartidos por el mapa existen para dar un motivo para recorrerlo, ya que hasta entonces el
+        juego entero pasaba dentro de un menú.
+      </p>
+      <div class="galeria">
+        <figure class="ancha">
+          <img src="../assets/raimon/campo.jpg" alt="El campo desde el aire" loading="lazy" />
+          <figcaption>El campo y el recinto desde arriba, con la torre al fondo.</figcaption>
+        </figure>
+        <figure>
+          <img src="../assets/raimon/instituto.jpg" alt="Fachada del instituto" loading="lazy" />
+          <figcaption>La fachada del instituto.</figcaption>
+        </figure>
+        <figure>
+          <img src="../assets/raimon/caseta.jpg" alt="La caseta del club" loading="lazy" />
+          <figcaption>La caseta del club. Junto a ella hay uno de los dieciséis cofres.</figcaption>
+        </figure>
+        <figure>
+          <img src="../assets/raimon/aparcamiento.jpg" alt="El aparcamiento y el cohete" loading="lazy" />
+          <figcaption>El aparcamiento, el parque y el cohete.</figcaption>
+        </figure>
+        <figure>
+          <img src="../assets/raimon/bus.jpg" alt="El autobús del equipo" loading="lazy" />
+          <figcaption>El autobús del equipo, con el monte al fondo.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Honestidad -->
+    <section class="card bloque reveal">
+      <h3>Lo que todavía no está</h3>
+      <p>
+        Tres agujeros de datos, medidos y no estimados. Están aquí porque son verdad y porque son lo
+        siguiente:
+      </p>
+      <ul class="lista">
+        <li><b>Técnicas.</b> Hay un catálogo de veinte y <b>ninguno</b> de los 4.726 personajes tiene una asignada.</li>
+        <li><b>Equipos.</b> Solo 1.448 de 4.726 (el 31%) tienen club, así que el eje «Equipo» de la química no existe para el 69% de las cartas. Es el que más duele, porque es uno de los tres que deciden el bonus.</li>
+        <li><b>Traducciones.</b> Español e inglés completos; quedan unos 130 textos sueltos en los otros siete idiomas.</li>
+        <li><b>Móvil.</b> La interfaz se escala sola y los cofres se abren con el botón táctil, pero no está probado a fondo.</li>
+      </ul>
+    </section>
+
+    <section class="card bloque reveal" style="text-align:center">
+      <div class="acciones" style="justify-content:center">
+        <a class="btn btn-primary" href="https://www.roblox.com/games/106293508053428/" target="_blank" rel="noopener">Jugar</a>
+        <a class="btn btn-ghost" href="/#proyectos">Ver los otros proyectos</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© <span id="year"></span> Carlos Botiz</span>
+      <span class="sello">BotizLab</span>
+    </div>
+  </footer>
+
+  <script src="../js/main.js?v=15"></script>
+  <script type="module">
+    // El muñeco de la barra, para que la ficha no parezca de otra web. La
+    // cuenta NO se monta aquí: arrastraría el SDK de Supabase entero por un
+    // botón que en una página de lectura no hace falta.
+    import { montarCorredor } from '../js/corredor.js?v=15';
+    montarCorredor('.nav-inner');
+  </script>
+</body>
+</html>

@@ -131,6 +131,8 @@ const ECOS = {
         'Ecografía de la pantorrilla con una colección entre gemelo y sóleo', [[160, 66, 'GEMELO'], [160, 120, 'HEMATOMA'], [160, 182, 'SÓLEO']]),
     higado: () => modoB('<path d="M0 0H320V120C250 110 190 150 120 190L0 220Z" fill="#76838a"/><path d="M96 168C120 118 196 92 252 112C292 128 290 176 250 196C190 220 110 214 96 168Z" fill="#59656b"/><path d="M136 164C156 138 206 126 236 140C252 152 240 176 210 182C176 190 140 186 136 164Z" fill="#b6c2c8"/><path d="M70 196C100 150 150 108 262 98C272 96 276 104 262 108C170 120 126 150 90 204Z" fill="#050708"/>',
         'Ecografía abdominal con líquido libre entre el hígado y el riñón', [[92, 92, 'HÍGADO'], [196, 170, 'RIÑÓN'], [248, 88, 'LÍQUIDO']]),
+    rinon: () => modoB('<path d="M0 0H320V60Q160 84 0 60Z" fill="#6d7a81"/><path d="M60 138C66 92 130 70 196 82C258 94 284 132 262 168C236 206 150 212 100 190C72 176 58 158 60 138Z" fill="#66727a"/><path d="M112 142C124 118 160 124 172 112C196 112 226 128 226 146C214 168 176 160 160 172C134 172 112 162 112 142Z" fill="#07090a"/><path d="M110 142C122 114 160 120 172 108C198 108 230 126 230 146C216 172 178 164 160 176C132 176 108 164 110 142Z" fill="none" stroke="#cbd5da" stroke-width="5"/>',
+        'Ecografía del riñón con las cavidades dilatadas', [[160, 72, 'RIÑÓN'], [170, 200, 'DILATADO']]),
     utero: () => modoB('<path d="M0 0H320V70Q160 96 0 70Z" fill="#6d7a81"/><path d="M60 128C64 92 150 78 196 96C226 110 222 148 190 158C140 172 64 168 60 128Z" fill="#8b979e"/><path d="M88 128Q140 112 192 124" stroke="#dfe6ea" stroke-width="5" fill="none"/><path d="M40 168C90 186 190 186 232 152C262 150 280 176 250 198C190 226 90 222 40 168Z" fill="#050708"/><circle cx="252" cy="122" r="25" fill="#a9b5bc"/><circle cx="252" cy="122" r="11" fill="#12181c"/>',
         'Ecografía del útero, vacío, con una masa a un lado y líquido libre', [[132, 108, 'ÚTERO VACÍO'], [254, 92, 'MASA'], [150, 204, 'LÍQUIDO']]),
     bazo: () => modoB('<path d="M30 60C110 20 236 34 286 92C300 120 270 150 214 158C130 166 40 140 30 60Z" fill="#84919a"/><path d="M96 190C120 168 200 164 226 184C214 220 116 226 96 190Z" fill="#59656b"/><path d="M52 66L270 128" stroke="#ffd34d" stroke-width="2" stroke-dasharray="6 5"/>',
@@ -159,10 +161,11 @@ const OTRAS = {
         return `<svg viewBox="0 0 320 186" role="img" aria-label="Líquido cefalorraquídeo ${turbio ? 'turbio' : 'claro'}"><rect width="320" height="186" fill="#d7e8ee"/>${tubo(72, turbio ? '#e6dfb4' : '#e4f5fb', turbio ? 'Turbio' : 'Claro')}${tubo(200, '#e4f5fb', 'Normal')}</svg>`;
     },
 
-    garganta: ({ placas }) => `<svg viewBox="0 0 320 220" role="img" aria-label="Garganta${placas ? ' con placas en las amígdalas' : ''}"><rect width="320" height="220" fill="#f0b9a0"/>
+    garganta: ({ placas, absceso }) => `<svg viewBox="0 0 320 220" role="img" aria-label="Garganta${placas ? ' con placas en las amígdalas' : absceso ? ' con el paladar abombado en un lado y la campanilla desviada' : ''}"><rect width="320" height="220" fill="#f0b9a0"/>
       <path d="M36 112C60 30 260 30 284 112C262 206 58 206 36 112Z" fill="#c95a5f" ${borde(6)}/><path d="M58 112C80 48 240 48 262 112C240 186 80 186 58 112Z" fill="#5c1d2a" ${borde()}/>
-      <path d="M74 76Q160 34 246 76L238 94Q160 62 82 94Z" fill="#fff" ${borde(3)}/><path d="M150 72Q160 126 170 72Z" fill="#e0707a" ${borde(3.5)}/>
+      <path d="M74 76Q160 34 246 76L238 94Q160 62 82 94Z" fill="#fff" ${borde(3)}/><path d="${absceso ? 'M168 72Q180 128 196 112Q206 98 194 72Z' : 'M150 72Q160 126 170 72Z'}" fill="#e0707a" ${borde(3.5)}/>
       <ellipse cx="108" cy="122" rx="25" ry="31" fill="#e2454f" ${borde()}/><ellipse cx="212" cy="122" rx="25" ry="31" fill="#e2454f" ${borde()}/>
+      ${absceso ? `<path d="M72 104C78 66 130 58 152 84C168 112 146 152 112 154C84 152 68 132 72 104Z" fill="#ea5560" ${borde()}/><path d="M92 92Q112 74 134 88" stroke="#ffb3b3" stroke-width="6" stroke-linecap="round" fill="none"/>` : ''}
       ${placas ? `<g fill="#fff6d6" ${borde(2)}><circle cx="102" cy="108" r="6"/><circle cx="116" cy="122" r="7"/><circle cx="103" cy="137" r="5"/><circle cx="206" cy="110" r="7"/><circle cx="220" cy="126" r="6"/><circle cx="207" cy="138" r="5"/></g>` : ''}
       <path d="M88 172C104 140 216 140 232 172C206 186 114 186 88 172Z" fill="#f08a8f" ${borde()}/></svg>`,
 
@@ -184,6 +187,14 @@ const OTRAS = {
 
     tobillo: ({ piel = '#f3c9a9' }) => `<svg viewBox="0 0 320 220" role="img" aria-label="Tobillo hinchado por fuera"><defs><filter id="to"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="320" height="220" fill="#bfe0d8"/><path d="M96 -10C98 50 92 96 80 122C66 152 72 186 100 190H268C290 188 288 162 264 152C220 138 186 122 178 90C172 60 174 20 174 -10Z" fill="${piel}" ${borde(6)}/><ellipse cx="138" cy="138" rx="34" ry="24" fill="#b0567a" opacity=".6" filter="url(#to)"/><path d="M118 112Q136 98 154 114" fill="none" ${borde(4)}/><path d="M250 166v14M262 166v14M238 165v12" ${borde(3)}/></svg>`,
 
+    // De frente. El peroné queda por fuera, roto por encima del tobillo y desplazado
+    'rx-tobillo': () => `<svg viewBox="0 0 320 290" class="img-placa" role="img" aria-label="Radiografía de tobillo con el peroné roto y desplazado"><defs><filter id="rt"><feGaussianBlur stdDeviation="1"/></filter><filter id="ru"><feGaussianBlur stdDeviation="6"/></filter></defs><rect width="320" height="290" fill="#07090b"/>
+      <path d="M92 -10C88 90 74 150 76 196C82 256 120 290 160 290C214 290 246 256 244 200C240 150 226 90 224 -10Z" fill="#39454c" filter="url(#ru)"/>
+      <g filter="url(#rt)" fill="#cfd9dd" stroke="#f2f6f7" stroke-width="3" stroke-linejoin="round"><path d="M142 -10L146 120C142 150 134 168 136 186H196C198 206 206 222 216 220C226 204 214 168 204 120L198 -10Z"/>
+      <path d="M104 -10L110 92L118 108L126 84L122 -10Z"/><path d="M97 124L108 112L116 128C118 160 122 190 120 222C112 234 98 226 96 206C92 176 92 150 97 124Z"/>
+      <path d="M134 206C150 196 182 196 200 204C206 222 204 240 194 250H138C128 238 128 220 134 206Z"/></g>
+      <path d="M166 -10V150" stroke="#8c989e" stroke-width="18" opacity=".45" filter="url(#rt)"/><path d="M54 92L94 112" stroke="#ffd34d" stroke-width="2.500"/><text x="14" y="86" font-family="monospace" font-size="13" font-weight="700" fill="#ffd34d">FRACTURA</text><text x="292" y="32" text-anchor="end" fill="#fff" font-family="monospace" font-size="18" font-weight="700">D</text></svg>`,
+
     'rx-mano': () => {
         const h = (x1, y1, x2, y2, g) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke-width="${g}"/>`;
         // Metacarpo y falanges de cada dedo, del pulgar al meñique
@@ -196,11 +207,11 @@ const OTRAS = {
           <text x="22" y="32" fill="#fff" font-family="monospace" font-size="18" font-weight="700">D</text></svg>`;
     },
 
-    'tc-abdomen': ({ higado }) => `<svg viewBox="0 0 320 250" class="img-placa" role="img" aria-label="TC de abdomen${higado ? ' con una laceración en el hígado' : ''}"><defs><filter id="ta"><feGaussianBlur stdDeviation="1.6"/></filter></defs><rect width="320" height="250" fill="#050607"/><g filter="url(#ta)">
+    'tc-abdomen': ({ rinon }) => `<svg viewBox="0 0 320 250" class="img-placa" role="img" aria-label="TC de abdomen${rinon ? ' con una laceración en el riñón derecho y un hematoma alrededor' : ''}"><defs><filter id="ta"><feGaussianBlur stdDeviation="1.6"/></filter></defs><rect width="320" height="250" fill="#050607"/><g filter="url(#ta)">
       <ellipse cx="160" cy="126" rx="146" ry="108" fill="#4a545a"/><ellipse cx="160" cy="126" rx="132" ry="95" fill="#20272b"/>
       <path d="M42 96C60 46 140 36 190 60C200 78 170 96 158 112C150 150 110 190 70 180C40 164 32 130 42 96Z" fill="#98a4ab"/><path d="M206 62C240 56 262 84 254 108C236 122 208 108 200 90Z" fill="#5b666c"/><path d="M252 118C278 120 280 160 258 178C244 170 240 136 252 118Z" fill="#a4b0b7"/>
       <ellipse cx="112" cy="184" rx="20" ry="15" fill="#c3cdd2"/><ellipse cx="212" cy="184" rx="20" ry="15" fill="#c3cdd2"/><circle cx="168" cy="146" r="10" fill="#eef3f5"/><ellipse cx="148" cy="148" rx="9" ry="7" fill="#a9b5bb"/>
       <path d="M140 170C146 158 178 158 184 170C186 188 172 196 162 214C152 196 138 188 140 170Z" fill="#f4f7f8"/><circle cx="162" cy="188" r="6" fill="#20272b"/>
-      ${higado ? '<path d="M58 118L84 108L96 120L118 112L106 130L124 142L98 138L82 150L80 132Z" fill="#262d31"/><path d="M42 100C34 130 42 164 70 182C52 180 28 160 30 124C30 112 34 104 42 100Z" fill="#30393e"/>' : ''}</g>
-      <text x="18" y="30" fill="#fff" font-family="monospace" font-size="18" font-weight="700">D</text></svg>`
+      ${rinon ? '<path d="M76 190C76 162 104 152 130 162C150 172 148 206 124 218C98 226 76 214 76 190Z" fill="#69757c"/><path d="M94 180C98 168 122 168 130 178C134 192 124 200 112 199C100 198 92 190 94 180Z" fill="#c3cdd2"/><path d="M90 196L104 186L110 190L120 178L118 191L126 196L110 197L100 204Z" fill="#39444a"/>' : ''}</g>
+      ${rinon ? '<path d="M60 224L92 204" stroke="#ffd34d" stroke-width="2.500"/><text x="18" y="240" font-family="monospace" font-size="13" font-weight="700" fill="#ffd34d">HEMATOMA</text>' : ''}<text x="18" y="30" fill="#fff" font-family="monospace" font-size="18" font-weight="700">D</text></svg>`
 };

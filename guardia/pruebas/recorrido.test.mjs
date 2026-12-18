@@ -8,7 +8,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { CATALOGO, EQUIPO } from '../js/catalogo.js';
 import { CASOS } from '../js/casos/indice.js';
 import { nuevaPartida, hacer, cerrar, puntuar, apariencia, constantes } from '../js/motor.js';
-import { progresoNuevo, siguiente, materialNuevo, conGuia, pasoDeGuia, apuntar, cola, fundir, reiniciado } from '../js/recorrido.js';
+import { progresoNuevo, siguiente, materialNuevo, conGuia, pasoDeGuia, apuntar, cola, fundir, reiniciado, conSecuela } from '../js/recorrido.js';
 import { avatar } from '../js/avatar.js';
 import { imagen } from '../js/imagenes.js';
 import { hayEscena } from '../js/escenas.js';
@@ -52,7 +52,8 @@ test('siguiendo las guías se llega al final con tres estrellas y sin usar nada 
 
 for (const c of paquete.casos) {
     test(`${c.id}: tiene solución, y con ella salen tres estrellas`, () => {
-        const equipo = ['orina', 'rx', ...paquete.equipo];
+        // Quien vuelve lo hace después del neumotórax, que trae lo de críticos
+        const equipo = ['orina', 'rx', ...paquete.equipo, ...(c.vuelve ? ['criticos', ...(c.estrena || [])] : [])];
         const destino = Object.keys(c.destinos).find((d) => c.destinos[d].bien);
         const { p } = jugar(c, soluciones[c.id], destino, equipo);
         assert.equal(p.estrellas, 3, JSON.stringify(p.partes));
@@ -72,8 +73,7 @@ for (const c of paquete.casos) {
         }
         for (const k of c.claves) assert.ok(JSON.stringify([c.preguntas, c.exploracion, c.pruebas, c.tratamientos]).includes(`{"id":"${k.id}","tipo":"bien"}`), k.id);
         assert.ok(c.diagnosticos.some((d) => d.id === c.diagnostico));
-        // Hemodinámica llegó después: ahí vale la respuesta general
-        for (const d of CATALOGO.destinos.filter((x) => x.id !== 'hemodinamica')) assert.ok(c.destinos[d.id], `falta decir qué pasa con ${d.id}`);
+        for (const d of CATALOGO.destinos) assert.ok(c.destinos[d.id], `falta decir qué pasa con ${d.id}`);
     });
 }
 
@@ -159,4 +159,31 @@ test('reiniciar borra el progreso, y otra copia vieja no lo resucita', () => {
     assert.deepEqual(fundir(cero, sigue).resueltos, ['b']);
     assert.deepEqual(fundir(null, sigue).resueltos, ['b']);
     assert.ok(reiniciado(cero, 50).reinicio > cero.reinicio, 'un reloj atrasado no lo estropea');
+});
+
+test('el que va último va último, y quien vuelve lo hace después, repartido y solo si se curó', () => {
+    const propios = [...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `p${n}`, ultimo: n === 3 })), ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `v${n}`, vuelve: `p${n}`, estrena: ['ecg'] }))];
+    const n = CASOS.filter((c) => c.practicas).length;
+    for (let i = 0; i < 40; i++) {
+        const p = progresoNuevo();
+        const ids = cola(p, CASOS, propios).map((c) => c.id);
+        assert.equal(ids[n + 5], 'p3');
+        assert.equal(ids.length, new Set(ids).size);
+        assert.equal(ids.length, CASOS.length + 12);
+        for (let k = 1; k < ids.length; k++) assert.ok(!(ids[k][0] === 'v' && ids[k - 1][0] === 'v' && k < n + 6 + (CASOS.length - n)), 'dos regresos seguidos');
+        for (let k = 1; k <= 6; k++) assert.ok(ids.indexOf(`v${k}`) > ids.indexOf('p3'));
+    }
+    // Entera, fallando a uno a propósito: su regreso espera
+    const p = progresoNuevo(), vistos = [];
+    for (let i = 0; i < CASOS.length + 11; i++) {
+        const c = siguiente(p, CASOS, propios);
+        if (c.vuelve) assert.ok(p.resueltos.includes(c.vuelve), `${c.id} llega antes de curarse`);
+        vistos.push(c.id);
+        apuntar(p, c, 'cerrado', c.id === 'p1' && vistos.filter((x) => x === 'p1').length === 1 ? 100 : 900, c.id === 'p1' && vistos.filter((x) => x === 'p1').length === 1 ? 0 : 3);
+    }
+    assert.ok(vistos.indexOf('v1') === -1 || vistos.lastIndexOf('p1') < vistos.indexOf('v1'));
+    assert.deepEqual(materialNuevo(progresoNuevo(), propios[6], propios, ['tc']), ['ecg']);
+    assert.ok(conSecuela({ ...progresoNuevo(), mejores: { p1: 700 } }, propios[6]));
+    assert.ok(!conSecuela({ ...progresoNuevo(), mejores: { p1: 900 } }, propios[6]));
+    assert.ok(nuevaPartida(CASOS[0], true).hechos.has('secuela'));
 });

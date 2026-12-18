@@ -58,19 +58,26 @@ export function fundir(a, b) {
     };
 }
 
-/** Todos los casos, en el orden en que le tocan a esta persona. */
+/**
+ * Todos los casos, en el orden en que le tocan a esta persona. Los de la
+ * cuenta van al azar, salvo el que lleve `ultimo`. Los que llevan `vuelve` son
+ * gente que regresa con otro problema: se reparten entre el resto.
+ */
 export function cola(p, casos, propios = []) {
-    const ids = propios.map((c) => c.id);
+    const primeros = propios.filter((c) => !c.vuelve);
+    const ids = primeros.map((c) => c.id);
     if (p.orden.length !== ids.length || ids.some((id) => !p.orden.includes(id))) p.orden = barajar(ids);
-    return [
-        ...casos.filter((c) => c.practicas),
-        ...p.orden.map((id) => propios.find((c) => c.id === id)),
-        ...casos.filter((c) => !c.practicas)
-    ];
+    const visitas = p.orden.map((id) => primeros.find((c) => c.id === id)).sort((a, b) => !!a.ultimo - !!b.ultimo);
+    const regresos = visitas.flatMap((v) => propios.filter((c) => c.vuelve === v.id));
+    const resto = casos.filter((c) => !c.practicas).flatMap((c, i) => (i % 2 ? [c, ...regresos.splice(0, 1)] : [c]));
+    return [...casos.filter((c) => c.practicas), ...visitas, ...resto, ...regresos];
 }
 
+/** Un regreso no llega hasta que la primera visita salió bien. */
+const puedeVenir = (p, c) => !c.vuelve || p.resueltos.includes(c.vuelve);
+
 export function siguiente(p, casos, propios = [], azar = Math.random) {
-    const todos = cola(p, casos, propios);
+    const todos = cola(p, casos, propios).filter((c) => puedeVenir(p, c));
     const falta = (c) => !p.resueltos.includes(c.id);
     const nuevo = todos.find((c) => falta(c) && !p.pendientes.includes(c.id)) || todos.find((c) => falta(c) && c.id !== p.ultimo) || todos.find(falta);
     if (nuevo) return nuevo;
@@ -78,10 +85,13 @@ export function siguiente(p, casos, propios = [], azar = Math.random) {
     return otros[Math.floor(azar() * otros.length)] || todos[0];
 }
 
+/** ¿Le quedó algo de la otra vez? Solo si no se trató del todo bien. */
+export const conSecuela = (p, caso) => !!caso.vuelve && (p.mejores[caso.vuelve] || 0) < 850;
+
 /** Las máquinas que llegan con este paciente y que aún no tenía. */
 export function materialNuevo(p, caso, propios = [], equipoPropio = []) {
     // Con los de la cuenta llega todo de golpe: una a una, darían la pista
-    const trae = propios.some((c) => c.id === caso.id) ? equipoPropio : caso.estrena || [];
+    const trae = propios.some((c) => c.id === caso.id) && !caso.vuelve ? equipoPropio : caso.estrena || [];
     return trae.filter((m) => !p.equipo.includes(m));
 }
 

@@ -42,12 +42,13 @@ export function apariencia(e) {
 /** A los niños y a la gente protegida no se les muere nadie: llega un relevo. */
 export const protegido = (caso) => caso.edad < 16 || !!caso.protegido;
 
-export function nuevaPartida(caso) {
+/** `secuela`: vuelve otro día y la primera vez no quedó bien del todo. */
+export function nuevaPartida(caso, secuela = false) {
     return {
         caso,
         minuto: 0,
         vida: caso.vida,
-        hechos: new Set(),     // lo que ya ha pasado: 'oxigeno', 'drenaje'…
+        hechos: new Set(secuela ? ['secuela'] : []), // lo que ya ha pasado: 'oxigeno', 'drenaje'…
         notas: new Map(),      // lo que saldrá en la ficha final, sin repetir
         registro: [],          // la historia clínica, en orden
         fin: null              // null | 'muerte' | 'relevo' | 'cerrado' | 'saltado'

@@ -6,7 +6,7 @@
 import { CASOS } from './casos/indice.js';
 import { CATALOGO, EQUIPO, TRIAJE, buscarAccion } from './catalogo.js';
 import { nuevaPartida, hacer, constantes, estado, cerrar, saltar, puntuar, apariencia, protegido } from './motor.js';
-import { siguiente, materialNuevo, conGuia, pasoDeGuia, apuntar, cola } from './recorrido.js';
+import { siguiente, materialNuevo, conGuia, conSecuela, pasoDeGuia, apuntar, cola } from './recorrido.js';
 import { progreso, propio, cuenta, companeras, buzon, sinLeer, verBuzon, hayPartidaSuelta, guardar, reiniciar, abrir } from './cuenta.js';
 import { acceso } from './acceso.js';
 import { correo } from './correo.js';
@@ -152,7 +152,8 @@ $('btnEmpezar').addEventListener('click', () => {
 
 async function llega(caso) {
     sonido.musica(false);
-    e = nuevaPartida(caso);
+    const secuela = conSecuela(progreso, caso);
+    e = nuevaPartida(caso, secuela);
     elegido = { diagnostico: null, destino: null };
     pestana = 'preguntas';
     tema = null;
@@ -169,7 +170,7 @@ async function llega(caso) {
     $('llTexto').textContent = t.texto;
     $('llNombre').textContent = caso.nombre;
     $('llDatos').textContent = `${anos(caso.edad)}\nDificultad: ${caso.dificultad} de 10`;
-    $('llMotivo').textContent = caso.llegada;
+    $('llMotivo').textContent = [caso.llegada, caso.recuerdo?.[secuela ? 'mal' : 'bien']].filter(Boolean).join(' ');
     $('llFoto').innerHTML = avatar(persona(), aspecto());
 
     await escena('llegada', 'Entra un paciente');

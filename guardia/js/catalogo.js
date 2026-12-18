@@ -63,6 +63,7 @@ export const CATALOGO = {
 
     exploracion: [
         { id: 'inspeccion', grupo: 'Todo el cuerpo', nombre: 'Aspecto general', min: 1, escena: 'lupa', normal: 'Buen aspecto general, bien hidratado.' },
+        { id: 'tension', grupo: 'Todo el cuerpo', nombre: 'Tensión, tumbado y de pie', min: 2, escena: 'lupa', normal: 'La tensión apenas cambia al ponerse de pie.' },
         { id: 'pulmon', grupo: 'Pecho', nombre: 'Auscultar los pulmones', min: 1, escena: 'fonendo', normal: 'Murmullo vesicular conservado, sin ruidos añadidos.' },
         { id: 'percusion', grupo: 'Pecho', nombre: 'Percutir el tórax', min: 1, escena: 'percutir', normal: 'Claridad pulmonar normal en ambos lados.' },
         { id: 'corazon', grupo: 'Pecho', nombre: 'Auscultar el corazón', min: 1, escena: 'fonendo', normal: 'Tonos rítmicos, sin soplos.' },
@@ -100,6 +101,7 @@ export const CATALOGO = {
         { id: 'amoxicilina', grupo: 'Por boca', nombre: 'Amoxicilina por boca', min: 1, escena: 'pastilla', normal: 'Empieza el antibiótico. Sin cambios.' },
         { id: 'fosfomicina', grupo: 'Por boca', nombre: 'Fosfomicina, un sobre', min: 1, escena: 'vaso', normal: 'Se bebe el sobre. Sin cambios.' },
         { id: 'azucar', grupo: 'Por boca', nombre: 'Zumo o glucosa por boca', min: 2, escena: 'vaso', normal: 'Se lo bebe. Sin cambios.' },
+        { id: 'colchicina', grupo: 'Por boca', nombre: 'Colchicina', min: 1, escena: 'pastilla', normal: 'Se la toma. Sin cambios.' },
 
         { id: 'frio', grupo: 'Cuidados', nombre: 'Frío, compresión y elevación', min: 2, escena: 'frio', normal: 'Le pones frío. Nada que bajar.' },
         { id: 'vendaje', grupo: 'Cuidados', nombre: 'Vendaje o férula', min: 4, escena: 'vendaje', normal: 'Queda inmovilizado. No hacía falta.' },
@@ -132,6 +134,7 @@ export const CATALOGO = {
 
         { id: 'aguja', equipo: 'criticos', grupo: 'Procedimientos', nombre: 'Descompresión torácica con aguja', min: 1, escena: 'aguja', opciones: PUNTOS_TORAX, pide: '¿Dónde pinchas?', mapa: true, normal: 'Pinchas y no sale aire.' },
         { id: 'drenaje', equipo: 'criticos', grupo: 'Procedimientos', nombre: 'Tubo de drenaje torácico', min: 8, escena: 'drenaje', opciones: PUNTOS_TORAX, pide: '¿Dónde lo colocas?', mapa: true, normal: 'Colocas el tubo. No drena nada.' },
+        { id: 'puncion', equipo: 'via', grupo: 'Procedimientos', nombre: 'Drenar un absceso con aguja', min: 5, escena: 'hisopo', normal: 'No hay ningún absceso que drenar.' },
         { id: 'sonda', equipo: 'via', grupo: 'Procedimientos', nombre: 'Sonda vesical', min: 4, escena: 'gotero', normal: 'Sale orina clara.' },
         { id: 'rcp', equipo: 'criticos', grupo: 'Procedimientos', nombre: 'Desfibrilar', min: 1, escena: 'descarga', normal: 'Le das una descarga estando consciente. Grita.' }
     ],

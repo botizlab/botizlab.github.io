@@ -49,15 +49,69 @@ export async function entrar(email, clave) {
 }
 
 /**
- * Registro. El nombre y el usuario van en los metadatos porque el disparador
- * de la base de datos los saca de ahí para crear el perfil.
+ * Entrar con el usuario o con el correo, lo que se escriba.
+ *
+ * Supabase solo entiende de correos. La función del servidor devuelve el de un
+ * usuario únicamente si la contraseña es la buena, así que no sirve para
+ * averiguar el correo de nadie.
  */
-export async function registrar(email, clave, nombre, usuario) {
+export async function entrarConUsuario(quien, clave) {
+    const q = String(quien || '').trim().replace(/^@/, '');
+    if (q.includes('@')) return entrar(q, clave);
+    const r = await llamar('guardia_correo', { p_usuario: q, p_clave: String(clave || '') });
+    if (r?.espera) throw new Error('Demasiados intentos seguidos. Espera 15 minutos.');
+    if (!r?.correo) throw new Error('Ese usuario o esa contraseña no son correctos.');
+    return entrar(r.correo, clave);
+}
+
+/** Se va a Google y vuelve a `volverA` con la sesión en la dirección. */
+export async function entrarConGoogle(volverA) {
+    const sb = await conectar();
+    sessionStorage.setItem('cuenta.google', '1');
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: volverA } });
+    if (error) throw new Error(traducir(error.message));
+}
+
+/**
+ * Recoge la sesión al volver de Google. Solo si se salió desde esta pestaña:
+ * si no, un enlace preparado podría meterte en la cuenta de otra persona.
+ *
+ * El enlace de confirmar el correo llega por el mismo sitio. Ese no abre
+ * sesión: devuelve 'confirmado' para avisar de que ya se puede entrar.
+ */
+export async function recogerGoogle() {
+    const datos = new URLSearchParams(location.hash.slice(1) || location.search);
+    const esperado = sessionStorage.getItem('cuenta.google');
+    sessionStorage.removeItem('cuenta.google');
+    // Los tokens no se quedan en la dirección ni en el historial
+    history.replaceState(null, '', location.pathname);
+    if (!esperado) return datos.get('type') === 'signup' ? 'confirmado' : null;
+    if (!datos.get('access_token')) throw new Error('No se ha podido entrar con Google. Inténtalo de nuevo.');
+    const sb = await conectar();
+    const { error } = await sb.auth.setSession({ access_token: datos.get('access_token'), refresh_token: datos.get('refresh_token') });
+    if (error) throw new Error(traducir(error.message));
+}
+
+/** Llama a una función de la base de datos con la sesión que haya. */
+export async function llamar(funcion, datos = {}) {
+    const sb = await conectar();
+    const { data, error } = await sb.rpc(funcion, datos);
+    if (error) throw new Error(traducir(error.message));
+    return data;
+}
+
+/**
+ * Registro. El nombre y el usuario van en los metadatos porque el disparador
+ * de la base de datos los saca de ahí para crear el perfil. `volverA` es la
+ * página a la que lleva el enlace del correo; tiene que estar en la lista de
+ * direcciones permitidas de Supabase.
+ */
+export async function registrar(email, clave, nombre, usuario, volverA) {
     const sb = await conectar();
     const { data, error } = await sb.auth.signUp({
         email: String(email || '').trim().toLowerCase(),
         password: String(clave || ''),
-        options: { data: { display_name: nombre || null, username: usuario || null } }
+        options: { data: { display_name: nombre || null, username: usuario || null }, ...(volverA && { emailRedirectTo: volverA }) }
     });
     if (error) throw new Error(traducir(error.message));
     // Con la verificación por correo activada no hay sesión hasta confirmar
@@ -118,6 +172,7 @@ function traducir(msg) {
     if (m.includes('email not confirmed')) return 'Te falta confirmar el correo. Mira tu bandeja de entrada, y la carpeta de spam.';
     if (m.includes('already registered') || m.includes('already been registered')) return 'Ya hay una cuenta con ese correo. Inicia sesión.';
     if (m.includes('password') && m.includes('at least')) return 'La contraseña necesita al menos 6 caracteres.';
+    if (m.includes('database error saving new user')) return 'Ese nombre de usuario ya está cogido. Prueba con otro.';
     if (m.includes('weak password')) return 'Esa contraseña es demasiado fácil. Ponle algo más largo.';
     if (m.includes('rate limit') || m.includes('too many') || m.includes('for security purposes')) {
         return 'Demasiados intentos seguidos. Espera un minuto.';

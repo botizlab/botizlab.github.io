@@ -1,0 +1,185 @@
+/**
+ * Los resultados que se miran: placa, electro y ecografía.
+ *
+ * Se dibujan según lo que tenga el paciente, no son fotos. Así no hay derechos
+ * de nadie de por medio, y cada hallazgo se puede poner o quitar.
+ *
+ * En la placa, como en las de verdad, la derecha del paciente queda a TU
+ * izquierda.
+ */
+
+export function imagen(datos) {
+    if (!datos) return '';
+    if (datos.tipo === 'torax') return placaTorax(datos);
+    if (datos.tipo === 'ecg') return tiraECG(datos);
+    if (datos.tipo === 'eco') return (ECOS[datos.modo] || ecografia)(datos);
+    return OTRAS[datos.tipo]?.(datos) || '';
+}
+
+let cuenta = 0;
+
+function placaTorax({ neumo, tension, drenaje, derrame, neumonia, cardiomegalia }) {
+    const n = ++cuenta;
+    // El mediastino se va al lado contrario del aire
+    const empuje = tension ? (neumo === 'der' ? 20 : -20) : 0;
+    const campo = {
+        der: 'M138 52C104 56 78 100 72 160C69 196 72 220 78 234C100 222 124 222 141 230Z',
+        izq: 'M182 52C216 56 242 100 248 160C251 196 248 224 242 240C222 228 204 226 190 232L179 150Z'
+    };
+    const costillas = [];
+    for (let i = 0; i < 8; i++) {
+        const y = 62 + i * 22, a = Math.min(34 + i * 10, 82);
+        costillas.push(`M152 ${y}C${150 - a * 0.5} ${y - 16} ${158 - a} ${y - 4} ${150 - a} ${y + 24}`);
+        costillas.push(`M168 ${y}C${170 + a * 0.5} ${y - 16} ${162 + a} ${y - 4} ${170 + a} ${y + 24}`);
+    }
+    // El pulmón colapsado queda pegado al hilio, con el borde visible
+    const munon = neumo === 'der'
+        ? 'M140 96C120 104 110 130 114 158C118 180 130 190 142 186Z'
+        : 'M180 96C200 104 210 130 206 158C202 180 190 190 178 186Z';
+
+    return `<svg viewBox="0 0 320 290" class="img-placa" role="img" aria-label="Radiografía de tórax">
+      <defs>
+        <radialGradient id="pl${n}" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#8d979f"/><stop offset="1" stop-color="#2a3238"/></radialGradient>
+        <filter id="bl${n}"><feGaussianBlur stdDeviation="2.2"/></filter>
+        <filter id="bm${n}"><feGaussianBlur stdDeviation="5"/></filter>
+        <clipPath id="cd${n}"><path d="${campo.der}"/></clipPath><clipPath id="ci${n}"><path d="${campo.izq}"/></clipPath>
+      </defs>
+      <rect width="320" height="290" fill="#07090b"/>
+      <path d="M128 18H192L196 40C244 46 282 66 294 108L288 290H32L26 108C38 66 76 46 124 40Z" fill="url(#pl${n})" filter="url(#bl${n})"/>
+      <g filter="url(#bl${n})">
+        <path d="${campo.der}" fill="${neumo === 'der' ? '#050607' : '#1c2429'}"/>
+        <path d="${campo.izq}" fill="${neumo === 'izq' ? '#050607' : '#1c2429'}"/>
+      </g>
+      ${['der', 'izq'].filter((l) => l !== neumo).map((l) => {
+          const d = l === 'der' ? -1 : 1, x = 160 + d * 22;
+          return `<g clip-path="url(#c${l[0]}${n})" stroke="#8b969d" stroke-width="2.4" opacity=".5" fill="none" filter="url(#bl${n})"><path d="M${x} 136q${d * 28} -30 ${d * 44} -56M${x} 142q${d * 34} -6 ${d * 62} -14M${x} 150q${d * 34} 12 ${d * 58} 34M${x} 156q${d * 18} 24 ${d * 30} 62"/></g>`;
+      }).join('')}
+      ${neumo ? `<path d="${munon}" fill="#66727a" filter="url(#bl${n})"/><path d="${munon}" fill="none" stroke="#dfe6ea" stroke-width="2"/>` : ''}
+      ${neumonia ? `<ellipse cx="${neumonia === 'der' ? 106 : 214}" cy="186" rx="30" ry="26" fill="#cfd8dc" opacity=".75" filter="url(#bm${n})" clip-path="url(#c${neumonia[0]}${n})"/>` : ''}
+      ${derrame ? `<path d="${derrame === 'der' ? 'M66 178Q96 206 142 204V244H66Z' : 'M254 178Q224 206 178 204V250H254Z'}" fill="#d6dde1" filter="url(#bl${n})"/>` : ''}
+      <path d="M${150 + empuje} 46H${170 + empuje}L${176 + empuje} 120C${214 + empuje + (cardiomegalia ? 22 : 0)} 150 ${222 + empuje + (cardiomegalia ? 22 : 0)} 200 ${206 + empuje} 232H${142 + empuje}C${134 + empuje} 200 ${138 + empuje} 150 ${146 + empuje} 120Z" fill="#dbe2e6" opacity=".92" filter="url(#bl${n})"/>
+      <path d="M156 20V286" stroke="#f4f7f8" stroke-width="13" opacity=".3"/>
+      <path d="M${157 + empuje * 0.6} 22C${157 + empuje * 0.6} 60 ${158 + empuje} 80 ${158 + empuje} 108" stroke="#12181c" stroke-width="8" fill="none" opacity=".75"/>
+      <g stroke="#eef3f5" stroke-width="5.5" fill="none" opacity=".36">${costillas.map((d) => `<path d="${d}"/>`).join('')}</g>
+      <path d="M148 52C120 40 84 46 56 60M172 52C200 40 236 46 264 60" stroke="#f4f7f8" stroke-width="9" stroke-linecap="round" fill="none" opacity=".75"/>
+      <path d="M70 234C92 214 124 214 146 234M188 238C206 222 230 224 250 242" stroke="#e7edf0" stroke-width="6" fill="none" opacity=".75"/>
+      ${drenaje ? `<path d="${drenaje === 'der' ? 'M34 206C70 190 104 150 118 78' : 'M286 206C250 190 216 150 202 78'}" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>` : ''}
+      <text x="22" y="32" fill="#fff" font-family="monospace" font-size="18" font-weight="700">D</text>
+    </svg>`;
+}
+
+function tiraECG({ fc = 75, st = 0, irregular = false }) {
+    const paso = Math.max(26, Math.round(60 / fc * 62));
+    let d = 'M0 70', x = 0, i = 0;
+    while (x < 330) {
+        const p = irregular ? paso * (0.7 + ((i * 37) % 10) / 14) : paso;
+        const k = Math.min(1, p / 50);
+        d += ` l${5 * k} 0 ${irregular ? '' : `q${3 * k} -9 ${6 * k} 0`} l${4 * k} 0 l2 6 l4 -50 l4 60 l3 ${-16 - st} q${6 * k} ${-12} ${14 * k} ${st}`;
+        x += p; i++;
+        d += ` L${x} 70`;
+    }
+    return `<svg viewBox="0 0 320 120" class="img-ecg" role="img" aria-label="Electrocardiograma a ${fc} latidos por minuto">
+      <defs><pattern id="cuad" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="#f0a9a4" stroke-width=".5"/></pattern>
+      <pattern id="cuadG" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="url(#cuad)"/><path d="M40 0H0V40" fill="none" stroke="#e57f78" stroke-width="1"/></pattern></defs>
+      <rect width="320" height="120" fill="#fff6f5"/><rect width="320" height="120" fill="url(#cuadG)"/>
+      <path class="trazo-ecg" pathLength="1" d="${d}" fill="none" stroke="#1c2733" stroke-width="2.2" stroke-linejoin="round"/>
+      <text x="8" y="16" font-family="monospace" font-size="12" font-weight="700" fill="#1c2733">II · ${fc} lpm</text></svg>`;
+}
+
+/** Azar con semilla: el ruido de la ecografía sale igual cada vez. */
+function semilla(s) {
+    return () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+}
+
+function ecografia({ modo = 'playa' }) {
+    const r = semilla(modo === 'barras' ? 77 : 41);
+    const barras = modo === 'barras';
+    let lineas = '', arena = '';
+    for (let y = 18; y < 100; y += 6) lineas += `<path d="M0 ${y}H320" stroke="#cfd8dc" stroke-width="${1 + r() * 2}" opacity="${0.25 + r() * 0.45}"/>`;
+    for (let i = 0; i < (barras ? 18 : 620); i++) {
+        arena += barras
+            ? `<path d="M0 ${112 + i * 6}H320" stroke="#cfd8dc" stroke-width="${1 + r() * 2}" opacity="${0.25 + r() * 0.45}"/>`
+            : `<circle cx="${(r() * 320).toFixed(0)}" cy="${(112 + r() * 106).toFixed(0)}" r="${(0.8 + r() * 1.6).toFixed(1)}" fill="#dfe7ea" opacity="${(0.2 + r() * 0.6).toFixed(2)}"/>`;
+    }
+    return `<svg viewBox="0 0 320 220" class="img-eco" role="img" aria-label="Ecografía pulmonar en modo M">
+      <rect width="320" height="220" fill="#060809"/>${lineas}${arena}
+      <path d="M0 105H320" stroke="#fff" stroke-width="5"/>
+      <text x="8" y="14" font-family="monospace" font-size="11" fill="#ffd34d">MODO M</text>
+      <text x="312" y="100" text-anchor="end" font-family="monospace" font-size="11" fill="#ffd34d">línea pleural</text></svg>`;
+}
+
+// ═══════════════════ Ecografías en modo B ═══════════════════
+
+const T = '#1c2733';
+const borde = (g = 4) => `stroke="${T}" stroke-width="${g}" stroke-linejoin="round" stroke-linecap="round"`;
+
+/** El abanico de la sonda, con grano, y encima lo que toque. */
+function modoB(dentro, texto, rotulos = []) {
+    const n = ++cuenta, r = semilla(1234);
+    let grano = '';
+    for (let i = 0; i < 700; i++) grano += `<ellipse cx="${(r() * 320).toFixed(0)}" cy="${(r() * 230).toFixed(0)}" rx="${(1 + r() * 3).toFixed(1)}" ry="1" fill="#fff" opacity="${(0.04 + r() * 0.2).toFixed(2)}"/>`;
+    return `<svg viewBox="0 0 320 230" class="img-eco" role="img" aria-label="${texto}"><defs><clipPath id="ab${n}"><path d="M112 8H208L306 178Q160 262 14 178Z"/></clipPath><filter id="eb${n}"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
+      <rect width="320" height="230" fill="#050708"/><g clip-path="url(#ab${n})"><rect width="320" height="230" fill="#39444a"/><g filter="url(#eb${n})">${dentro}</g>${grano}</g>
+      ${rotulos.map(([x, y, t]) => `<text x="${x}" y="${y}" font-family="monospace" font-size="12" font-weight="700" fill="#ffd34d" stroke="#050708" stroke-width="3" paint-order="stroke" text-anchor="middle">${t}</text>`).join('')}</svg>`;
+}
+const fibras = (y, alto, n) => Array.from({ length: n }, (_, i) => `<path d="M0 ${y + i * alto / n}Q160 ${y + i * alto / n + 7} 320 ${y + i * alto / n - 5}" stroke="#aebbc2" stroke-width="1.4" opacity=".5" fill="none"/>`).join('');
+
+const ECOS = {
+    playa: ecografia,
+    barras: ecografia,
+    gemelo: () => modoB(`<rect width="320" height="34" fill="#7d8a91"/>${fibras(40, 48, 7)}<path d="M0 92Q160 100 320 88" stroke="#e9eff2" stroke-width="4" fill="none"/><path d="M62 96C90 92 224 90 262 96C274 106 258 132 222 136C170 142 110 140 78 130C56 122 52 102 62 96Z" fill="#07090a"/><path d="M0 138Q160 152 320 134" stroke="#e9eff2" stroke-width="4" fill="none"/>${fibras(152, 70, 8)}`,
+        'Ecografía de la pantorrilla con una colección entre gemelo y sóleo', [[160, 66, 'GEMELO'], [160, 120, 'HEMATOMA'], [160, 182, 'SÓLEO']]),
+    higado: () => modoB('<path d="M0 0H320V120C250 110 190 150 120 190L0 220Z" fill="#76838a"/><path d="M96 168C120 118 196 92 252 112C292 128 290 176 250 196C190 220 110 214 96 168Z" fill="#59656b"/><path d="M136 164C156 138 206 126 236 140C252 152 240 176 210 182C176 190 140 186 136 164Z" fill="#b6c2c8"/><path d="M70 196C100 150 150 108 262 98C272 96 276 104 262 108C170 120 126 150 90 204Z" fill="#050708"/>',
+        'Ecografía abdominal con líquido libre entre el hígado y el riñón', [[92, 92, 'HÍGADO'], [196, 170, 'RIÑÓN'], [248, 88, 'LÍQUIDO']]),
+    bazo: () => modoB('<path d="M30 60C110 20 236 34 286 92C300 120 270 150 214 158C130 166 40 140 30 60Z" fill="#84919a"/><path d="M96 190C120 168 200 164 226 184C214 220 116 226 96 190Z" fill="#59656b"/><path d="M52 66L270 128" stroke="#ffd34d" stroke-width="2" stroke-dasharray="6 5"/>',
+        'Ecografía abdominal con el bazo aumentado de tamaño', [[168, 84, 'BAZO 15 cm'], [160, 198, 'RIÑÓN']])
+};
+
+// ═══════════════════ Lo que se ve de cerca y los aparatos pequeños ═══════════════════
+
+const OTRAS = {
+    garganta: ({ placas }) => `<svg viewBox="0 0 320 220" role="img" aria-label="Garganta${placas ? ' con placas en las amígdalas' : ''}"><rect width="320" height="220" fill="#f0b9a0"/>
+      <path d="M36 112C60 30 260 30 284 112C262 206 58 206 36 112Z" fill="#c95a5f" ${borde(6)}/><path d="M58 112C80 48 240 48 262 112C240 186 80 186 58 112Z" fill="#5c1d2a" ${borde()}/>
+      <path d="M74 76Q160 34 246 76L238 94Q160 62 82 94Z" fill="#fff" ${borde(3)}/><path d="M150 72Q160 126 170 72Z" fill="#e0707a" ${borde(3.5)}/>
+      <ellipse cx="108" cy="122" rx="25" ry="31" fill="#e2454f" ${borde()}/><ellipse cx="212" cy="122" rx="25" ry="31" fill="#e2454f" ${borde()}/>
+      ${placas ? `<g fill="#fff6d6" ${borde(2)}><circle cx="102" cy="108" r="6"/><circle cx="116" cy="122" r="7"/><circle cx="103" cy="137" r="5"/><circle cx="206" cy="110" r="7"/><circle cx="220" cy="126" r="6"/><circle cx="207" cy="138" r="5"/></g>` : ''}
+      <path d="M88 172C104 140 216 140 232 172C206 186 114 186 88 172Z" fill="#f08a8f" ${borde()}/></svg>`,
+
+    test: ({ positivo, nombre }) => `<svg viewBox="0 0 320 130" role="img" aria-label="Test ${positivo ? 'positivo' : 'negativo'}"><rect width="320" height="130" fill="#d7e8ee"/><rect x="30" y="26" width="260" height="78" rx="18" fill="#fff" ${borde(5)}/>
+      <rect x="112" y="46" width="112" height="38" rx="8" fill="#f3efe6" ${borde(3.5)}/><rect x="136" y="48" width="7" height="34" fill="#c2325a"/>${positivo ? '<rect x="184" y="48" width="7" height="34" fill="#c2325a"/>' : ''}
+      <ellipse cx="258" cy="65" rx="15" ry="11" fill="#f3d9d9" ${borde(3.5)}/><g font-size="14" font-weight="700" fill="${T}" text-anchor="middle"><text x="140" y="42">C</text><text x="188" y="42">T</text><text x="168" y="99" font-size="11">${nombre}</text></g></svg>`,
+
+    tira: ({ valores }) => {
+        const tono = { 'neg': '#f4e6b0', '+': '#d9b3cf', '++': '#b27bb0', '+++': '#8a4a96' };
+        return `<svg viewBox="0 0 320 ${24 + valores.length * 34}" role="img" aria-label="Tira de orina"><rect width="320" height="300" fill="#fff"/><rect x="26" y="-10" width="46" height="400" fill="#fbfbf7" ${borde()}/>
+          ${valores.map(([n, v], i) => `<rect x="33" y="${14 + i * 34}" width="32" height="24" fill="${tono[v]}" ${borde(2.5)}/><text x="92" y="${32 + i * 34}" font-size="17" fill="${T}">${n}</text><text x="298" y="${32 + i * 34}" text-anchor="end" font-size="17" font-weight="700" fill="${v === 'neg' ? '#55666f' : '#8a2f7a'}">${v === 'neg' ? 'negativo' : v}</text>`).join('')}</svg>`;
+    },
+
+    glucometro: ({ valor }) => `<svg viewBox="0 0 320 150" role="img" aria-label="Glucemia ${valor}"><rect width="320" height="150" fill="#d7e8ee"/><rect x="50" y="12" width="220" height="126" rx="28" fill="#3c4a54" ${borde(5)}/><rect x="76" y="30" width="168" height="90" rx="10" fill="${valor < 70 ? '#ffd9cf' : '#cfe8d8'}" ${borde()}/><text x="150" y="94" text-anchor="middle" font-size="58" font-weight="700" font-family="monospace" fill="${T}">${valor}</text><text x="214" y="94" text-anchor="middle" font-size="14" fill="${T}">mg/dl</text></svg>`,
+
+    pierna: ({ morada, piel = '#f3c9a9' }) => `<svg viewBox="0 0 320 230" role="img" aria-label="Pantorrilla${morada ? ' hinchada y con un gran hematoma' : ''}"><defs><filter id="mo"><feGaussianBlur stdDeviation="9"/></filter><clipPath id="pi"><path d="M112 -10C86 50 ${morada ? 78 : 92} 110 120 170L126 240H194L200 170C${morada ? 246 : 228} 110 232 50 208 -10Z"/></clipPath></defs><rect width="320" height="230" fill="#bfe0d8"/>
+      <g clip-path="url(#pi)"><rect width="320" height="230" fill="${piel}"/>${morada ? '<g filter="url(#mo)"><path d="M120 60C150 40 214 50 222 100C222 150 206 196 196 236H136C130 180 98 110 120 60Z" fill="#6a3d86"/><path d="M150 80C176 74 204 96 198 130C190 160 160 160 150 130Z" fill="#2f2352"/><path d="M120 190H200V236H120Z" fill="#8c7a3c" opacity=".7"/></g>' : ''}</g>
+      <path d="M112 -10C86 50 ${morada ? 78 : 92} 110 120 170L126 240H194L200 170C${morada ? 246 : 228} 110 232 50 208 -10Z" fill="none" ${borde(6)}/><path d="M158 70Q164 110 158 150" fill="none" ${borde(3)} opacity=".4"/></svg>`,
+
+    tobillo: ({ piel = '#f3c9a9' }) => `<svg viewBox="0 0 320 220" role="img" aria-label="Tobillo hinchado por fuera"><defs><filter id="to"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="320" height="220" fill="#bfe0d8"/><path d="M96 -10C98 50 92 96 80 122C66 152 72 186 100 190H268C290 188 288 162 264 152C220 138 186 122 178 90C172 60 174 20 174 -10Z" fill="${piel}" ${borde(6)}/><ellipse cx="138" cy="138" rx="34" ry="24" fill="#b0567a" opacity=".6" filter="url(#to)"/><path d="M118 112Q136 98 154 114" fill="none" ${borde(4)}/><path d="M250 166v14M262 166v14M238 165v12" ${borde(3)}/></svg>`,
+
+    'rx-mano': () => {
+        const h = (x1, y1, x2, y2, g) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke-width="${g}"/>`;
+        // Metacarpo y falanges de cada dedo, del pulgar al meñique
+        const dedos = [[118, 158, -34, -38, 0.8], [138, 146, -17, -52, 1], [156, 142, -2, -56, 1.06], [174, 146, 13, -51, 0.98], [190, 154, 26, -42, 0.8]];
+        return `<svg viewBox="0 0 320 290" class="img-placa" role="img" aria-label="Radiografía de mano y muñeca"><defs><filter id="rm"><feGaussianBlur stdDeviation="1"/></filter><filter id="rn"><feGaussianBlur stdDeviation="5"/></filter></defs><rect width="320" height="290" fill="#07090b"/>
+          <g stroke="#39454c" stroke-linecap="round" fill="none" filter="url(#rn)"><path d="M158 290V206" stroke-width="80"/><path d="M156 186L158 152" stroke-width="92"/>${dedos.map(([x, y, dx, dy]) => h(x, y, x + dx * 2.35, y + dy * 2.35, 25)).join('')}</g>
+          <g stroke="#dfe7ea" stroke-linecap="round" fill="none" filter="url(#rm)">${h(146, 292, 142, 212, 19)}${h(178, 292, 182, 216, 12)}
+          ${dedos.map(([x, y, dx, dy, k], i) => [[0, 0.95, 10], [1.1, 1.62, 9], ...(i ? [[1.74, 2.06, 7.5]] : []), [i ? 2.17 : 1.75, i ? 2.36 : 2.02, 6]].map(([a, b, g]) => h(x + dx * a, y + dy * a, x + dx * b, y + dy * b, g * k)).join('')).join('')}</g>
+          <g fill="#c9d4d9" stroke="#07090b" stroke-width="2" filter="url(#rm)"><ellipse cx="134" cy="192" rx="11" ry="15" transform="rotate(24 134 192)"/><ellipse cx="156" cy="196" rx="11" ry="10"/><ellipse cx="177" cy="196" rx="10" ry="11"/><ellipse cx="126" cy="170" rx="10" ry="8"/><ellipse cx="143" cy="166" rx="8" ry="9"/><ellipse cx="160" cy="172" rx="10" ry="14"/><ellipse cx="180" cy="174" rx="11" ry="12"/></g>
+          <text x="22" y="32" fill="#fff" font-family="monospace" font-size="18" font-weight="700">D</text></svg>`;
+    },
+
+    'tc-abdomen': ({ higado }) => `<svg viewBox="0 0 320 250" class="img-placa" role="img" aria-label="TC de abdomen${higado ? ' con una laceración en el hígado' : ''}"><defs><filter id="ta"><feGaussianBlur stdDeviation="1.6"/></filter></defs><rect width="320" height="250" fill="#050607"/><g filter="url(#ta)">
+      <ellipse cx="160" cy="126" rx="146" ry="108" fill="#4a545a"/><ellipse cx="160" cy="126" rx="132" ry="95" fill="#20272b"/>
+      <path d="M42 96C60 46 140 36 190 60C200 78 170 96 158 112C150 150 110 190 70 180C40 164 32 130 42 96Z" fill="#98a4ab"/><path d="M206 62C240 56 262 84 254 108C236 122 208 108 200 90Z" fill="#5b666c"/><path d="M252 118C278 120 280 160 258 178C244 170 240 136 252 118Z" fill="#a4b0b7"/>
+      <ellipse cx="112" cy="184" rx="20" ry="15" fill="#c3cdd2"/><ellipse cx="212" cy="184" rx="20" ry="15" fill="#c3cdd2"/><circle cx="168" cy="146" r="10" fill="#eef3f5"/><ellipse cx="148" cy="148" rx="9" ry="7" fill="#a9b5bb"/>
+      <path d="M140 170C146 158 178 158 184 170C186 188 172 196 162 214C152 196 138 188 140 170Z" fill="#f4f7f8"/><circle cx="162" cy="188" r="6" fill="#20272b"/>
+      ${higado ? '<path d="M58 118L84 108L96 120L118 112L106 130L124 142L98 138L82 150L80 132Z" fill="#262d31"/><path d="M42 100C34 130 42 164 70 182C52 180 28 160 30 124C30 112 34 104 42 100Z" fill="#30393e"/>' : ''}</g>
+      <text x="18" y="30" fill="#fff" font-family="monospace" font-size="18" font-weight="700">D</text></svg>`
+};

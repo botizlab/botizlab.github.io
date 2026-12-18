@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>De guardia: el médico eres tú</title>
+  <meta name="description" content="Un juego de urgencias. Llega el paciente, preguntas, exploras, pides pruebas y tratas. Lo que decidas tiene consecuencias." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#58bfe9" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/guardia.css?v=6" />
+  <link rel="stylesheet" href="css/escenas.css?v=4" />
+</head>
+<body>
+  <!-- La luz de los personajes. Va con tamaño cero y no con display:none, que la apagaría -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <radialGradient id="vol-bola" cx=".35" cy=".25" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".6" /><stop offset=".45" stop-color="#fff" stop-opacity="0" /><stop offset="1" stop-color="#1d4257" stop-opacity=".3" /></radialGradient>
+    <radialGradient id="vol-cara" cx=".42" cy=".34" r=".72"><stop offset="0" stop-color="#fff" stop-opacity=".34" /><stop offset=".5" stop-color="#fff" stop-opacity="0" /><stop offset="1" stop-color="#8a3b1e" stop-opacity=".3" /></radialGradient>
+    <linearGradient id="vol-pelo" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3" /><stop offset=".4" stop-color="#fff" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity=".2" /></linearGradient>
+    <linearGradient id="vol-ropa"><stop offset="0" stop-color="#1d4257" stop-opacity=".24" /><stop offset=".3" stop-color="#fff" stop-opacity=".22" /><stop offset=".6" stop-color="#fff" stop-opacity="0" /><stop offset="1" stop-color="#1d4257" stop-opacity=".26" /></linearGradient>
+  </defs></svg>
+  <div class="app" id="app">
+
+    <!-- ── Portada ── -->
+    <main class="pantalla portada" id="portada">
+      <div class="techo">
+        <button class="volver" id="btnCuenta" type="button" disabled>Entrar</button>
+      </div>
+      <div class="letrero">
+        <h1>De guardia</h1>
+      </div>
+      <p class="lema">Llega el paciente. Tú decides qué hacer, y lo que decidas tiene consecuencias.</p>
+      <div class="sala" id="sala" aria-hidden="true"></div>
+      <div class="mostrador">
+        <button class="boton grande" id="btnEmpezar" type="button" disabled>Empezar guardia</button>
+        <div class="canales" id="canales">
+          <button class="canal" id="btnMedico" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M4 21c0-5 3.500-7 8-7s8 2 8 7"/></svg><span>Tu médico</span></button>
+          <button class="canal" id="btnPacientes" type="button" hidden disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v17H6zM9 2h6v4H9zM9 11h6M9 15h6"/></svg><span>Pacientes</span></button>
+          <button class="canal" id="btnRanking" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v4M8 21h8M9 21c0-2 1-3 3-3s3 1 3 3"/></svg><span>Ranking</span></button>
+          <button class="canal" id="btnCorreo" type="button" hidden disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg><span>Correo</span><b class="globo" id="globo" hidden></b></button>
+          <button class="canal" id="btnCompaneras" type="button" hidden disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3.500"/><circle cx="17" cy="10" r="2.800"/><path d="M2 20c0-4 2.500-6 6-6s6 2 6 6M16 15c3.500-.5 6 1.500 6 5"/></svg><span id="nombreGente">Amistades</span></button>
+        </div>
+        <div class="pie">
+          <button class="redondo" id="btnSonidoPortada" type="button" aria-label="Sonido" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" /><path class="con" d="M16 9q3 3 0 6M18.500 6.500q6 5.500 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><path class="sin" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+          </button>
+          <div>
+            <time class="hora" id="hora"></time>
+            <p class="marca" id="marca"></p>
+          </div>
+          <a class="redondo" href="/" aria-label="Volver a los proyectos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></a>
+        </div>
+        <p class="aviso-juego">Es un juego para repasar. No sirve para tratar a nadie de verdad.</p>
+      </div>
+    </main>
+
+    <!-- ── Ficha de llegada ── -->
+    <main class="pantalla llegada" id="llegada" hidden>
+      <article class="pulsera" id="pulsera">
+        <header><span id="llTriaje"></span><b id="llTexto"></b></header>
+        <div class="pulsera-cuerpo">
+          <div class="pulsera-foto" id="llFoto"></div>
+          <div>
+            <h2 id="llNombre"></h2>
+            <p id="llDatos"></p>
+          </div>
+        </div>
+        <p class="pulsera-motivo" id="llMotivo"></p>
+        <button class="boton grande" id="btnAtender" type="button">Atender</button>
+      </article>
+    </main>
+
+    <!-- ── Consulta ── -->
+    <main class="pantalla consulta" id="consulta" hidden>
+      <section class="box" aria-label="Paciente">
+        <header class="barra">
+          <span class="chapa" id="chapa"></span>
+          <h2 id="coNombre"></h2>
+          <time class="reloj" id="reloj" aria-label="Minutos transcurridos"></time>
+          <button class="redondo" id="btnHistoria" type="button" aria-label="Ver la historia clínica">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17H6zM9 2h6v4H9zM9 11h6M9 15h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" /></svg>
+          </button>
+          <button class="redondo" id="btnSonido" type="button" aria-label="Sonido" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" /><path class="con" d="M16 9q3 3 0 6M18.500 6.500q6 5.500 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><path class="sin" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+          </button>
+        </header>
+        <div class="monitor" id="monitor">
+          <canvas id="onda" width="600" height="70" aria-hidden="true"></canvas>
+          <dl>
+            <div class="m-fc"><dt>Pulso</dt><dd id="vFc"></dd></div>
+            <div class="m-ta"><dt>Tensión</dt><dd id="vTa"></dd></div>
+            <div class="m-sat"><dt>SatO₂</dt><dd id="vSat"></dd></div>
+            <div class="m-fr"><dt>Resp.</dt><dd id="vFr"></dd></div>
+            <div class="m-temp"><dt>Temp.</dt><dd id="vTemp"></dd></div>
+          </dl>
+        </div>
+        <div class="cama" id="cama">
+          <div class="familiar" id="familiar" hidden></div>
+          <div class="paciente" id="paciente"></div>
+          <div class="doctora" id="doctora" hidden></div>
+          <p class="bocadillo" id="bocadillo" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="mando" aria-label="Qué haces">
+        <div class="guia" id="guia" hidden>
+          <div class="guia-foto" id="guiaFoto"></div>
+          <p id="guiaTexto" role="status" aria-live="polite"></p>
+        </div>
+        <nav class="pestanas" id="pestanas" role="tablist"></nav>
+        <div class="bandeja" id="bandeja" role="tabpanel"></div>
+      </section>
+    </main>
+
+    <!-- ── Ficha final ── -->
+    <main class="pantalla final" id="final" hidden></main>
+
+    <div class="capa-escena" id="capa" hidden></div>
+  </div>
+
+  <dialog class="hoja" id="hoja"></dialog>
+
+  <noscript>Este juego necesita JavaScript.</noscript>
+  <script type="module" src="js/app.js?v=6"></script>
+</body>
+</html>

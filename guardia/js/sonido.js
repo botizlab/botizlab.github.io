@@ -6,7 +6,8 @@
  * se llama desde el botón de empezar.
  */
 
-let ctx = null, salida = null;
+let ctx = null, salida = null, golpes = null;
+let volMusica = 1, volEfectos = 1, vibra = true;
 let activo = leer();
 let quiereMusica = false, pista = null, turno = 0;
 
@@ -24,6 +25,9 @@ export function despertar() {
         salida = ctx.createGain();
         salida.gain.value = activo ? 0.3 : 0;
         salida.connect(ctx.destination);
+        golpes = ctx.createGain();
+        golpes.gain.value = volEfectos;
+        golpes.connect(salida);
     }
     if (ctx.state === 'suspended') ctx.resume();
     musica(quiereMusica);
@@ -40,7 +44,7 @@ export function alternar() {
     return activo;
 }
 
-function tono(f, dur, { tipo = 'sine', vol = 0.5, en = 0, hasta, a = salida } = {}) {
+function tono(f, dur, { tipo = 'sine', vol = 0.5, en = 0, hasta, a = golpes } = {}) {
     if (!ctx || !activo) return;
     const t = ctx.currentTime + en, o = ctx.createOscillator(), g = ctx.createGain();
     o.type = tipo;
@@ -64,7 +68,7 @@ function ruido(dur, { f = 1200, q = 0.7, vol = 0.5, en = 0 } = {}) {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(vol, t + dur * 0.2);
     g.gain.linearRampToValueAtTime(0.0001, t + dur);
-    s.connect(fl).connect(g).connect(salida);
+    s.connect(fl).connect(g).connect(golpes);
     s.start(t);
 }
 
@@ -93,7 +97,21 @@ const EFECTOS = {
     plano: () => tono(700, 3.6, { vol: 0.2 })
 };
 
-export const efecto = (nombre) => EFECTOS[nombre]?.();
+/** Cada volumen, de 0 a 1. El interruptor general va aparte. */
+export function volumen(deMusica, deEfectos) {
+    volMusica = deMusica;
+    volEfectos = deEfectos;
+    if (golpes) golpes.gain.value = volEfectos;
+    if (pista) pista.gain.value = 0.55 * volMusica;
+}
+export const vibracion = (si) => { vibra = si; };
+const VIBRAR = { toque: 8, bien: [20, 40, 20], mal: 90, descarga: 200, pinchar: 25 };
+
+export function efecto(nombre) {
+    EFECTOS[nombre]?.();
+    // Si aún no se ha tocado la pantalla, el navegador se queja
+    if (vibra && VIBRAR[nombre] && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(VIBRAR[nombre]);
+}
 
 // ═══════════════════ La música de la portada ═══════════════════
 // Un bucle tranquilo de cuatro compases, compuesto para el juego.
@@ -124,7 +142,7 @@ export function musica(si) {
     if (!ctx) return;
     if (si && activo && !pista) {
         const mia = pista = ctx.createGain();
-        mia.gain.value = 0.55;
+        mia.gain.value = 0.55 * volMusica;
         mia.connect(salida);
         let n = 0, cuando = ctx.currentTime + 0.1;
         const seguir = () => {

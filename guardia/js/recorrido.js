@@ -16,8 +16,12 @@ export const progresoNuevo = () => ({
     orden: [],         // el orden al azar de los de la cuenta
     ultimo: null,
     medico: null,
+    reinicio: 0,       // la última vez que se empezó de cero
     cambiado: 0        // cuándo, para saber qué copia es la más nueva
 });
+
+/** De cero. Se queda el médico, que no es progreso. */
+export const reiniciado = (p, ahora = Date.now()) => ({ ...progresoNuevo(), medico: p.medico, reinicio: Math.max(ahora, (p.reinicio || 0) + 1) });
 
 export function barajar(lista, azar = Math.random) {
     const l = [...lista];
@@ -31,8 +35,11 @@ export function barajar(lista, azar = Math.random) {
 /**
  * Junta dos copias del progreso, la de este navegador y la de la cuenta, sin
  * perder nada de ninguna. Lo que no se puede sumar sale de la más nueva.
+ * Si una se ha reiniciado después, manda entera: lo borrado no vuelve.
  */
 export function fundir(a, b) {
+    const [ra, rb] = [a, b].map((p) => p?.reinicio || 0);
+    if (ra !== rb) return { ...progresoNuevo(), ...(ra > rb ? a : b) };
     const [nueva, vieja] = [a, b].map((p) => ({ ...progresoNuevo(), ...p })).sort((x, y) => y.cambiado - x.cambiado);
     const unir = (k) => [...new Set([...vieja[k], ...nueva[k]])];
     const suma = (m) => Object.values(m).reduce((s, n) => s + n, 0);

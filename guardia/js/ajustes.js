@@ -1,0 +1,111 @@
+/**
+ * Los ajustes: sonido, imagen y ayudas. Son de cada aparato, no de la cuenta:
+ * quien sube la letra en el móvil no la quiere enorme en el ordenador.
+ */
+import * as sonido from './sonido.js';
+
+const CLAVE = 'guardia.ajustes';
+const DE_SERIE = { musica: 100, efectos: 100, vibrar: true, escenas: 'normales', letra: 'normal', calma: false, lola: true };
+const LETRA = { normal: 1, grande: 1.15, enorme: 1.3 };
+const VELOCIDAD = { normales: 1, rapidas: 0.5, ninguna: 0 };
+
+/** Lo guardado puede estar a medias o tocado: lo que no valga, de serie. */
+export function limpios(a) {
+    const b = { ...DE_SERIE };
+    for (const k of ['musica', 'efectos']) if (Number.isFinite(a?.[k])) b[k] = Math.min(100, Math.max(0, a[k]));
+    for (const k of ['vibrar', 'calma', 'lola']) if (typeof a?.[k] === 'boolean') b[k] = a[k];
+    if (Object.hasOwn(LETRA, a?.letra ?? '')) b.letra = a.letra;
+    if (Object.hasOwn(VELOCIDAD, a?.escenas ?? '')) b.escenas = a.escenas;
+    return b;
+}
+
+function leer() {
+    try { return limpios(JSON.parse(localStorage.getItem(CLAVE))); } catch { return limpios(); }
+}
+
+export const ajustes = leer();
+export const velocidad = () => VELOCIDAD[ajustes.escenas];
+
+function aplicar() {
+    const raiz = document.documentElement;
+    raiz.style.setProperty('--letra', LETRA[ajustes.letra]);
+    raiz.classList.toggle('calma', ajustes.calma);
+    sonido.volumen(ajustes.musica / 100, ajustes.efectos / 100);
+    sonido.vibracion(ajustes.vibrar);
+}
+
+function cambiar(k, v) {
+    ajustes[k] = v;
+    try { localStorage.setItem(CLAVE, JSON.stringify(ajustes)); } catch { /* sin guardar, vale para hoy */ }
+    aplicar();
+}
+
+/**
+ * `ui` trae lo de la pantalla: el, abrirHoja, hoja, cuenta (función), pintarSonido,
+ * reiniciar, abrirCuenta y salir (función que vuelve al inicio).
+ */
+export function panel({ el, abrirHoja, hoja, conCuenta, pintarSonido, reiniciar, abrirCuenta, salir }) {
+    aplicar();
+    const boton = (texto, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: texto, onclick });
+    const bloque = (titulo, ...dentro) => el('fieldset', { className: 'ajustes' }, el('legend', { textContent: titulo }), ...dentro);
+
+    const interruptor = (nombre, explica, puesto, alCambiar) => el('label', { className: 'ajuste' },
+        el('span', {}, nombre, explica && el('small', { textContent: explica })),
+        el('input', { type: 'checkbox', role: 'switch', checked: puesto, onchange: (ev) => { alCambiar(ev.target.checked); sonido.efecto('toque'); } }));
+
+    const barra = (nombre, k, alSoltar) => el('label', { className: 'ajuste' },
+        el('span', { textContent: nombre }),
+        el('input', { type: 'range', min: 0, max: 100, step: 10, value: ajustes[k], style: `--v:${ajustes[k]}%`,
+            oninput: (ev) => { cambiar(k, +ev.target.value); ev.target.style.setProperty('--v', `${ev.target.value}%`); }, onchange: alSoltar }));
+
+    const elegir = (nombre, k, valores) => el('div', { className: 'ajuste a-elegir', role: 'radiogroup', 'aria-label': nombre },
+        el('span', { textContent: nombre }),
+        el('div', {}, ...valores.map(([v, texto]) => el('label', {},
+            el('input', { type: 'radio', name: `aj-${k}`, checked: ajustes[k] === v, onchange: () => { cambiar(k, v); sonido.efecto('toque'); } }),
+            el('b', { textContent: texto })))));
+
+    /** `enCaso`: se ha abierto a mitad de un paciente. */
+    function abrir(enCaso = false) {
+        const llena = document.fullscreenEnabled && interruptor('Pantalla completa', '', !!document.fullscreenElement,
+            (si) => (si ? document.documentElement.requestFullscreen() : document.exitFullscreen()).catch(() => { /* el navegador no quiere */ }));
+        abrirHoja(
+            el('h3', { textContent: enCaso ? 'Pausa' : 'Ajustes' }),
+            enCaso && el('div', { className: 'pausa' }, boton('Seguir con el paciente', () => hoja.close()), boton('Volver al inicio', () => { hoja.close(); salir(); }, 'claro')),
+            bloque('Sonido',
+                interruptor('Sonido', '', sonido.suena(), () => { sonido.despertar(); sonido.alternar(); pintarSonido(); }),
+                barra('Música', 'musica'),
+                barra('Efectos', 'efectos', () => sonido.efecto('bien')),
+                navigator.vibrate && interruptor('Vibración', '', ajustes.vibrar, (v) => cambiar('vibrar', v))),
+            bloque('Imagen',
+                elegir('Tamaño de la letra', 'letra', [['normal', 'Normal'], ['grande', 'Grande'], ['enorme', 'Muy grande']]),
+                elegir('Animaciones al actuar', 'escenas', [['normales', 'Normales'], ['rapidas', 'Rápidas'], ['ninguna', 'Ninguna']]),
+                interruptor('Menos movimiento', 'Quita rebotes y transiciones.', ajustes.calma, (v) => cambiar('calma', v)),
+                llena),
+            bloque('Ayuda',
+                interruptor('Guía de Lola', 'Te lleva de la mano cuando hay algo nuevo. Vale desde el siguiente paciente.', ajustes.lola, (v) => cambiar('lola', v))),
+            !enCaso && el('div', {},
+                    boton(conCuenta() ? 'Tu cuenta' : 'Entrar o crear una cuenta', abrirCuenta, 'claro'),
+                    boton('Reiniciar progreso', confirmar, 'claro borrar'),
+                    boton('Volver', () => hoja.close()))
+        );
+    }
+
+    function confirmar() {
+        const fallo = el('p', { className: 'form-aviso', role: 'alert' });
+        const si = boton('Sí, borrar mi progreso', async () => {
+            si.disabled = true;
+            try { await reiniciar(); } catch (err) { fallo.textContent = err.message; si.disabled = false; return; }
+            abrirHoja(el('h3', { textContent: 'Progreso a cero' }), el('p', { className: 'resultado', textContent: 'Vuelves a tu primer día de guardia.' }), boton('Empezar', () => hoja.close()));
+        }, 'peligro');
+        abrirHoja(
+            el('div', { className: 'zona-roja' },
+                el('h3', { textContent: '¿Borrar todo tu progreso?' }),
+                el('p', { textContent: `Se borran tus pacientes curados, tus puntos${conCuenta() ? ', tu puesto en el ranking' : ''} y las máquinas del hospital${conCuenta() ? ', en todos tus aparatos' : ''}.` }),
+                el('p', {}, el('b', { textContent: 'No se puede deshacer.' })),
+                el('p', { textContent: conCuenta() ? 'Se quedan tu médico, tus cartas y tus amistades.' : 'Se queda tu médico.' })),
+            fallo, si, boton('Cancelar', () => abrir(), 'claro')
+        );
+    }
+
+    return { abrir };
+}

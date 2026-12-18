@@ -89,8 +89,9 @@ export const CATALOGO = {
         { id: 'gasometria', equipo: 'laboratorio', grupo: 'Sangre', nombre: 'Gasometría arterial', min: 4, escena: 'sangre', normal: 'pH 7,40, pCO₂ 40 mmHg, pO₂ 95 mmHg.' },
         { id: 'mono', equipo: 'laboratorio', grupo: 'Sangre', nombre: 'Test de mononucleosis', min: 10, escena: 'sangre', normal: 'Anticuerpos heterófilos negativos.', imagen: { tipo: 'test', nombre: 'Mononucleosis' } },
         { id: 'hemocultivos', equipo: 'laboratorio', grupo: 'Sangre', nombre: 'Hemocultivos', min: 5, escena: 'sangre', normal: 'Enviados. El resultado tardará.' },
-        { id: 'orina', equipo: 'orina', grupo: 'Orina', nombre: 'Análisis de orina', min: 6, escena: 'orina', normal: 'Sin hallazgos.' },
-        { id: 'gestacion', equipo: 'orina', grupo: 'Orina', nombre: 'Test de embarazo', min: 4, escena: 'orina', solo: 'm', normal: 'Negativo.' }
+        { id: 'orina', equipo: 'orina', grupo: 'Orina y líquidos', nombre: 'Análisis de orina', min: 6, escena: 'orina', normal: 'Sin hallazgos.' },
+        { id: 'gestacion', equipo: 'orina', grupo: 'Orina y líquidos', nombre: 'Test de embarazo', min: 4, escena: 'orina', solo: 'm', normal: 'Negativo.' },
+        { id: 'lumbar', equipo: 'laboratorio', grupo: 'Orina y líquidos', nombre: 'Punción lumbar', min: 8, escena: 'lumbar', normal: 'Líquido claro, sin células y con glucosa normal.', imagen: { tipo: 'lcr' } }
     ],
 
     tratamientos: [
@@ -109,6 +110,8 @@ export const CATALOGO = {
         { id: 'oxigeno', equipo: 'criticos', grupo: 'Respirar', nombre: 'Oxígeno con mascarilla reservorio', min: 1, escena: 'oxigeno', normal: 'Le pones oxígeno. No cambia gran cosa.' },
         { id: 'salbutamol', equipo: 'criticos', grupo: 'Respirar', nombre: 'Salbutamol nebulizado', min: 5, escena: 'nebulizador', normal: 'Termina la nebulización. Sigue igual.' },
         { id: 'vni', equipo: 'criticos', grupo: 'Respirar', nombre: 'Ventilación no invasiva', min: 4, escena: 'vni', normal: 'Tolera la mascarilla. No mejora.' },
+        { id: 'ipratropio', equipo: 'criticos', grupo: 'Respirar', nombre: 'Ipratropio nebulizado', min: 2, escena: 'nebulizador', normal: 'Termina la nebulización. Sigue igual.' },
+        { id: 'magnesio', equipo: 'via', grupo: 'Respirar', nombre: 'Sulfato de magnesio intravenoso', min: 20, escena: 'gotero', normal: 'Pasa despacio. Sin cambios.' },
 
         { id: 'suero', equipo: 'via', grupo: 'Vía y sueros', nombre: 'Suero fisiológico en carga', min: 3, escena: 'gotero', normal: 'Pasa el suero. Sin cambios.' },
         { id: 'sangre', equipo: 'via', grupo: 'Vía y sueros', nombre: 'Transfusión de hematíes', min: 10, escena: 'gotero-rojo', normal: 'Termina la transfusión. Sin cambios.' },
@@ -138,6 +141,7 @@ export const CATALOGO = {
         { id: 'observacion', nombre: 'Observación en urgencias', escena: 'ingreso' },
         { id: 'planta', nombre: 'Ingreso en planta', escena: 'ingreso' },
         { id: 'uci', nombre: 'Ingreso en UCI', escena: 'ingreso' },
+        { id: 'hemodinamica', nombre: 'Hemodinámica (cateterismo)', escena: 'ingreso' },
         { id: 'quirofano', nombre: 'Quirófano urgente', escena: 'ingreso' }
     ]
 };

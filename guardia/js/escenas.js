@@ -172,6 +172,15 @@ const ESCENAS = {
     sangre: ({ a, est }) => ({ dur: 4200, sonido: 'burbujas', html: `<div class="dos-tiempos"><div class="t1">${enCama(a, est, `<g transform="translate(${brazoX(a)} 318) rotate(38)"><g class="m-pinchar sacar">${jeringa('#b3202c')}</g></g>`, '120 140 260 270')}</div>
       <div class="t2"><svg class="lienzo" viewBox="0 0 320 320" preserveAspectRatio="xMidYMid slice"><rect width="320" height="320" fill="#eaf6fb"/><rect y="236" width="320" height="84" fill="#c3dbe6"/><circle cx="160" cy="156" r="104" fill="#eaf2f5" ${tr(6)}/><circle cx="160" cy="156" r="80" fill="#4b6270" ${trazo}/><g class="centrifuga">${[0, 60, 120, 180, 240, 300].map((g) => `<g transform="rotate(${g} 160 156)"><rect x="151" y="88" width="18" height="46" rx="8" fill="#fff" ${tr(3)}/><rect x="153" y="92" width="14" height="24" rx="5" fill="#b3202c"/></g>`).join('')}<circle cx="160" cy="156" r="16" fill="#c3d3da" ${trazo}/></g></svg></div></div>` }),
 
+    // De lado y encogido, como se hace: la aguja entra entre dos vértebras
+    lumbar: ({ a }) => {
+        const c = colores(a);
+        return { dur: 3200, sonido: 'pinchar', html: `<svg class="lienzo" viewBox="0 0 320 320" preserveAspectRatio="xMidYMid slice"><rect width="320" height="320" fill="#eaf6fb"/><rect y="250" width="320" height="70" fill="#c3dbe6"/>
+          <path d="M96 -20C60 60 60 210 104 340H320V-20Z" fill="${c.piel}" ${trazo}/><path d="M96 -20C60 60 60 210 104 340H320V-20Z" fill="url(#vol-ropa)" opacity=".4"/><path d="M190 -20V90Q150 120 176 150V340H320V-20Z" fill="${c.bata}" ${trazo}/>
+          <g fill="#fff" fill-opacity=".75" ${tr(3)}>${[20, 62, 104, 146, 188, 230, 272].map((y, i) => `<rect x="${[104, 96, 92, 91, 94, 100, 108][i]}" y="${y}" width="40" height="26" rx="9"/>`).join('')}</g>
+          <g transform="translate(94 180) rotate(90)"><g class="m-pinchar sacar">${jeringa('#efe9c4')}</g></g></svg>` };
+    },
+
     orina: () => ({ dur: 3000, sonido: 'burbujas', html: `<svg class="lienzo" viewBox="0 0 320 320" preserveAspectRatio="xMidYMid slice"><rect width="320" height="320" fill="#eaf6fb"/><rect y="246" width="320" height="74" fill="#c3dbe6"/><path d="M104 120H216L206 256H114Z" fill="#f7fbfc" ${tr(5)}/><path d="M109 176H211L205 251H115Z" fill="#f2cf4a"/><rect x="96" y="102" width="128" height="22" rx="6" fill="#e5383b" ${trazo}/><g class="m-tira"><rect x="150" y="0" width="22" height="120" rx="4" fill="#fff" ${trazo}/>${['#e8a33b', '#7fb86a', '#d76a8f', '#5c9fd0'].map((c, i) => `<rect x="154" y="${42 + i * 18}" width="14" height="12" fill="${c}"/>`).join('')}</g></svg>` }),
 
     oxigeno: ({ a, est }) => ({ dur: 2800, sonido: 'aire', html: enCama(a, { ...est, mascarilla: false }, `${enCabeza(a, `<g class="m-bajar">${piezaMascarilla()}</g>`)}<g class="burbujas" fill="#fff" opacity=".85"><circle cx="138" cy="186" r="6"/><circle cx="182" cy="180" r="8"/><circle cx="160" cy="196" r="5"/></g>`, '60 40 200 230') }),
@@ -243,12 +252,12 @@ function traslado(a, letrero, color, enCarro, medico) {
 export const hayEscena = (tipo) => !!ESCENAS[tipo];
 
 /** Pone la escena en `capa` y avisa cuando termina o cuando la saltan. */
-export function representar(capa, tipo, ctx, { titulo = '', alEmpezar, medico = '' } = {}) {
+export function representar(capa, tipo, ctx, { titulo = '', alEmpezar, medico = '', velocidad = 1 } = {}) {
     const hacerla = ESCENAS[tipo];
-    if (!hacerla) return Promise.resolve();
+    if (!hacerla || !velocidad) return Promise.resolve();
     const e = hacerla(ctx);
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const dur = quieto ? 1200 : e.dur;
+    const dur = quieto ? 1200 : Math.round(e.dur * velocidad);
 
     return new Promise((listo) => {
         capa.innerHTML = `<div class="escena esc-${tipo}" style="--dur:${dur}ms"><div class="escena-dibujo">${e.html}</div><div class="escena-pie">${medico && `<i class="cara">${medico}</i>`}<p class="escena-titulo"></p><span class="escena-saltar">Toca para saltar</span><i class="escena-barra"></i></div></div>`;

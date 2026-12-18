@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/guardia.css?v=6" />
-  <link rel="stylesheet" href="css/escenas.css?v=4" />
+  <link rel="stylesheet" href="css/guardia.css?v=7" />
+  <link rel="stylesheet" href="css/escenas.css?v=5" />
 </head>
 <body>
   <!-- La luz de los personajes. Va con tamaño cero y no con display:none, que la apagaría -->
@@ -27,6 +27,7 @@
     <!-- ── Portada ── -->
     <main class="pantalla portada" id="portada">
       <div class="techo">
+        <button class="volver tuerca" id="btnAjustes" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/><circle cx="12" cy="12" r="6.800"/></svg></button>
         <button class="volver" id="btnCuenta" type="button" disabled>Entrar</button>
       </div>
       <div class="letrero">
@@ -83,8 +84,8 @@
           <button class="redondo" id="btnHistoria" type="button" aria-label="Ver la historia clínica">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17H6zM9 2h6v4H9zM9 11h6M9 15h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" /></svg>
           </button>
-          <button class="redondo" id="btnSonido" type="button" aria-label="Sonido" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" /><path class="con" d="M16 9q3 3 0 6M18.500 6.500q6 5.500 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><path class="sin" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+          <button class="redondo" id="btnPausa" type="button" aria-label="Pausa y ajustes">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" /></svg>
           </button>
         </header>
         <div class="monitor" id="monitor">
@@ -124,6 +125,6 @@
   <dialog class="hoja" id="hoja"></dialog>
 
   <noscript>Este juego necesita JavaScript.</noscript>
-  <script type="module" src="js/app.js?v=6"></script>
+  <script type="module" src="js/app.js?v=7"></script>
 </body>
 </html>

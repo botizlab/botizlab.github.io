@@ -7,9 +7,10 @@ import { CASOS } from './casos/indice.js';
 import { CATALOGO, EQUIPO, TRIAJE, buscarAccion } from './catalogo.js';
 import { nuevaPartida, hacer, constantes, estado, cerrar, saltar, puntuar, apariencia, protegido } from './motor.js';
 import { siguiente, materialNuevo, conGuia, pasoDeGuia, apuntar, cola } from './recorrido.js';
-import { progreso, propio, cuenta, companeras, buzon, sinLeer, verBuzon, hayPartidaSuelta, guardar, abrir } from './cuenta.js';
+import { progreso, propio, cuenta, companeras, buzon, sinLeer, verBuzon, hayPartidaSuelta, guardar, reiniciar, abrir } from './cuenta.js';
 import { acceso } from './acceso.js';
 import { correo } from './correo.js';
+import { ajustes, velocidad, panel } from './ajustes.js';
 import { ramas, frase, quienHabla } from './charla.js';
 import { MEDICO, editor } from './medico.js';
 import { avatar, avatarAlAzar } from './avatar.js';
@@ -156,7 +157,7 @@ async function llega(caso) {
     pestana = 'preguntas';
     tema = null;
     abiertas = {};
-    guiando = conGuia(progreso, caso);
+    guiando = ajustes.lola && conGuia(progreso, caso);
     const t = TRIAJE[caso.triaje];
     const claro = caso.triaje === 3 || caso.triaje === 2;
 
@@ -472,7 +473,7 @@ async function escena(tipo, titulo, ctx = contexto()) {
     const b = document.querySelector('.box');
     capa.style.cssText = enBox ? `right:auto;bottom:auto;width:${b.offsetWidth}px;height:${b.offsetHeight}px` : '';
     $('consulta').classList.toggle('esperando', enBox);
-    try { await representar(capa, tipo, ctx, { titulo, alEmpezar: sonido.efecto, medico: avatar(medico(), { expresion: 'alivio' }) }); }
+    try { await representar(capa, tipo, ctx, { titulo, alEmpezar: sonido.efecto, velocidad: velocidad(), medico: avatar(medico(), { expresion: 'alivio' }) }); }
     finally { ocupado = false; $('consulta').classList.remove('esperando'); }
 }
 
@@ -495,7 +496,7 @@ $('btnHistoria').addEventListener('click', () => {
     );
 });
 
-const altavoces = [$('btnSonido'), $('btnSonidoPortada')];
+const altavoces = [$('btnSonidoPortada')];
 const pintarSonido = () => altavoces.forEach((b) => b.setAttribute('aria-pressed', String(sonido.suena())));
 pintarSonido();
 for (const b of altavoces) b.addEventListener('click', () => { sonido.despertar(); sonido.alternar(); pintarSonido(); });
@@ -523,7 +524,7 @@ function pintarCierre(b) {
 async function cerrarCaso() {
     if (ocupado) return;
     const d = buscarAccion('destinos', elegido.destino);
-    const ctx = contexto({ letrero: { planta: 'PLANTA', uci: 'UCI', observacion: 'OBSERV.', quirofano: 'QUIRÓFANO' }[d.id] });
+    const ctx = contexto({ letrero: { planta: 'PLANTA', uci: 'UCI', observacion: 'OBSERV.', quirofano: 'QUIRÓFANO', hemodinamica: 'HEMODIN.' }[d.id] });
     cerrar(e, elegido.diagnostico, elegido.destino);
     parar();
     await escena(d.escena, d.nombre, ctx);
@@ -641,6 +642,12 @@ function recibir() {
     if (tarjeta) return cartas.abrir(tarjeta);
     hoja.close();
 }
+const menu = panel({
+    el, abrirHoja, hoja, pintarSonido, conCuenta: () => !!cuenta, abrirCuenta: () => cuentas.abrir(), salir: portada,
+    reiniciar: async () => { await reiniciar(); portada(); }
+});
+$('btnAjustes').addEventListener('click', () => { sonido.despertar(); menu.abrir(); });
+$('btnPausa').addEventListener('click', () => { if (!ocupado) menu.abrir(true); });
 $('btnCuenta').addEventListener('click', () => cuentas.abrir());
 $('btnRanking').addEventListener('click', cuentas.ranking);
 $('btnCompaneras').addEventListener('click', cartas.gente);

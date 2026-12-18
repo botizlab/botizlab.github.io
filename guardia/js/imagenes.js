@@ -68,13 +68,13 @@ function placaTorax({ neumo, tension, drenaje, derrame, neumonia, cardiomegalia 
     </svg>`;
 }
 
-function tiraECG({ fc = 75, st = 0, irregular = false }) {
+function tiraECG({ fc = 75, st = 0, der = 'II', irregular = false }) {
     const paso = Math.max(26, Math.round(60 / fc * 62));
     let d = 'M0 70', x = 0, i = 0;
     while (x < 330) {
         const p = irregular ? paso * (0.7 + ((i * 37) % 10) / 14) : paso;
         const k = Math.min(1, p / 50);
-        d += ` l${5 * k} 0 ${irregular ? '' : `q${3 * k} -9 ${6 * k} 0`} l${4 * k} 0 l2 6 l4 -50 l4 60 l3 ${-16 - st} q${6 * k} ${-12} ${14 * k} ${st}`;
+        d += ` l${5 * k} 0 ${irregular ? '' : `q${3 * k} -9 ${6 * k} 0`} l${4 * k} 0 l2 6 l4 -50 ${st ? `l3 ${44 - st} c${4 * k} ${-st * 0.9} ${12 * k} ${-st * 1.1} ${18 * k} 0` : `l4 60 l3 -16 q${6 * k} -12 ${14 * k} 0`}`;
         x += p; i++;
         d += ` L${x} 70`;
     }
@@ -83,7 +83,7 @@ function tiraECG({ fc = 75, st = 0, irregular = false }) {
       <pattern id="cuadG" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="url(#cuad)"/><path d="M40 0H0V40" fill="none" stroke="#e57f78" stroke-width="1"/></pattern></defs>
       <rect width="320" height="120" fill="#fff6f5"/><rect width="320" height="120" fill="url(#cuadG)"/>
       <path class="trazo-ecg" pathLength="1" d="${d}" fill="none" stroke="#1c2733" stroke-width="2.2" stroke-linejoin="round"/>
-      <text x="8" y="16" font-family="monospace" font-size="12" font-weight="700" fill="#1c2733">II · ${fc} lpm</text></svg>`;
+      <text x="8" y="16" font-family="monospace" font-size="12" font-weight="700" fill="#1c2733">${der} · ${fc} lpm</text></svg>`;
 }
 
 /** Azar con semilla: el ruido de la ecografía sale igual cada vez. */
@@ -131,6 +131,8 @@ const ECOS = {
         'Ecografía de la pantorrilla con una colección entre gemelo y sóleo', [[160, 66, 'GEMELO'], [160, 120, 'HEMATOMA'], [160, 182, 'SÓLEO']]),
     higado: () => modoB('<path d="M0 0H320V120C250 110 190 150 120 190L0 220Z" fill="#76838a"/><path d="M96 168C120 118 196 92 252 112C292 128 290 176 250 196C190 220 110 214 96 168Z" fill="#59656b"/><path d="M136 164C156 138 206 126 236 140C252 152 240 176 210 182C176 190 140 186 136 164Z" fill="#b6c2c8"/><path d="M70 196C100 150 150 108 262 98C272 96 276 104 262 108C170 120 126 150 90 204Z" fill="#050708"/>',
         'Ecografía abdominal con líquido libre entre el hígado y el riñón', [[92, 92, 'HÍGADO'], [196, 170, 'RIÑÓN'], [248, 88, 'LÍQUIDO']]),
+    utero: () => modoB('<path d="M0 0H320V70Q160 96 0 70Z" fill="#6d7a81"/><path d="M60 128C64 92 150 78 196 96C226 110 222 148 190 158C140 172 64 168 60 128Z" fill="#8b979e"/><path d="M88 128Q140 112 192 124" stroke="#dfe6ea" stroke-width="5" fill="none"/><path d="M40 168C90 186 190 186 232 152C262 150 280 176 250 198C190 226 90 222 40 168Z" fill="#050708"/><circle cx="252" cy="122" r="25" fill="#a9b5bc"/><circle cx="252" cy="122" r="11" fill="#12181c"/>',
+        'Ecografía del útero, vacío, con una masa a un lado y líquido libre', [[132, 108, 'ÚTERO VACÍO'], [254, 92, 'MASA'], [150, 204, 'LÍQUIDO']]),
     bazo: () => modoB('<path d="M30 60C110 20 236 34 286 92C300 120 270 150 214 158C130 166 40 140 30 60Z" fill="#84919a"/><path d="M96 190C120 168 200 164 226 184C214 220 116 226 96 190Z" fill="#59656b"/><path d="M52 66L270 128" stroke="#ffd34d" stroke-width="2" stroke-dasharray="6 5"/>',
         'Ecografía abdominal con el bazo aumentado de tamaño', [[168, 84, 'BAZO 15 cm'], [160, 198, 'RIÑÓN']])
 };
@@ -138,6 +140,25 @@ const ECOS = {
 // ═══════════════════ Lo que se ve de cerca y los aparatos pequeños ═══════════════════
 
 const OTRAS = {
+    angiotc: () => {
+        const n = ++cuenta;
+        // Corte del tórax visto desde los pies: la derecha del paciente queda a la izquierda
+        return `<svg viewBox="0 0 320 250" class="img-placa" role="img" aria-label="TC de tórax con contraste: trombos en las dos arterias pulmonares"><defs><filter id="an${n}"><feGaussianBlur stdDeviation="1.1"/></filter></defs><rect width="320" height="250" fill="#050607"/>
+          <g filter="url(#an${n})"><ellipse cx="160" cy="126" rx="148" ry="108" fill="#59636a"/><ellipse cx="160" cy="126" rx="134" ry="95" fill="#737e85"/>
+          <path d="M134 58C84 48 38 84 36 136C36 176 70 204 112 198C136 194 140 168 136 140Z" fill="#0c0f12"/><path d="M188 58C238 48 282 84 284 136C284 176 250 204 208 198C184 194 182 168 186 140Z" fill="#0c0f12"/>
+          <g stroke="#59646b" stroke-width="3" fill="none"><path d="M112 130L66 108M112 140L60 156M106 146L86 182M210 130L256 108M212 140L262 156M216 146L236 182"/></g>
+          <path d="M134 62Q160 48 188 62L192 150Q160 176 130 150Z" fill="#88939a"/><circle cx="134" cy="92" r="17" fill="#eef3f5"/><path d="M152 78C176 70 190 86 186 108L222 126C232 132 228 146 214 144L176 130L144 136L108 146C94 148 90 134 102 128L146 112Z" fill="#f7fafb"/><circle cx="184" cy="166" r="13" fill="#eef3f5"/>
+          <path d="M106 131L138 121L140 128L108 139Z" fill="#6e7980"/><path d="M186 117L218 132L215 139L184 125Z" fill="#6e7980"/>
+          <path d="M142 178Q160 168 178 178L176 204Q160 216 144 204Z" fill="#f4f7f8"/><circle cx="160" cy="190" r="8" fill="#737e85"/><path d="M160 208V226" stroke="#f4f7f8" stroke-width="7"/></g>
+          <g stroke="#ffd34d" stroke-width="2.500" fill="none"><path d="M76 84L112 124M248 84L212 122"/></g>
+          <g font-family="monospace" font-size="13" font-weight="700" fill="#ffd34d" stroke="#050607" stroke-width="3" paint-order="stroke" text-anchor="middle"><text x="72" y="78">TROMBO</text><text x="250" y="78">TROMBO</text></g><text x="12" y="24" fill="#fff" font-family="monospace" font-size="16" font-weight="700">D</text></svg>`;
+    },
+
+    lcr: ({ turbio }) => {
+        const tubo = (x, liquido, nombre) => `<g transform="translate(${x} 18)"><rect x="-4" y="0" width="56" height="18" rx="6" fill="#2fb9e6" ${borde(4)}/><path d="M0 18H48V104Q48 128 24 128T0 104Z" fill="#fff" ${borde(4)}/><path d="M4 48H44V104Q44 124 24 124T4 104Z" fill="${liquido}"/><text x="24" y="152" text-anchor="middle" font-size="15" font-weight="700" fill="${T}">${nombre}</text></g>`;
+        return `<svg viewBox="0 0 320 186" role="img" aria-label="Líquido cefalorraquídeo ${turbio ? 'turbio' : 'claro'}"><rect width="320" height="186" fill="#d7e8ee"/>${tubo(72, turbio ? '#e6dfb4' : '#e4f5fb', turbio ? 'Turbio' : 'Claro')}${tubo(200, '#e4f5fb', 'Normal')}</svg>`;
+    },
+
     garganta: ({ placas }) => `<svg viewBox="0 0 320 220" role="img" aria-label="Garganta${placas ? ' con placas en las amígdalas' : ''}"><rect width="320" height="220" fill="#f0b9a0"/>
       <path d="M36 112C60 30 260 30 284 112C262 206 58 206 36 112Z" fill="#c95a5f" ${borde(6)}/><path d="M58 112C80 48 240 48 262 112C240 186 80 186 58 112Z" fill="#5c1d2a" ${borde()}/>
       <path d="M74 76Q160 34 246 76L238 94Q160 62 82 94Z" fill="#fff" ${borde(3)}/><path d="M150 72Q160 126 170 72Z" fill="#e0707a" ${borde(3.5)}/>

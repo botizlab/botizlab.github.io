@@ -8,7 +8,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { CATALOGO, EQUIPO } from '../js/catalogo.js';
 import { CASOS } from '../js/casos/indice.js';
 import { nuevaPartida, hacer, cerrar, puntuar, apariencia, constantes } from '../js/motor.js';
-import { progresoNuevo, siguiente, materialNuevo, conGuia, pasoDeGuia, apuntar, cola, fundir } from '../js/recorrido.js';
+import { progresoNuevo, siguiente, materialNuevo, conGuia, pasoDeGuia, apuntar, cola, fundir, reiniciado } from '../js/recorrido.js';
 import { avatar } from '../js/avatar.js';
 import { imagen } from '../js/imagenes.js';
 import { hayEscena } from '../js/escenas.js';
@@ -46,7 +46,7 @@ test('siguiendo las guías se llega al final con tres estrellas y sin usar nada 
             assert.equal(pasoDeGuia(c.guia, e.registro), c.guia.at(-1));
             apuntar(p, c, 'cerrado', nota.puntos, nota.estrellas);
             assert.ok(!conGuia(p, c), 'la guía sale solo la primera vez');
-        }
+        } else apuntar(p, c, 'cerrado', 900, 3);
     }
 });
 
@@ -72,7 +72,8 @@ for (const c of paquete.casos) {
         }
         for (const k of c.claves) assert.ok(JSON.stringify([c.preguntas, c.exploracion, c.pruebas, c.tratamientos]).includes(`{"id":"${k.id}","tipo":"bien"}`), k.id);
         assert.ok(c.diagnosticos.some((d) => d.id === c.diagnostico));
-        for (const d of CATALOGO.destinos) assert.ok(c.destinos[d.id], `falta decir qué pasa con ${d.id}`);
+        // Hemodinámica llegó después: ahí vale la respuesta general
+        for (const d of CATALOGO.destinos.filter((x) => x.id !== 'hemodinamica')) assert.ok(c.destinos[d.id], `falta decir qué pasa con ${d.id}`);
     });
 }
 
@@ -143,4 +144,19 @@ test('nada de la carpeta privada se nombra en el código público', () => {
         assert.ok(!new RegExp(`\\b${n}\\b`).test(publico), `aparece un nombre real: ${n}`);
     }
     for (const c of [...CASOS]) assert.ok(constantes(nuevaPartida(c)).fc > 40);
+});
+
+test('reiniciar borra el progreso, y otra copia vieja no lo resucita', () => {
+    const viejo = { ...progresoNuevo(), medico: { sexo: 'm' }, resueltos: ['a'], mejores: { a: 900 }, reputacion: 900, equipo: ['rx'], cambiado: 5 };
+    const cero = { ...reiniciado(viejo, 100), cambiado: 100 };
+    assert.deepEqual([cero.resueltos, cero.reputacion, cero.equipo, cero.mejores], [[], 0, [], {}]);
+    assert.deepEqual(cero.medico, { sexo: 'm' });
+    // Aunque el otro aparato haya jugado después sin enterarse
+    const otro = { ...viejo, resueltos: ['a', 'b'], cambiado: 200 };
+    for (const f of [fundir(cero, otro), fundir(otro, cero)]) assert.deepEqual(f.resueltos, []);
+    // Y lo que se juegue desde ahí sí se junta
+    const sigue = { ...cero, resueltos: ['b'], mejores: { b: 700 }, reputacion: 700, cambiado: 300 };
+    assert.deepEqual(fundir(cero, sigue).resueltos, ['b']);
+    assert.deepEqual(fundir(null, sigue).resueltos, ['b']);
+    assert.ok(reiniciado(cero, 50).reinicio > cero.reinicio, 'un reloj atrasado no lo estropea');
 });

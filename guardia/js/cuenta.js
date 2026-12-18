@@ -10,7 +10,7 @@
  * público: vienen de la base de datos. Para probarlos en local sin sesión se
  * leen de guardia/privado/, que git ignora, entrando con ?cuenta=nombre.
  */
-import { progresoNuevo, fundir } from './recorrido.js';
+import { progresoNuevo, fundir, reiniciado } from './recorrido.js';
 import { limpio } from './medico.js';
 
 const ANONIMA = 'guardia.partida';
@@ -192,6 +192,18 @@ export function guardar() {
     pendiente = true;
     clearTimeout(espera);
     espera = setTimeout(subir, 1200);
+}
+
+/** Empieza de cero, aquí y en la cuenta. Si la cuenta no contesta, no se toca nada. */
+export async function reiniciar() {
+    const nuevo = { ...reiniciado(progreso), cambiado: Date.now() };
+    if (cuenta) {
+        clearTimeout(espera);
+        await (await web()).llamar('guardia_guardar', { p_progreso: nuevo });
+        pendiente = false;
+    }
+    poner(nuevo);
+    escribir(clave, progreso);
 }
 
 async function subir() {

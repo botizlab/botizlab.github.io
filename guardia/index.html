@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/guardia.css?v=9" />
+  <link rel="stylesheet" href="css/guardia.css?v=10" />
   <link rel="stylesheet" href="css/escenas.css?v=7" />
 </head>
 <body>
@@ -21,6 +21,7 @@
     <radialGradient id="vol-cara" cx=".42" cy=".34" r=".72"><stop offset="0" stop-color="#fff" stop-opacity=".34" /><stop offset=".5" stop-color="#fff" stop-opacity="0" /><stop offset="1" stop-color="#8a3b1e" stop-opacity=".3" /></radialGradient>
     <linearGradient id="vol-pelo" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3" /><stop offset=".4" stop-color="#fff" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity=".2" /></linearGradient>
     <linearGradient id="vol-ropa"><stop offset="0" stop-color="#1d4257" stop-opacity=".24" /><stop offset=".3" stop-color="#fff" stop-opacity=".22" /><stop offset=".6" stop-color="#fff" stop-opacity="0" /><stop offset="1" stop-color="#1d4257" stop-opacity=".26" /></linearGradient>
+    <pattern id="est-rayas" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 3H12" stroke="#fff" stroke-opacity=".55" stroke-width="4"/></pattern><pattern id="est-lunares" width="16" height="16" patternUnits="userSpaceOnUse"><g fill="#fff" fill-opacity=".8"><circle cx="4" cy="4" r="2.600"/><circle cx="12" cy="12" r="2.600"/></g></pattern><pattern id="est-corazones" width="24" height="22" patternUnits="userSpaceOnUse"><g fill="#ff5d77" stroke="#fff" stroke-width="1.200"><path d="M6 11C-1 6 2 1 6 4.500C10 1 13 6 6 11Z"/><path d="M18 21C11 16 14 11 18 14.500C22 11 25 16 18 21Z"/></g></pattern><pattern id="est-estrellas" width="24" height="24" patternUnits="userSpaceOnUse"><g fill="#ffd95a"><path d="M6 1l1.500 3.300 3.500.4-2.600 2.400.7 3.500L6 8.900 2.900 10.600l.7-3.500L1 4.700l3.500-.4z"/><path d="M18 13l1.500 3.300 3.500.4-2.600 2.400.7 3.500-3.100-1.700-3.100 1.700.7-3.500-2.600-2.400 3.500-.4z"/></g></pattern><pattern id="est-tiritas" width="26" height="26" patternUnits="userSpaceOnUse"><g><g transform="rotate(-35 8 8)"><rect x="1" y="5" width="14" height="6" rx="3" fill="#ffd9b8"/><rect x="5.500" y="5" width="5" height="6" fill="#fff"/></g><g transform="rotate(40 20 20)"><rect x="13" y="17" width="14" height="6" rx="3" fill="#ffd9b8"/><rect x="17.500" y="17" width="5" height="6" fill="#fff"/></g></g></pattern><pattern id="est-huesos" width="26" height="24" patternUnits="userSpaceOnUse"><g fill="#fff" fill-opacity=".92"><g transform="rotate(-30 8 7)"><rect x="3" y="5.500" width="10" height="3"/><circle cx="3" cy="5" r="2.200"/><circle cx="3" cy="9" r="2.200"/><circle cx="13" cy="5" r="2.200"/><circle cx="13" cy="9" r="2.200"/></g><g transform="rotate(35 20 18)"><rect x="15" y="16.500" width="10" height="3"/><circle cx="15" cy="16" r="2.200"/><circle cx="15" cy="20" r="2.200"/><circle cx="25" cy="16" r="2.200"/><circle cx="25" cy="20" r="2.200"/></g></g></pattern><pattern id="est-copos" width="24" height="24" patternUnits="userSpaceOnUse"><g stroke="#fff" stroke-width="1.600" stroke-linecap="round"><path d="M6 1V11M1.700 3.500L10.300 8.500M1.700 8.500L10.300 3.500M18 13V23M13.700 15.500L22.300 20.500M13.700 20.500L22.300 15.500"/></g></pattern>
   </defs></svg>
   <div class="app" id="app">
 
@@ -55,6 +56,7 @@
     <main class="pantalla despacho" id="despacho" hidden>
       <div class="techo">
         <button class="volver tuerca" id="btnCasa" type="button" aria-label="Volver a la portada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+        <button class="monedero" id="btnTiritas" type="button"></button>
         <button class="volver tuerca" id="btnAjustesSala" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/><circle cx="12" cy="12" r="6.800"/></svg></button>
       </div>
       <div class="sala-vista" id="salaVista"></div>
@@ -144,8 +146,9 @@
   </div>
 
   <dialog class="hoja" id="hoja"></dialog>
+  <dialog class="burbuja" id="burbuja" aria-label="Perfil"></dialog>
 
   <noscript>Este juego necesita JavaScript.</noscript>
-  <script type="module" src="js/app.js?v=10"></script>
+  <script type="module" src="js/app.js?v=11"></script>
 </body>
 </html>

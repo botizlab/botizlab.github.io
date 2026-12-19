@@ -7,19 +7,21 @@ import { CASOS } from './casos/indice.js';
 import { CATALOGO, EQUIPO, TRIAJE, buscarAccion } from './catalogo.js';
 import { nuevaPartida, hacer, constantes, oscilar, estado, humor, cerrar, saltar, puntuar, sobreDiez, apariencia, protegido } from './motor.js';
 import { siguiente, materialNuevo, conGuia, conSecuela, pasoDeGuia, apuntar, cola } from './recorrido.js';
-import { progreso, propio, cuenta, companeras, buzon, sinLeer, verBuzon, hayPartidaSuelta, guardar, reiniciar, abrir } from './cuenta.js';
+import { progreso, propio, cuenta, companeras, buzon, sinLeer, verBuzon, hayPartidaSuelta, guardar, reiniciar, abrir, mirarApoyo } from './cuenta.js';
 import { acceso } from './acceso.js';
 import { correo } from './correo.js';
 import { ajustes, velocidad, panel, cambiar as ajustar } from './ajustes.js';
 import { ramas, frase, quienHabla } from './charla.js';
 import { MEDICO, editor } from './medico.js';
+import { APOYO, TIRITA, saldo, abierta, comprar, quedarseLoPuesto, extraPor } from './tienda.js';
+import { perfil, fichaLimpia } from './perfil.js';
 import { avatar, avatarAlAzar } from './avatar.js';
 import { imagen } from './imagenes.js';
 import { representar } from './escenas.js';
 import { libro } from './libro.js';
 import { descubierto } from './pistas.js';
 import { despacho } from './despacho.js';
-import { rango, hoy, medallasNuevas, OBJETIVO } from './carrera.js';
+import { rango, hoy, media, medallasNuevas, OBJETIVO } from './carrera.js';
 import * as sonido from './sonido.js';
 
 const $ = (id) => document.getElementById(id);
@@ -35,6 +37,8 @@ let charlando = false;     // tu médico está haciendo una pregunta
 let tema = null;           // la rama de la conversación: null, 'elegir' o un tema
 let abiertas = {};         // en las otras pestañas, el grupo abierto
 const medico = () => progreso.medico || propio.medico || MEDICO;
+const todos = () => [...CASOS, ...propio.casos];
+const tiritas = () => saldo(progreso, todos());
 
 // ═══════════════════ Utilidades ═══════════════════
 
@@ -81,7 +85,7 @@ function portada() {
     delante.splice(1, 0, avatar(medico(), { expresion: 'alivio' }, { texto: 'Tu médico' }));
     $('sala').innerHTML = `<div class="fila">${gente(4).join('')}</div><div class="fila">${delante.join('')}</div>`;
 
-    $('marca').textContent = progreso.visitas.length || progreso.resueltos.length ? rango(progreso.reputacion).nombre : '';
+    $('marca').textContent = progreso.visitas.length || progreso.resueltos.length ? rango(progreso, todos()).nombre : '';
     proximo = null;
     $('btnCuenta').textContent = cuenta ? cuenta.nombre || 'Tu cuenta' : 'Entrar';
     ver('portada');
@@ -92,12 +96,15 @@ function portada() {
 
 let proximo = null;     // quien espera en la puerta. Se decide una vez
 const quienEspera = () => (proximo ??= siguiente(progreso, CASOS, propio.casos));
-const mesa = despacho({ el, abrirHoja, hoja, medico, progreso, guardar, proximo: quienEspera, casos: () => cola(progreso, CASOS, propio.casos), atender: (c) => { hoja.close(); sonido.efecto('toque'); llega(c); } });
+const mesa = despacho({ el, abrirHoja, hoja, medico, progreso, guardar, proximo: quienEspera, casos: () => cola(progreso, CASOS, propio.casos), atender: (c) => { hoja.close(); sonido.efecto('toque'); llega(c); }, miPerfil: () => miPerfil() });
 
 /** Donde estás entre paciente y paciente. */
 function sala() {
     parar();
     e = null;
+    ponerRango();
+    $('btnTiritas').innerHTML = `${TIRITA}<b>${tiritas().toLocaleString('es')}</b>`;
+    $('btnTiritas').setAttribute('aria-label', `${tiritas()} tiritas. Abrir el vestuario`);
     const [vista, ...datos] = mesa.cabecera(cuenta?.nombre);
     $('salaVista').replaceChildren(vista, el('p', { className: 'bocadillo', textContent: mesa.frase() }));
     $('salaDatos').replaceChildren(...datos);
@@ -109,6 +116,27 @@ function sala() {
     mirarCorreo();
     ver('despacho');
     sonido.musica(true);
+}
+
+/** El rango que ven los demás se guarda con el progreso, porque el servidor no sabe de casos. */
+function ponerRango() {
+    const { n } = rango(progreso, todos());
+    if (progreso.rango === n) return;
+    progreso.rango = n;
+    guardar();
+}
+
+// ─── Perfiles ───
+
+const perfiles = perfil({ el, burbuja: $('burbuja'), sonido });
+const verPerfil = (f, acciones) => perfiles.abrir(f, { acciones });
+function miPerfil() {
+    const r = rango(progreso, todos());
+    perfiles.abrir({
+        ...fichaLimpia({ nombre: cuenta?.nombre || 'Tu médico', rango: r.n, reputacion: progreso.reputacion, resueltos: progreso.resueltos.length, media: media(progreso) || 0,
+            racha: progreso.mejorRacha, medallas: progreso.medallas, titulo: progreso.titulo, apoyo: cuenta?.apoyo }),
+        medico: medico()
+    }, { elegir: (t) => { progreso.titulo = t; guardar(); }, acciones: [['Cambiar el médico', () => elegirMedico(sala)]] });
 }
 
 /** La primera vez, cada cual elige cómo es. */
@@ -147,14 +175,53 @@ addEventListener('pointerover', (ev) => {
     if (ev.pointerType === 'mouse' && b && !b.disabled && !b.contains(ev.relatedTarget)) sonido.efecto('pasar');
 });
 
-function elegirMedico(alTerminar) {
+function elegirMedico(alTerminar, seccion) {
+    const todo = !!propio.casos.length || !!cuenta?.apoyo;      // su vestuario ya viene entero
+    quedarseLoPuesto(progreso, medico().medico);
+    const tienda = {
+        todo, saldo: tiritas,
+        abierta: (s, v) => todo || abierta(progreso, s, v),
+        comprar: (s, v) => { const si = comprar(progreso, todos(), s, v); if (si) { sonido.efecto('ascenso'); confeti(); } return si; },
+        apoyar: APOYO && !todo ? apoyar : null
+    };
     abrirHoja(
         el('h3', { textContent: 'Tu médico' }),
-        editor(el, medico(), (m) => { progreso.medico = m; guardar(); sonido.efecto('toque'); }),
+        editor(el, medico(), (m) => { progreso.medico = m; guardar(); sonido.efecto('toque'); }, tienda, seccion),
         el('button', { type: 'button', className: 'boton', textContent: 'Listo', onclick: () => { hoja.close(); alTerminar(); } })
     );
 }
 $('btnMedico').addEventListener('click', () => elegirMedico(sala));
+$('btnTiritas').addEventListener('click', () => { sonido.efecto('toque'); elegirMedico(sala, 'vestuario'); });
+
+/** Apoyar el juego. El pago es en la página de Stripe: aquí no se ve ningún dato. */
+function apoyar() {
+    if (!cuenta) return cuentas.abrir('Entra con tu cuenta para apoyar el juego: así sabremos a quién abrirle el vestuario.');
+    abrirHoja(
+        el('h3', { textContent: 'Apoyar el juego' }),
+        el('p', { className: 'resultado', textContent: 'Pon la cantidad que quieras, desde 1 €. Se te abre todo el vestuario y tu perfil lleva el título «Honoris causa», que verán los demás.' }),
+        el('p', { className: 'tiempo', textContent: 'Es un solo pago y se hace en Stripe. No da puntos ni ventajas: los pacientes son los mismos para todo el mundo.' }),
+        el('a', { className: 'boton', href: `${APOYO}?client_reference_id=${cuenta.id}&locale=es`, textContent: 'Elegir la cantidad' }),
+        el('button', { type: 'button', className: 'boton claro', textContent: 'Volver', onclick: () => elegirMedico(sala, 'vestuario') })
+    );
+}
+
+/** Al volver de pagar. El aviso de Stripe puede tardar unos segundos. */
+async function volverDePagar() {
+    history.replaceState(null, '', location.pathname);
+    abrirHoja(el('h3', { textContent: 'Gracias por apoyar el juego' }), el('p', { className: 'resultado', textContent: 'Estamos abriendo tu vestuario…' }));
+    let si = false;
+    for (let i = 0; i < 8 && !si; i++) {
+        si = await mirarApoyo().catch(() => false);
+        if (!si) await new Promise((r) => setTimeout(r, 2000));
+    }
+    abrirHoja(
+        el('h3', { textContent: 'Gracias por apoyar el juego' }),
+        el('p', { className: 'resultado', textContent: si ? 'Todo el vestuario es tuyo, y tu perfil ya lleva el título «Honoris causa».' : 'El pago tarda un poco en confirmarse. En cuanto llegue se te abrirá todo; no hace falta que pagues otra vez.' }),
+        si && el('button', { type: 'button', className: 'boton', textContent: 'Ver el vestuario', onclick: () => { sala(); elegirMedico(sala, 'vestuario'); } }),
+        el('button', { type: 'button', className: 'boton claro', textContent: 'Cerrar', onclick: () => hoja.close() })
+    );
+    if (si) { sonido.efecto('ascenso'); confeti(); }
+}
 
 $('btnPacientes').addEventListener('click', () => { sonido.efecto('toque'); mesa.ordenador(); });
 $('btnCarrera').addEventListener('click', () => { sonido.efecto('toque'); mesa.medallas(); });
@@ -725,9 +792,11 @@ const FALTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="1
 function fichaFinal() {
     const c = e.caso, p = puntuar(e);
     const muerto = e.fin !== 'cerrado';
-    const antes = { pendiente: progreso.pendientes.includes(c.id), rango: rango(progreso.reputacion), hoy: hoy(progreso), reputacion: progreso.reputacion };
+    const antes = { pendiente: progreso.pendientes.includes(c.id), curado: progreso.resueltos.includes(c.id), tiritas: tiritas(), rango: rango(progreso, todos()), hoy: hoy(progreso), reputacion: progreso.reputacion };
     const sube = apuntar(progreso, c, e.fin, p.puntos, p.estrellas);
-    const nuevas = medallasNuevas(progreso, { caso: c, fin: e.fin, puntos: p.puntos, estrellas: p.estrellas, antes: antes.pendiente, ayuda: ajustes.ayuda || e.conLibreta, guiado: guiando, hora: new Date().getHours(), casos: [...CASOS, ...propio.casos] });
+    const nuevas = medallasNuevas(progreso, { caso: c, fin: e.fin, puntos: p.puntos, estrellas: p.estrellas, antes: antes.pendiente, ayuda: ajustes.ayuda || e.conLibreta, guiado: guiando, hora: new Date().getHours(), casos: todos() });
+    progreso.extra += extraPor({ repetido: antes.curado && e.fin === 'cerrado' && p.estrellas >= 1 && !sube, objetivo: !antes.hoy.hecho && hoy(progreso).hecho });
+    progreso.rango = rango(progreso, todos()).n;
     guardar();
     proximo = null;
     const nombreDe = (id) => c.diagnosticos.find((d) => d.id === id)?.nombre;
@@ -787,20 +856,21 @@ function fichaFinal() {
     ver('final');
     if (muerto) sonido.efecto('perder');
     else contar(p);
-    const ahora = rango(progreso.reputacion);
+    const ahora = rango(progreso, todos());
     if (ahora.n > antes.rango.n) setTimeout(() => { if (!$('final').hidden && !hoja.open) ascender(ahora); }, quieto() ? 200 : 2200);
 }
 
 /** Lo que te llevas: puntos, racha, objetivo del día y medallas. */
 function premios(antes, sube, nuevas, muerto) {
-    const r = rango(progreso.reputacion), d = hoy(progreso);
+    const r = rango(progreso, todos()), d = hoy(progreso), gana = tiritas() - antes.tiritas;
     const cambio = progreso.reputacion - antes.reputacion;
     const linea = (texto, dato) => el('li', {}, el('span', { textContent: texto }), el('b', { textContent: dato }));
     return el('section', { className: 'premios' },
         el('div', { className: 'placa-medico' }, el('span', { textContent: r.nombre }), mesa.barra(r.parte),
-            el('small', { textContent: r.siguiente ? `${r.faltan.toLocaleString('es')} puntos para ser ${r.siguiente.toLowerCase()}` : 'Lo más alto que se puede llegar' })),
+            el('small', { textContent: r.falta || 'Lo más alto que se puede llegar' })),
         el('ul', {},
             linea('Reputación', cambio > 0 ? `+${cambio}` : cambio < 0 ? `−${-cambio}` : sube === 0 && !muerto ? 'Igual: no superas tu mejor nota' : 'Igual'),
+            gana > 0 && el('li', {}, el('span', { textContent: 'Tiritas' }), el('b', { className: 'monedas', html: `${TIRITA}+${gana}` })),
             progreso.racha > 1 && linea('Curados seguidos', progreso.racha),
             linea('Objetivo de hoy', d.hecho ? (antes.hoy.hecho ? 'Hecho' : '¡Conseguido!') : `${d.n} de ${OBJETIVO}`)),
         nuevas.length > 0 && el('ul', { className: 'medallas nuevas' }, ...nuevas.map((m) => mesa.medalla(m, true))));
@@ -853,8 +923,8 @@ document.addEventListener('visibilitychange', () => {
 
 // ═══════════════════ Cuenta y arranque ═══════════════════
 
-const cartas = correo({ el, abrirHoja, hoja, alCambiar: pintarGlobo });
-const cuentas = acceso({ el, abrirHoja, hoja, alCambiar: () => { portada(); recibir(); } });
+const cartas = correo({ el, abrirHoja, hoja, alCambiar: pintarGlobo, verPerfil });
+const cuentas = acceso({ el, abrirHoja, hoja, alCambiar: () => { portada(); recibir(); }, verPerfil, miPerfil });
 
 /** Lo que espera a quien acaba de entrar, de una en una cosa. */
 function recibir() {
@@ -880,7 +950,8 @@ $('btnCorreo').addEventListener('click', cartas.buzon);
 try {
     const aviso = await abrir();
     portada();
-    if (aviso && !cuenta) cuentas.abrir(aviso);
+    if (cuenta && new URLSearchParams(location.search).get('apoyo') === 'gracias') volverDePagar();
+    else if (aviso && !cuenta) cuentas.abrir(aviso);
     else recibir();
 } catch (err) {
     portada();

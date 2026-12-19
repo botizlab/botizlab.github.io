@@ -21,6 +21,11 @@ export const progresoNuevo = () => ({
     mejorRacha: 0,
     hoy: { d: '', n: 0, dias: 0 },   // cuántos hoy, y días seguidos de guardia
     medallas: [],
+    ropa: [],          // la comprada en el vestuario, como 'gorro:navidad'
+    regalos: [],       // la que es suya sin haberla pagado
+    extra: 0,          // tiritas de repetir pacientes y del objetivo del día
+    titulo: null,      // el que se enseña en el perfil
+    rango: 0,          // el que ven los demás. Aquí siempre se calcula
     notas: {},         // id del caso → lo que se ha apuntado a mano
     ultimo: null,
     medico: null,
@@ -32,8 +37,8 @@ const VISITAS = 60;
 /** Un paciente que no salió bien vuelve después de ver a otros tres. */
 const VUELVE_TRAS = 3;
 
-/** De cero. Se queda el médico, que no es progreso. */
-export const reiniciado = (p, ahora = Date.now()) => ({ ...progresoNuevo(), medico: p.medico, reinicio: Math.max(ahora, (p.reinicio || 0) + 1) });
+/** De cero. Se quedan el médico y su ropa, que no son progreso. */
+export const reiniciado = (p, ahora = Date.now()) => ({ ...progresoNuevo(), medico: p.medico, regalos: [...new Set([...(p.regalos || []), ...(p.ropa || [])])], reinicio: Math.max(ahora, (p.reinicio || 0) + 1) });
 
 export function barajar(lista, azar = Math.random) {
     const l = [...lista];
@@ -72,6 +77,9 @@ export function fundir(a, b) {
         guiados: unir('guiados'),
         equipo: unir('equipo'),
         medallas: unir('medallas'),
+        ropa: unir('ropa'),
+        regalos: unir('regalos'),
+        extra: Math.max(nueva.extra, vieja.extra),
         mejorRacha: Math.max(nueva.mejorRacha, vieja.mejorRacha),
         hoy: [vieja.hoy, nueva.hoy].reduce((x, y) => (y.d > x.d || (y.d === x.d && y.n >= x.n) ? y : x)),
         orden: nueva.orden.length ? nueva.orden : vieja.orden,

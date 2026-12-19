@@ -4,13 +4,14 @@
  */
 import * as c from './cuenta.js';
 import { avatar } from './avatar.js';
+import { subtitulo } from './perfil.js';
 
 const LARGO = 1000;
 const fecha = (d) => new Date(d).toLocaleDateString('es', { day: 'numeric', month: 'short' });
 const curados = (n) => (n ? `${n} ${n === 1 ? 'paciente curado' : 'pacientes curados'}` : 'Aún no ha curado a nadie');
 
 /** `ui` trae lo de la pantalla: el, abrirHoja, hoja y alCambiar. */
-export function correo({ el, abrirHoja, hoja, alCambiar }) {
+export function correo({ el, abrirHoja, hoja, alCambiar, verPerfil }) {
     const boton = (texto, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: texto, onclick });
     const cara = (m) => el('i', { className: 'cara', html: avatar(m, { expresion: 'alivio' }) });
     const volver = (a = () => hoja.close()) => boton('Volver', a, 'claro');
@@ -99,9 +100,9 @@ export function correo({ el, abrirHoja, hoja, alCambiar }) {
     function gente() {
         const lista = el('div', { className: 'lista' });
         const pintar = () => lista.replaceChildren(...(c.companeras.length ? c.companeras.map((x) =>
-            el('button', { type: 'button', className: 'accion sobre', onclick: () => persona(x) },
+            el('button', { type: 'button', className: 'accion sobre', onclick: () => verPerfil(x, [['Escribir una carta', () => escribir(x.id, x.nombre)], x.amistad && ['Dejar la amistad', () => dejar(x), 'claro']]) },
                 cara(x.medico),
-                el('span', {}, el('b', { textContent: x.nombre }), el('small', { textContent: curados(x.resueltos) })),
+                el('span', {}, el('b', { textContent: x.nombre }), subtitulo(el, x), el('small', { textContent: curados(x.resueltos) })),
                 el('data', { textContent: x.reputacion.toLocaleString('es') }))) : [nota('Añade a alguien con su usuario y, cuando acepte, os veréis aquí.')]));
         pintar();
         abrirHoja(el('h3', { textContent: titulo() }), lista, boton('Añadir a alguien', anadir), volver());
@@ -109,15 +110,10 @@ export function correo({ el, abrirHoja, hoja, alCambiar }) {
     }
     const titulo = () => (c.companeras.some((x) => !x.amistad) ? 'Compañeras' : 'Amistades');
 
-    function persona(x) {
+    function dejar(x) {
         const fallo = aviso();
-        const dejar = x.amistad && boton('Dejar la amistad', () => esperar(dejar, fallo, async () => { await c.responderAmistad(x.id, false); alCambiar(); gente(); })(), 'claro');
-        abrirHoja(
-            el('div', { className: 'medico-foto', html: avatar(x.medico, { expresion: 'alivio' }) }),
-            el('h3', { className: 'persona', textContent: x.nombre }),
-            nota(`${curados(x.resueltos)}. ${x.reputacion.toLocaleString('es')} puntos.`),
-            boton('Escribir una carta', () => escribir(x.id, x.nombre)), dejar, fallo, volver(gente)
-        );
+        const b = boton('Dejar la amistad', () => esperar(b, fallo, async () => { await c.responderAmistad(x.id, false); alCambiar(); gente(); })());
+        abrirHoja(el('h3', { textContent: `¿Dejar la amistad con ${x.nombre}?` }), nota('No os veréis ni podréis escribiros hasta que os volváis a añadir.'), b, fallo, volver(gente));
     }
 
     const DICE = {

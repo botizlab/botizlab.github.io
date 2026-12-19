@@ -153,8 +153,68 @@ AS $$
                  WHERE a.user_id = p_yo AND b.user_id = p_para);
 $$;
 
--- Solo lo que se enseña: nombre, dibujo, puntos y cuántos pacientes lleva. Ni
--- cuáles, que estropearía la sorpresa, ni cuándo ha jugado.
+-- ─── Quien apoya el juego ───────────────────────────────────────────────────
+-- Los apunta la función servidor/apoyo.ts cuando Stripe avisa de un pago. Aquí
+-- no hay nombres ni tarjetas: solo el número del pago, la cuenta y la cantidad.
+CREATE TABLE IF NOT EXISTS public.guardia_apoyos (
+  pago      TEXT PRIMARY KEY,
+  user_id   UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  centimos  INT NOT NULL CHECK (centimos > 0),
+  creado    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS guardia_apoyos_user_idx ON public.guardia_apoyos (user_id);
+ALTER TABLE public.guardia_apoyos ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.guardia_apoyos FROM PUBLIC, anon, authenticated;
+
+-- ¿Ha puesto al menos un euro? De uso interno
+CREATE OR REPLACE FUNCTION public.guardia_apoya(p_id UUID)
+RETURNS BOOLEAN LANGUAGE sql SECURITY DEFINER SET search_path = '' STABLE
+AS $$
+  SELECT coalesce(sum(centimos), 0) >= 100 FROM public.guardia_apoyos WHERE user_id = p_id;
+$$;
+
+-- Solo la puede llamar el servidor. El mismo pago dos veces cuenta una
+CREATE OR REPLACE FUNCTION public.guardia_apuntar_apoyo(p_pago TEXT, p_usuario UUID, p_centimos INT)
+RETURNS VOID LANGUAGE sql SECURITY DEFINER SET search_path = ''
+AS $$
+  INSERT INTO public.guardia_apoyos (pago, user_id, centimos)
+  VALUES (p_pago, (SELECT id FROM auth.users WHERE id = p_usuario), p_centimos)
+  ON CONFLICT (pago) DO NOTHING;
+$$;
+
+-- ─── El perfil ──────────────────────────────────────────────────────────────
+-- Un número del progreso, o cero si no lo es. De uso interno
+CREATE OR REPLACE FUNCTION public.guardia_numero(p_valor JSONB, p_tope INT)
+RETURNS INT LANGUAGE sql SET search_path = '' IMMUTABLE
+AS $$
+  SELECT CASE WHEN jsonb_typeof(p_valor) = 'number' THEN floor(least(greatest((p_valor #>> '{}')::numeric, 0), p_tope))::int ELSE 0 END;
+$$;
+
+-- Lo que se enseña de alguien: nombre, dibujo, puntos, medallas y cuántos
+-- pacientes lleva. Ni cuáles, que estropearía la sorpresa, ni cuándo ha jugado.
+-- De uso interno
+CREATE OR REPLACE FUNCTION public.guardia_ficha(p_id UUID)
+RETURNS JSONB LANGUAGE sql SECURITY DEFINER SET search_path = '' STABLE
+AS $$
+  SELECT jsonb_build_object(
+    'nombre',     public.guardia_nombre(p_id),
+    'medico',     coalesce(nullif(g.progreso->'medico', 'null'::jsonb), q.paquete->'medico'),
+    'reputacion', coalesce(g.reputacion, 0),
+    'resueltos',  CASE WHEN jsonb_typeof(g.progreso->'resueltos') = 'array' THEN jsonb_array_length(g.progreso->'resueltos') ELSE 0 END,
+    'media',      CASE WHEN jsonb_typeof(g.progreso->'resueltos') = 'array' AND jsonb_typeof(g.progreso->'mejores') = 'object' THEN
+                    (SELECT coalesce(round(avg(public.guardia_numero(g.progreso->'mejores'->r.id, 1000))), 0)::int
+                     FROM (SELECT x.id FROM jsonb_array_elements_text(g.progreso->'resueltos') x(id) LIMIT 100) r) ELSE 0 END,
+    'racha',      public.guardia_numero(g.progreso->'mejorRacha', 9999),
+    'rango',      public.guardia_numero(g.progreso->'rango', 20),
+    'medallas',   CASE WHEN jsonb_typeof(g.progreso->'medallas') = 'array' AND jsonb_array_length(g.progreso->'medallas') <= 40 THEN g.progreso->'medallas' ELSE '[]'::jsonb END,
+    'titulo',     left(g.progreso->>'titulo', 20),
+    'apoyo',      public.guardia_apoya(p_id)
+  )
+  FROM (SELECT 1) uno
+  LEFT JOIN public.guardia_paquetes q ON q.user_id = p_id
+  LEFT JOIN public.guardia_partidas g ON g.user_id = p_id;
+$$;
+
 CREATE OR REPLACE FUNCTION public.guardia_companeras()
 RETURNS JSONB
 LANGUAGE sql
@@ -162,17 +222,9 @@ SECURITY DEFINER
 SET search_path = ''
 STABLE
 AS $$
-  SELECT coalesce(jsonb_agg(jsonb_build_object(
-    'id',         c.id,
-    'amistad',    c.amistad,
-    'nombre',     public.guardia_nombre(c.id),
-    'medico',     coalesce(nullif(g.progreso->'medico', 'null'::jsonb), q.paquete->'medico'),
-    'reputacion', coalesce(g.reputacion, 0),
-    'resueltos',  CASE WHEN jsonb_typeof(g.progreso->'resueltos') = 'array' THEN jsonb_array_length(g.progreso->'resueltos') ELSE 0 END
-  ) ORDER BY c.amistad, public.guardia_nombre(c.id)), '[]'::jsonb)
-  FROM public.guardia_conocidas(auth.uid()) c
-  LEFT JOIN public.guardia_paquetes q ON q.user_id = c.id
-  LEFT JOIN public.guardia_partidas g ON g.user_id = c.id;
+  SELECT coalesce(jsonb_agg(public.guardia_ficha(c.id) || jsonb_build_object('id', c.id, 'amistad', c.amistad)
+    ORDER BY c.amistad, public.guardia_nombre(c.id)), '[]'::jsonb)
+  FROM public.guardia_conocidas(auth.uid()) c;
 $$;
 
 CREATE OR REPLACE FUNCTION public.guardia_pedir_amistad(p_usuario TEXT)
@@ -290,6 +342,7 @@ AS $$
     'progreso', (SELECT progreso FROM public.guardia_partidas WHERE user_id = auth.uid()),
     'paquete',  (SELECT paquete FROM public.guardia_paquetes WHERE user_id = auth.uid()),
     'companeras', public.guardia_companeras(),
+    'apoyo',    public.guardia_apoya(auth.uid()),
     'buzon',    public.guardia_buzon()
   )
   WHERE auth.uid() IS NOT NULL;
@@ -334,9 +387,12 @@ $$;
 
 -- ─── Ranking ────────────────────────────────────────────────────────────────
 -- El podio y tu vecindario, como en el Runner. Devuelve solo lo que se enseña:
--- ni correos ni identificadores. Se puede ver sin cuenta.
-CREATE OR REPLACE FUNCTION public.guardia_ranking(p_top INT DEFAULT 10)
-RETURNS TABLE (puesto INT, nombre TEXT, reputacion INT, soy_yo BOOLEAN)
+-- ni correos ni identificadores. Se puede ver sin cuenta. La `ficha` es para el
+-- perfil que se abre al tocar a alguien. Para cambiar las columnas hay que
+-- borrar la función; va todo en la misma operación y no se nota.
+DROP FUNCTION IF EXISTS public.guardia_ranking(INT);
+CREATE FUNCTION public.guardia_ranking(p_top INT DEFAULT 10)
+RETURNS TABLE (puesto INT, nombre TEXT, reputacion INT, soy_yo BOOLEAN, ficha JSONB)
 LANGUAGE sql
 SECURITY DEFINER
 SET search_path = ''
@@ -350,9 +406,10 @@ AS $$
   ),
   yo AS (SELECT pos FROM orden WHERE user_id = auth.uid())
   SELECT o.pos,
-         left(coalesce(nullif(trim(p.display_name), ''), p.username, 'Sin nombre'), 24),
+         public.guardia_nombre(o.user_id),
          o.reputacion,
-         coalesce(o.user_id = auth.uid(), false)
+         coalesce(o.user_id = auth.uid(), false),
+         public.guardia_ficha(o.user_id)
   FROM orden o
   JOIN public.profiles p ON p.id = o.user_id
   WHERE o.pos <= least(greatest(coalesce(p_top, 10), 1), 50)
@@ -362,6 +419,7 @@ $$;
 
 -- ─── Quién puede llamar a qué ───────────────────────────────────────────────
 REVOKE ALL ON FUNCTION
+  public.guardia_apoya(UUID), public.guardia_apuntar_apoyo(TEXT, UUID, INT), public.guardia_numero(JSONB, INT), public.guardia_ficha(UUID),
   public.guardia_nombre(UUID), public.guardia_conocidas(UUID), public.guardia_puede_escribir(UUID, UUID),
   public.guardia_correo(TEXT, TEXT), public.guardia_ranking(INT), public.guardia_cargar(), public.guardia_guardar(JSONB),
   public.guardia_companeras(), public.guardia_pedir_amistad(TEXT), public.guardia_responder_amistad(UUID, BOOLEAN),
@@ -373,3 +431,5 @@ GRANT EXECUTE ON FUNCTION
   public.guardia_companeras(), public.guardia_pedir_amistad(TEXT), public.guardia_responder_amistad(UUID, BOOLEAN),
   public.guardia_buzon(), public.guardia_escribir(UUID, TEXT), public.guardia_leer_carta(BIGINT)
 TO authenticated;
+-- Solo el servidor apunta pagos
+GRANT EXECUTE ON FUNCTION public.guardia_apuntar_apoyo(TEXT, UUID, INT) TO service_role;

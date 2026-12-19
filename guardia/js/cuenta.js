@@ -12,6 +12,7 @@
  */
 import { progresoNuevo, fundir, reiniciado } from './recorrido.js';
 import { limpio } from './medico.js';
+import { fichaLimpia } from './perfil.js';
 
 const ANONIMA = 'guardia.partida';
 const SESION = 'sb-datuqilcshjvapujdool-auth-token';   // donde la guarda Supabase
@@ -38,9 +39,10 @@ let estrena = false;
 
 const poner = (p) => Object.assign(progreso, progresoNuevo(), p);
 const ponerPropio = (p) => Object.assign(propio, { casos: [], equipo: [], medico: null }, p);
-const ponerCompaneras = (l) => companeras.splice(0, Infinity, ...(l || []).map((x) => ({ ...x, medico: limpio(x.medico) })));
+const ponerCompaneras = (l) => companeras.splice(0, Infinity, ...(l || []).map((x) => ({ ...fichaLimpia(x), id: x.id, amistad: x.amistad === true })));
 const ponerBuzon = (b) => Object.assign(buzon, { cartas: (b?.cartas || []).map((x) => ({ ...x, medico: limpio(x.medico) })), solicitudes: b?.solicitudes || [] });
 const paqueteDe = (id) => `guardia.paquete.${id}`;
+const apoyoDe = (id) => `guardia.apoyo.${id}`;
 
 /** Postgres devuelve las claves en otro orden: se comparan ordenadas. */
 const texto = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x));
@@ -76,7 +78,7 @@ export async function abrir() {
 
 async function conectar(s) {
     clave = `${ANONIMA}.${s.user.id}`;
-    cuenta = { id: s.user.id, nombre: null, alDia: false };
+    cuenta = { id: s.user.id, nombre: null, alDia: false, apoyo: leer(apoyoDe(s.user.id)) === true };
     const aqui = leer(clave);
     poner(aqui);
     ponerPropio(leer(paqueteDe(cuenta.id)));
@@ -91,6 +93,7 @@ async function traer(aqui) {
     if (cuenta !== quien) return;
     cuenta.nombre = r.nombre;
     cuenta.alDia = true;
+    ponerApoyo(r.apoyo);
     ponerPropio(r.paquete);
     ponerCompaneras(r.companeras);
     ponerBuzon(r.buzon);
@@ -103,6 +106,16 @@ async function traer(aqui) {
     poner(fundir(progreso, r.progreso));
     escribir(clave, progreso);
     if (progreso.cambiado && texto(progreso) !== texto(r.progreso)) subir();
+}
+
+function ponerApoyo(si) {
+    cuenta.apoyo = si === true;
+    escribir(apoyoDe(cuenta.id), cuenta.apoyo);
+}
+/** ¿Ha llegado ya el pago? Stripe tarda unos segundos en avisar al servidor. */
+export async function mirarApoyo() {
+    ponerApoyo((await (await web()).llamar('guardia_cargar')).apoyo);
+    return cuenta.apoyo;
 }
 
 export async function entrar(quien, contrasena) {

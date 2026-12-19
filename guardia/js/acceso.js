@@ -3,13 +3,15 @@
  * No saben nada de Supabase: eso está en cuenta.js.
  */
 import * as c from './cuenta.js';
+import { avatar } from './avatar.js';
+import { fichaLimpia, subtitulo } from './perfil.js';
 
 const USUARIO = /^[a-z0-9_.]{3,24}$/;
 const CORREO = /^[^\s@]+@[^\s@.]+\.[^\s@]{2,}$/;
 const GOOGLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M22.500 12.300c0-.8-.1-1.500-.2-2.300H12v4.300h5.900a5 5 0 0 1-2.200 3.300v2.800h3.600c2-1.900 3.200-4.700 3.200-8.100z"/><path fill="#34a853" d="M12 23c3 0 5.500-1 7.300-2.700l-3.600-2.800c-1 .7-2.200 1.100-3.700 1.100-2.900 0-5.300-1.900-6.200-4.500H2.100v2.800A11 11 0 0 0 12 23z"/><path fill="#fbbc05" d="M5.800 14.100a6.600 6.600 0 0 1 0-4.200V7.100H2.100a11 11 0 0 0 0 9.800z"/><path fill="#ea4335" d="M12 5.400c1.600 0 3.100.6 4.200 1.600l3.200-3.200A11 11 0 0 0 2.100 7.100l3.700 2.800C6.700 7.300 9.100 5.400 12 5.400z"/></svg>';
 
 /** `ui` trae lo de la pantalla: el, abrirHoja, hoja y alCambiar, que también cierra la hoja. */
-export function acceso({ el, abrirHoja, hoja, alCambiar }) {
+export function acceso({ el, abrirHoja, hoja, alCambiar, verPerfil, miPerfil }) {
     const boton = (texto, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: texto, onclick });
     const aviso = () => el('p', { className: 'form-aviso', role: 'alert' });
 
@@ -124,6 +126,14 @@ export function acceso({ el, abrirHoja, hoja, alCambiar }) {
         );
     }
 
+    /** Una fila del ranking. Al tocarla se abre el perfil. */
+    function fila(f) {
+        const p = fichaLimpia({ ...f.ficha, nombre: f.nombre });
+        return el('button', { type: 'button', onclick: () => (f.soy_yo ? miPerfil() : verPerfil(p)) },
+            el('b', { textContent: f.puesto }), el('i', { className: 'cara', html: avatar(p.medico, { expresion: 'alivio' }) }),
+            el('span', {}, f.nombre, subtitulo(el, p)), el('data', { textContent: f.reputacion.toLocaleString('es') }));
+    }
+
     async function ranking() {
         const lista = el('ol', { className: 'ranking' }, el('li', { textContent: 'Un momento…' }));
         abrirHoja(
@@ -136,7 +146,7 @@ export function acceso({ el, abrirHoja, hoja, alCambiar }) {
         catch { return lista.replaceChildren(el('li', { textContent: 'No se ha podido cargar el ranking. Prueba dentro de un rato.' })); }
         if (!filas.length) return lista.replaceChildren(el('li', { textContent: 'Todavía no hay nadie. Puedes ser la primera persona.' }));
         lista.replaceChildren(...filas.map((f, i) => el('li', { className: (f.soy_yo ? 'yo' : '') + (i && f.puesto > filas[i - 1].puesto + 1 ? ' corte' : '') },
-            el('b', { textContent: f.puesto }), el('span', { textContent: f.nombre }), el('data', { textContent: f.reputacion.toLocaleString('es') }))));
+            fila(f))));
     }
 
     return { ofrecerSuelta, abrir: (mensaje) => (c.cuenta ? mia() : entrar(mensaje)), ranking, pedirNombre };

@@ -5,22 +5,37 @@
 import { jornada } from './recorrido.js';
 import { TRIAJE } from './catalogo.js';
 
+/** Un paciente cuenta como difícil desde esta dificultad, de 1 a 10. */
+export const DIFICIL = 5;
+
+/** Cuántos pacientes hay que curar, y cuántos de ellos difíciles, para cada rango. */
 export const RANGOS = [
-    [0, 'Estudiante en prácticas'],
-    [1800, 'Residente de primer año'],
-    [4500, 'Residente de segundo año'],
-    [8000, 'Residente de tercer año'],
-    [12000, 'Residente de cuarto año'],
-    [16500, 'Especialista en urgencias'],
-    [20500, 'Jefatura de urgencias']
-];
+    [0, 0, 'Estudiante en prácticas'],
+    [2, 0, 'Residente de primer año'],
+    [5, 0, 'Residente de segundo año'],
+    [8, 1, 'Residente de tercer año'],
+    [12, 3, 'Residente de cuarto año'],
+    [16, 6, 'Especialista en urgencias'],
+    [20, 9, 'Jefatura de sección'],
+    [24, 12, 'Jefatura de servicio']
+].map(([casos, dificiles, nombre]) => ({ casos, dificiles, nombre }));
+
+const pacientes = (n) => (n === 1 ? 'un paciente' : `${n} pacientes`);
+export const requisito = (r) => (r.casos ? `${pacientes(r.casos)}${r.dificiles ? `, ${r.dificiles} ${r.dificiles === 1 ? 'difícil' : 'difíciles'}` : ''}` : 'Al empezar');
 
 /** El rango, lo que falta para el siguiente y cuánto llevas de él, de 0 a 1. */
-export function rango(reputacion) {
-    const i = RANGOS.findLastIndex(([desde]) => reputacion >= desde);
-    const [desde, nombre] = RANGOS[i];
-    const sig = RANGOS[i + 1];
-    return { n: i, nombre, siguiente: sig?.[1] || null, faltan: sig ? sig[0] - reputacion : 0, parte: sig ? (reputacion - desde) / (sig[0] - desde) : 1 };
+export function rango(p, casos) {
+    const curados = p.resueltos.length;
+    const dificiles = casos.filter((c) => c.dificultad >= DIFICIL && p.resueltos.includes(c.id)).length;
+    const n = RANGOS.findLastIndex((r) => curados >= r.casos && dificiles >= r.dificiles);
+    const ahora = RANGOS[n], sig = RANGOS[n + 1];
+    if (!sig) return { n, nombre: ahora.nombre, siguiente: null, falta: '', parte: 1 };
+    const fc = Math.max(0, sig.casos - curados), fd = Math.max(0, sig.dificiles - dificiles);
+    const falta = fd >= fc
+        ? `${fd === 1 ? 'Te falta un paciente difícil' : `Te faltan ${fd} pacientes difíciles`}`
+        : `${fc === 1 ? 'Te falta' : 'Te faltan'} ${pacientes(fc)}${fd ? `, ${fd === 1 ? 'uno difícil' : `${fd} difíciles`}` : ''}`;
+    const total = sig.casos - ahora.casos + sig.dificiles - ahora.dificiles;
+    return { n, nombre: ahora.nombre, siguiente: sig.nombre, falta: `${falta} para ${/^Jef/.test(sig.nombre) ? 'llegar a' : 'ser'} ${sig.nombre.toLowerCase()}`, parte: Math.min(1, Math.max(0, 1 - (fc + fd) / total)) };
 }
 
 export const OBJETIVO = 3;
@@ -78,3 +93,16 @@ export function media(p) {
 }
 
 export const pulsera = (caso) => `${TRIAJE[caso.triaje].nombre}: ${TRIAJE[caso.triaje].texto.toLowerCase()}`;
+
+// ═══════════════════ Títulos ═══════════════════
+
+/** El de quien apoya el juego. Lo dice el servidor, no el progreso. */
+const HONORIS = { id: 'honoris', nombre: 'Honoris causa', especial: true };
+
+/** Los que puede llevar: uno por medalla, y el de honor. */
+export const titulosDe = (f) => [...(f.apoyo ? [HONORIS] : []), ...MEDALLAS.filter((m) => f.medallas.includes(m.id))];
+
+/** El que lleva. Quien apoya el juego y no ha elegido, lleva el de honor. */
+export const tituloDe = (f) => titulosDe(f).find((t) => t.id === (f.titulo || 'honoris')) || null;
+
+export const dibujoMedalla = (si) => `<svg viewBox="0 0 48 56" aria-hidden="true"><g stroke="#34444e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2L24 26L36 2Z" fill="${si ? '#dc3a40' : '#c5d1d7'}"/><circle cx="24" cy="36" r="16" fill="${si ? '#ffc233' : '#e4ebee'}"/></g>${si ? '<path d="M24 26l3 6.500 7 .8-5.200 4.700 1.400 7L24 41.500 17.800 45l1.400-7L14 33.300l7-.8z" fill="#fff"/>' : ''}</svg>`;

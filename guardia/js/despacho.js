@@ -4,7 +4,7 @@
 import { avatar } from './avatar.js';
 import { TRIAJE } from './catalogo.js';
 import { sobreDiez } from './motor.js';
-import { rango, hoy, media, estrellasDe, MEDALLAS, RANGOS, OBJETIVO } from './carrera.js';
+import { rango, hoy, media, estrellasDe, requisito, dibujoMedalla, MEDALLAS, RANGOS, OBJETIVO, DIFICIL } from './carrera.js';
 
 const T = '#34444e';
 const tr = (n) => `stroke="${T}" stroke-width="${n}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -33,21 +33,22 @@ function habitacion(medico, hora, medallas) {
 
 /**
  * `ui`: el, abrirHoja, hoja, medico(), progreso, casos() en orden, puedeVenir(c),
- * proximo(), atender(caso), guardar() y sonido.
+ * proximo(), atender(caso), guardar() y miPerfil().
  */
-export function despacho({ el, abrirHoja, hoja, medico, progreso, casos, proximo, atender, guardar, sonido }) {
+export function despacho({ el, abrirHoja, hoja, medico, progreso, casos, proximo, atender, guardar, miPerfil }) {
     const boton = (texto, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: texto, onclick });
     const cara = (c) => el('i', { html: avatar({ ...c.avatar, edad: c.edad, sexo: c.sexo }) });
     const barra = (parte) => el('i', { className: 'progreso', style: `--v:${Math.round(parte * 100)}%` });
 
     /** Lo de arriba: la habitación, tu rango y cómo va el día. */
     function cabecera(nombre) {
-        const r = rango(progreso.reputacion), d = hoy(progreso);
+        const r = rango(progreso, casos()), d = hoy(progreso);
         return [
             el('div', { className: 'habitacion', html: habitacion(medico(), new Date().getHours(), progreso.medallas) }),
-            el('div', { className: 'placa-medico' },
-                el('b', { textContent: nombre || 'Tu sala' }), el('span', { textContent: r.nombre }), barra(r.parte),
-                el('small', { textContent: r.siguiente ? `Te faltan ${r.faltan.toLocaleString('es')} puntos para ser ${r.siguiente.toLowerCase()}` : `${progreso.reputacion.toLocaleString('es')} puntos. No se puede subir más` })),
+            el('button', { type: 'button', className: 'mi-placa', 'aria-label': 'Ver tu perfil', onclick: miPerfil }, el('i', { className: 'cara', html: avatar(medico(), { expresion: 'alivio' }) }),
+                el('span', { className: 'placa-medico' },
+                    el('b', { textContent: nombre || 'Tu sala' }), el('span', { textContent: r.nombre }), barra(r.parte),
+                    el('small', { textContent: r.falta || 'No se puede subir más' }))),
             el('ul', { className: 'marcadores' },
                 el('li', {}, el('b', { textContent: `${Math.min(d.n, OBJETIVO)}/${OBJETIVO}` }), el('span', { textContent: d.hecho ? 'Objetivo hecho' : 'Objetivo de hoy' })),
                 el('li', {}, el('b', { textContent: progreso.racha }), el('span', { textContent: progreso.racha === 1 ? 'curado seguido' : 'curados seguidos' })),
@@ -115,13 +116,14 @@ export function despacho({ el, abrirHoja, hoja, medico, progreso, casos, proximo
 
     // ─── Medallas ───
 
-    const medalla = (m, si) => el('li', { className: si ? 'si' : '' }, el('i', { html: `<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M12 2L24 26L36 2Z" fill="${si ? '#dc3a40' : '#c5d1d7'}" ${tr(3)}/><circle cx="24" cy="36" r="16" fill="${si ? '#ffc233' : '#e4ebee'}" ${tr(3)}/>${si ? '<path d="M24 26l3 6.500 7 .8-5.200 4.700 1.400 7L24 41.500 17.800 45l1.400-7L14 33.300l7-.8z" fill="#fff"/>' : ''}</svg>` }),
+    const medalla = (m, si) => el('li', { className: si ? 'si' : '' }, el('i', { html: dibujoMedalla(si) }),
         el('span', {}, el('b', { textContent: m.nombre }), el('small', { textContent: m.como })));
     function medallas() {
-        const r = rango(progreso.reputacion);
+        const r = rango(progreso, casos());
         abrirHoja(
             el('h3', { textContent: 'Tu carrera' }),
-            el('ol', { className: 'rangos' }, ...RANGOS.map(([desde, n], i) => el('li', { className: i < r.n ? 'pasado' : i === r.n ? 'ahora' : '' }, el('span', { textContent: n }), el('data', { textContent: desde.toLocaleString('es') })))),
+            el('ol', { className: 'rangos' }, ...RANGOS.map((x, i) => el('li', { className: i < r.n ? 'pasado' : i === r.n ? 'ahora' : '' }, el('span', { textContent: x.nombre }), el('data', { textContent: requisito(x) })))),
+            el('p', { className: 'tiempo', textContent: `Cuentan como difíciles los pacientes de dificultad ${DIFICIL} o más. Repetir a alguien no suma.` }),
             el('h4', { textContent: `Medallas: ${progreso.medallas.length} de ${MEDALLAS.length}` }),
             el('ul', { className: 'medallas' }, ...MEDALLAS.map((m) => medalla(m, progreso.medallas.includes(m.id)))),
             boton('Volver', () => hoja.close(), 'claro')

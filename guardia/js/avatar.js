@@ -121,6 +121,23 @@ function barba(tipo, w, c) {
     return '';
 }
 
+/** Los gorros. Van encima del pelo, con las medidas de la cabeza. */
+const GORROS = {
+    quirofano: (L, R, c) => `${bulto(`M${L - 8} 100C${L - 16} 48 ${L + 18} 32 160 32S${R + 16} 48 ${R + 8} 100C${R - 12} 82 ${R - 32} 76 160 76S${L + 12} 82 ${L - 8} 100Z`, c, 'vol-ropa')}<path d="M${L - 8} 100C${L + 12} 82 ${L + 32} 76 160 76S${R - 12} 82 ${R + 8} 100" fill="none" ${tr(5)}/>`,
+    dibujos: (L, R, c) => GORROS.quirofano(L, R, c) + `<path d="M${L - 5} 92C${L - 12} 50 ${L + 20} 35 160 35S${R + 12} 50 ${R + 5} 92C${R - 14} 78 ${R - 32} 73 160 73S${L + 14} 78 ${L - 5} 92Z" fill="url(#est-corazones)"/>`,
+    cinta: (L, R) => `<path d="M${L - 5} 108C${L - 2} 58 ${L + 24} 48 160 48S${R + 2} 58 ${R + 5} 108" fill="none" stroke="#e5548a" stroke-width="10" stroke-linecap="round"/><g transform="translate(${R - 14} 56) rotate(24)">${bulto('M0 0C-8 -16 -28 -18 -28 -2S-8 14 0 0C8 -16 28 -18 28 -2S8 14 0 0Z', '#e5548a')}<circle r="6" fill="#f58bb3" ${tr(3)}/></g>`,
+    navidad: (L, R) => `${bulto(`M${L - 2} 84C${L + 6} 40 ${L + 40} 20 168 18C${R - 8} 16 ${R + 22} 40 ${R + 26} 84C${R + 14} 70 ${R + 6} 62 ${R - 4} 58L${R + 2} 84Z`, '#d8343c', 'vol-ropa')}<circle cx="${R + 27}" cy="92" r="14" fill="#fff"/><circle cx="${R + 27}" cy="92" r="14" fill="url(#vol-bola)"/>${bulto(`M${L - 4} 78C${L + 20} 62 ${R - 20} 62 ${R + 4} 78C${R + 14} 84 ${R + 10} 102 ${R - 2} 100C${R - 24} 86 ${L + 24} 86 ${L + 2} 100C${L - 10} 102 ${L - 14} 84 ${L - 4} 78Z`, '#ffffff', 'vol-ropa')}`,
+    birrete: (L, R) => `${bulto(`M${L + 2} 92V62H${R - 2}V92C${R - 24} 78 ${L + 24} 78 ${L + 2} 92Z`, '#2c3a52', 'vol-ropa')}${bulto(`M160 24L${R + 22} 50L160 74L${L - 22} 50Z`, '#37496a', 'vol-ropa')}<path d="M160 49Q${R - 6} 46 ${R + 8} 58V84" fill="none" stroke="#ffc233" stroke-width="4" stroke-linecap="round"/><path d="M${R + 2} 82h12l2 20h-16z" fill="#ffc233"/>`
+};
+const CHAPAS = {
+    tirita: '<g transform="rotate(-30)"><rect x="-14" y="-6" width="28" height="12" rx="6" fill="#f3b98d" stroke="#b9774a" stroke-width="1.500"/><rect x="-5" y="-6" width="10" height="12" fill="#fde3cd"/></g>',
+    corazon: '<path d="M0 10C-18 -2 -10 -14 0 -5C10 -14 18 -2 0 10Z" fill="#e5383b"/>',
+    estrella: '<path d="M0 -13l3.800 8 8.700 1.200-6.300 6 1.600 8.800L0 6.800-7.800 11l1.600-8.800-6.300-6L-3.800 -5z" fill="#ffc233"/>',
+    huella: '<g fill="#8a5a3c"><ellipse cy="5" rx="8" ry="6.500"/><circle cx="-9" cy="-3" r="3.500"/><circle cx="-3.500" cy="-8" r="3.500"/><circle cx="3.500" cy="-8" r="3.500"/><circle cx="9" cy="-3" r="3.500"/></g>',
+    copo: '<path d="M0 -12V12M-10.400 -6L10.400 6M-10.400 6L10.400 -6M-4 -10L0 -6L4 -10M-4 10L0 6L4 10" fill="none" stroke="#2fb9e6" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>'
+};
+const ESTAMPADOS = ['rayas', 'lunares', 'corazones', 'estrellas', 'tiritas', 'huesos', 'copos'];
+
 const BOCA = '#93343a';
 
 function cara(expr, c, a) {
@@ -182,12 +199,15 @@ export function avatar(a, est = {}, opciones = {}) {
         .map(([x, y]) => `<circle cx="${160 + x * (s / 72)}" cy="${y}" r="3.2"/>`).join('');
 
     const m = a.medico;
+    const gorro = m && Object.hasOwn(GORROS, m.gorro || '') ? GORROS[m.gorro](160 - w, 160 + w, m.pijama) : '';
+    const chapa = m && Object.hasOwn(CHAPAS, m.pin || '') ? `<g transform="translate(${(160 - s * 0.62 - 6).toFixed(1)} 268)">${CHAPAS[m.pin]}</g>` : '';
+    const estampado = m && ESTAMPADOS.includes(m.estampado) ? `<path d="M${160 - g.cuello - 5} 194L140 296L136 410H184L180 296L${160 + g.cuello + 5} 194Z" fill="url(#est-${m.estampado})"/>` : '';
     // De paciente, la bata del hospital; de médico, pijama, bata blanca y fonendo
     const k = g.cuello + 5;
     const ropa = m
-        ? `${bulto(`M${160 - k} 194L140 296L136 410H184L180 296L${160 + k} 194Z`, m.pijama, 'vol-ropa')}
+        ? `${bulto(`M${160 - k} 194L140 296L136 410H184L180 296L${160 + k} 194Z`, m.pijama, 'vol-ropa')}${estampado}
            <path d="M${160 - k} 194L${160 - k - 16} 214L${160 - k - 4} 226L140 296L136 410M${160 + k} 194L${160 + k + 16} 214L${160 + k + 4} 226L180 296L184 410" fill="none" ${tr(5)}/>
-           <path d="M${160 + s * 0.3 + 12} 300h24v20h-24z" fill="none" ${tr(4)}/><path d="M${160 + s * 0.3 + 18} 302v-12M${160 + s * 0.3 + 26} 302v-9" stroke="#1ba9dc" stroke-width="4" stroke-linecap="round"/>`
+           <path d="M${160 + s * 0.3 + 12} 300h24v20h-24z" fill="none" ${tr(4)}/><path d="M${160 + s * 0.3 + 18} 302v-12M${160 + s * 0.3 + 26} 302v-9" stroke="#1ba9dc" stroke-width="4" stroke-linecap="round"/>${chapa}`
         : a.ropa ? (a.ropa.texto ? `<text x="160" y="302" text-anchor="middle" font-size="46" font-weight="800" fill="${a.ropa.tinta || '#fff'}" font-family="inherit">${a.ropa.texto}</text>` : '')
             : `<g fill="#fff" opacity=".75">${lunares}</g>`;
     const tubos = `M${160 - k} 192C${160 - k - 6} 250 136 262 136 286M${160 + k} 192C${160 + k + 6} 244 182 250 182 268`;
@@ -235,7 +255,7 @@ export function avatar(a, est = {}, opciones = {}) {
         ${mofletes}${sarpullido}${arrugas}
         ${barba(a.barba, w, c.pelo)}
         ${cara(est.expresion || 'neutro', c, a)}
-        ${p.delante}${pendiente}${gafas}${sudor}${mascarilla}
+        ${p.delante}${gorro}${pendiente}${gafas}${sudor}${mascarilla}
       </g>`;
 
     const escala = nino ? encoger(a) : '';

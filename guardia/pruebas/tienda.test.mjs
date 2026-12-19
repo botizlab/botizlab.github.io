@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CASOS } from '../js/casos/indice.js';
-import { progresoNuevo, fundir, reiniciado } from '../js/recorrido.js';
-import { ROPA, saldo, ganadas, abierta, comprar, quedarseLoPuesto } from '../js/tienda.js';
-import { rango, RANGOS, DIFICIL, MEDALLAS, tituloDe } from '../js/carrera.js';
+import { EQUIPO } from '../js/catalogo.js';
+import { progresoNuevo, fundir, reiniciado, siguiente, apuntar, leFalta } from '../js/recorrido.js';
+import { ROPA, saldo, ganadas, abierta, comprar, quedarseLoPuesto, APARATOS, precioAparato, comprarAparato, puedeMejorar, esperando, nivelClinica } from '../js/tienda.js';
+import { rango, RANGOS, DIFICIL, MEDALLAS, tituloDe, medallasNuevas } from '../js/carrera.js';
 import { fichaLimpia } from '../js/perfil.js';
 import { limpio, MEDICO } from '../js/medico.js';
 import { avatar } from '../js/avatar.js';
@@ -75,12 +76,53 @@ test('se asciende por curar, y los rangos altos piden pacientes difíciles', () 
     }
 });
 
-test('el título de honor solo lo lleva quien apoya el juego', () => {
+test('hay tienda para todos los aparatos, y comprar uno lo descuenta una sola vez', () => {
+    assert.deepEqual(Object.keys(APARATOS).sort(), Object.keys(EQUIPO).sort());
+    const p = con(3), antes = saldo(p, CASOS);
+    assert.ok(comprarAparato(p, CASOS, 'orina'));
+    assert.equal(saldo(p, CASOS), antes - APARATOS.orina);
+    assert.ok(!comprarAparato(p, CASOS, 'orina') && !comprarAparato(p, CASOS, 'constructor'));
+    assert.deepEqual(p.equipo, ['orina']);
+    const otro = structuredClone({ ...con(3), cambiado: 9 });
+    comprarAparato(otro, CASOS, 'orina');
+    for (const f of [fundir(p, otro), fundir(otro, p)]) assert.equal(saldo(f, CASOS), antes - APARATOS.orina);
+    assert.deepEqual([reiniciado(p).equipo, reiniciado(p).aparatos], [[], {}]);
+    // A quien ya tenía máquinas de antes no se le cobran
+    assert.equal(saldo(con(3, { equipo: ['rx', 'tc'] }), CASOS), antes);
+});
+
+test('nadie se queda atascado, aunque se lo gaste todo en ropa', () => {
+    for (const manirroto of [false, true]) {
+        const p = progresoNuevo();
+        let t = new Date(2026, 11, 23).getTime();
+        for (let i = 0; i < CASOS.length; i++) {
+            if (manirroto) for (const [s, l] of Object.entries(ROPA)) for (const [v] of l) comprar(p, CASOS, s, v);
+            for (let k = 0; puedeMejorar(p, CASOS) && k < 9; k++) {
+                const m = Object.keys(APARATOS).find((x) => !p.equipo.includes(x) && precioAparato(p, CASOS, x) <= saldo(p, CASOS));
+                assert.ok(comprarAparato(p, CASOS, m));
+                assert.ok(saldo(p, CASOS) >= 0);
+            }
+            const c = siguiente(p, CASOS);
+            assert.ok(!p.resueltos.includes(c.id), `sin nadie nuevo con ${i} curados`);
+            assert.deepEqual(leFalta(p, c), []);
+            apuntar(p, c, 'cerrado', 450, 1, t += 864e5);
+        }
+        assert.equal(esperando(p, CASOS), 0);
+    }
+    assert.equal(nivelClinica(progresoNuevo()).n, 0);
+    assert.equal(nivelClinica({ equipo: Object.keys(EQUIPO) }).n, 4);
+});
+
+test('el título de honor se gana con los pacientes difíciles', () => {
     const f = fichaLimpia({ titulo: 'honoris', medallas: ['primero', 'inventada'] });
     assert.equal(tituloDe(f), null);
     assert.deepEqual(f.medallas, ['primero']);
     assert.equal(tituloDe({ ...f, titulo: 'primero' }).nombre, MEDALLAS[0].nombre);
-    assert.equal(tituloDe(fichaLimpia({ apoyo: true })).nombre, 'Honoris causa');
-    assert.equal(tituloDe(fichaLimpia({ apoyo: true, titulo: 'ninguno' })), null);
+    assert.equal(tituloDe(fichaLimpia({ apoyo: true })), null, 'no se compra');
+    assert.equal(tituloDe(fichaLimpia({ medallas: ['primero', 'honoris'] })).nombre, 'Honoris causa');
+    assert.equal(tituloDe(fichaLimpia({ medallas: ['honoris'], titulo: 'ninguno' })), null);
+    const dif = CASOS.filter((c) => c.dificultad >= DIFICIL).map((c) => c.id), caso = CASOS.find((c) => c.id === dif[0]);
+    const gana = (resueltos) => medallasNuevas(con(0, { resueltos, mejores: Object.fromEntries(resueltos.map((i) => [i, 900])) }), { caso, fin: 'cerrado', puntos: 900, estrellas: 3, hora: 12, casos: CASOS }).some((m) => m.id === 'honoris');
+    assert.ok(gana(dif) && !gana(dif.slice(1)));
     for (const malo of [null, 7, { medico: 3, rango: 'x', medallas: 'x', media: {} }]) assert.equal(fichaLimpia(malo).rango, 0);
 });

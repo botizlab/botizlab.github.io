@@ -21,12 +21,11 @@ export function fichaLimpia(f) {
         media: numero(f.media, 1000),
         racha: numero(f.racha, 9999),
         medallas: MEDALLAS.filter((m) => Array.isArray(f.medallas) && f.medallas.includes(m.id)).map((m) => m.id),
-        apoyo: f.apoyo === true,
         titulo: typeof f.titulo === 'string' ? f.titulo : null
     };
 }
 
-/** El título que va debajo del nombre. El de quien apoya el juego, en dorado. */
+/** El título que va debajo del nombre. El de honor, en dorado. */
 export function subtitulo(el, f) {
     const t = tituloDe(f);
     return t && el('span', { className: 'titulo' + (t.especial ? ' especial' : ''), textContent: t.nombre });

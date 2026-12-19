@@ -54,8 +54,9 @@ export const MEDALLAS = [
     ['doble', 'Doblando turno', 'Atiende a cinco en un día.'],
     ['dias3', 'Ya eres de la casa', 'Haz guardia tres días seguidos.'],
     ['noche', 'Guardia de noche', 'Cura a alguien entre las doce y las seis.'],
+    ['honoris', 'Honoris causa', `Cura a todos los pacientes difíciles, los de dificultad ${DIFICIL} o más.`],
     ['todos', 'Sala de espera vacía', 'Cura a todos los pacientes.']
-].map(([id, nombre, como]) => ({ id, nombre, como }));
+].map(([id, nombre, como]) => ({ id, nombre, como, especial: id === 'honoris' }));
 
 /**
  * Las medallas que acaba de ganar. Se llama después de `apuntar`.
@@ -76,6 +77,7 @@ export function medallasNuevas(p, c) {
         doble: p.hoy.n >= 5,
         dias3: p.hoy.dias >= 3,
         noche: bien && c.hora < 6,
+        honoris: c.casos.every((x) => x.dificultad < DIFICIL || p.resueltos.includes(x.id)),
         todos: c.casos.every((x) => p.resueltos.includes(x.id))
     };
     const nuevas = MEDALLAS.filter((m) => gana[m.id] && !p.medallas.includes(m.id));
@@ -96,13 +98,10 @@ export const pulsera = (caso) => `${TRIAJE[caso.triaje].nombre}: ${TRIAJE[caso.t
 
 // ═══════════════════ Títulos ═══════════════════
 
-/** El de quien apoya el juego. Lo dice el servidor, no el progreso. */
-const HONORIS = { id: 'honoris', nombre: 'Honoris causa', especial: true };
+/** Los que puede llevar: uno por medalla, con el de honor delante. */
+export const titulosDe = (f) => MEDALLAS.filter((m) => f.medallas.includes(m.id)).sort((a, b) => b.especial - a.especial);
 
-/** Los que puede llevar: uno por medalla, y el de honor. */
-export const titulosDe = (f) => [...(f.apoyo ? [HONORIS] : []), ...MEDALLAS.filter((m) => f.medallas.includes(m.id))];
-
-/** El que lleva. Quien apoya el juego y no ha elegido, lleva el de honor. */
+/** El que lleva. Quien tiene el de honor y no ha elegido, lleva ese. */
 export const tituloDe = (f) => titulosDe(f).find((t) => t.id === (f.titulo || 'honoris')) || null;
 
 export const dibujoMedalla = (si) => `<svg viewBox="0 0 48 56" aria-hidden="true"><g stroke="#34444e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2L24 26L36 2Z" fill="${si ? '#dc3a40' : '#c5d1d7'}"/><circle cx="24" cy="36" r="16" fill="${si ? '#ffc233' : '#e4ebee'}"/></g>${si ? '<path d="M24 26l3 6.500 7 .8-5.200 4.700 1.400 7L24 41.500 17.800 45l1.400-7L14 33.300l7-.8z" fill="#fff"/>' : ''}</svg>`;

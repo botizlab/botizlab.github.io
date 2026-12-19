@@ -4,8 +4,11 @@
  */
 import * as sonido from './sonido.js';
 
+/** La página para invitar a un café. Vacío, no se enseña nada. No da nada a cambio. */
+const APOYO = '';
+
 const CLAVE = 'guardia.ajustes';
-const DE_SERIE = { musica: 100, efectos: 100, vibrar: true, escenas: 'normales', letra: 'normal', calma: false, lola: true, ayuda: false };   // ayuda: si se tiene la libreta de la doctora
+const DE_SERIE = { musica: 100, efectos: 100, vibrar: true, escenas: 'normales', letra: 'normal', mesa: 'auto', calma: false, lola: true, ayuda: false };   // ayuda: si se tiene la libreta de la doctora
 const LETRA = { normal: 1, grande: 1.15, enorme: 1.3 };
 const VELOCIDAD = { normales: 1, rapidas: 0.5, ninguna: 0 };
 
@@ -16,6 +19,7 @@ export function limpios(a) {
     for (const k of ['vibrar', 'calma', 'lola', 'ayuda']) if (typeof a?.[k] === 'boolean') b[k] = a[k];
     if (Object.hasOwn(LETRA, a?.letra ?? '')) b.letra = a.letra;
     if (Object.hasOwn(VELOCIDAD, a?.escenas ?? '')) b.escenas = a.escenas;
+    if (['movil', 'pc'].includes(a?.mesa)) b.mesa = a.mesa;
     return b;
 }
 
@@ -24,6 +28,8 @@ function leer() {
 }
 
 export const ajustes = leer();
+/** Lo que hay en la mesa de tu sala: 'movil' a quien juega con el dedo y 'pc' a quien tiene ratón, salvo que elija. */
+export const mesaCon = () => (ajustes.mesa !== 'auto' ? ajustes.mesa : matchMedia('(pointer: coarse), (max-width: 599px)').matches ? 'movil' : 'pc');
 export const velocidad = () => VELOCIDAD[ajustes.escenas];
 
 function aplicar() {
@@ -42,9 +48,9 @@ export function cambiar(k, v) {
 
 /**
  * `ui` trae lo de la pantalla: el, abrirHoja, hoja, cuenta (función), pintarSonido,
- * reiniciar, abrirCuenta y salir (función que vuelve a la sala).
+ * reiniciar, abrirCuenta, salir (función que vuelve a la sala) y alCambiarMesa.
  */
-export function panel({ el, abrirHoja, hoja, conCuenta, pintarSonido, reiniciar, abrirCuenta, salir }) {
+export function panel({ el, abrirHoja, hoja, conCuenta, pintarSonido, reiniciar, abrirCuenta, salir, alCambiarMesa }) {
     aplicar();
     const boton = (texto, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: texto, onclick });
     const bloque = (titulo, ...dentro) => el('fieldset', { className: 'ajustes' }, el('legend', { textContent: titulo }), ...dentro);
@@ -58,10 +64,10 @@ export function panel({ el, abrirHoja, hoja, conCuenta, pintarSonido, reiniciar,
         el('input', { type: 'range', min: 0, max: 100, step: 10, value: ajustes[k], style: `--v:${ajustes[k]}%`,
             oninput: (ev) => { cambiar(k, +ev.target.value); ev.target.style.setProperty('--v', `${ev.target.value}%`); }, onchange: alSoltar }));
 
-    const elegir = (nombre, k, valores) => el('div', { className: 'ajuste a-elegir', role: 'radiogroup', 'aria-label': nombre },
+    const elegir = (nombre, k, valores, alCambiar) => el('div', { className: 'ajuste a-elegir', role: 'radiogroup', 'aria-label': nombre },
         el('span', { textContent: nombre }),
         el('div', {}, ...valores.map(([v, texto]) => el('label', {},
-            el('input', { type: 'radio', name: `aj-${k}`, checked: ajustes[k] === v, onchange: () => { cambiar(k, v); sonido.efecto('toque'); } }),
+            el('input', { type: 'radio', name: `aj-${k}`, checked: ajustes[k] === v, onchange: () => { cambiar(k, v); sonido.efecto('toque'); alCambiar?.(); } }),
             el('b', { textContent: texto })))));
 
     /** `enCaso`: se ha abierto a mitad de un paciente. */
@@ -79,10 +85,14 @@ export function panel({ el, abrirHoja, hoja, conCuenta, pintarSonido, reiniciar,
             bloque('Imagen',
                 elegir('Tamaño de la letra', 'letra', [['normal', 'Normal'], ['grande', 'Grande'], ['enorme', 'Muy grande']]),
                 elegir('Animaciones al actuar', 'escenas', [['normales', 'Normales'], ['rapidas', 'Rápidas'], ['ninguna', 'Ninguna']]),
+                elegir('En la mesa de tu sala', 'mesa', [['auto', 'Automático'], ['movil', 'Móvil'], ['pc', 'Ordenador']], alCambiarMesa),
                 interruptor('Menos movimiento', 'Quita rebotes y transiciones.', ajustes.calma, (v) => cambiar('calma', v)),
                 llena),
             bloque('Ayuda',
                 interruptor('Guía de Lola', 'Te lleva de la mano cuando hay algo nuevo. Vale desde el siguiente paciente.', ajustes.lola, (v) => cambiar('lola', v))),
+            !enCaso && APOYO && bloque('Apoyar el juego',
+                el('p', { className: 'tiempo', textContent: 'El juego es gratis. Si te gusta, puedes invitarme a un café. Es voluntario y no cambia nada en la partida.' }),
+                el('a', { className: 'boton claro', href: APOYO, target: '_blank', rel: 'noopener', textContent: 'Invitar a un café' })),
             !enCaso && el('div', {},
                     boton(conCuenta() ? 'Tu cuenta' : 'Entrar o crear una cuenta', abrirCuenta, 'claro'),
                     boton('Reiniciar progreso', confirmar, 'claro borrar'),

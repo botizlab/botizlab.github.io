@@ -1,17 +1,15 @@
 /**
- * El vestuario: qué ropa hay, cuánto cuesta y cuántas tiritas quedan.
+ * Las dos tiendas, la ropa y los aparatos, y cuántas tiritas quedan.
  *
  * Las tiritas son la moneda del juego. No se guarda cuántas hay: salen de lo
  * que se ha hecho menos lo que se ha comprado, y así dos móviles con la misma
  * cuenta nunca las cuentan dos veces.
  *
- * Solo se paga por ropa. El pelo, la piel y el cuerpo son de cada cual y están
- * siempre abiertos, y nada de aquí da puntos.
+ * El pelo, la piel y el cuerpo son de cada cual y están siempre abiertos.
+ * Nada se compra con dinero de verdad.
  */
 import { estrellasDe, rango } from './carrera.js';
-
-/** El enlace de pago de Stripe. Vacío, no se enseña nada de apoyar el juego. */
-export const APOYO = '';
+import { porCurar, leFalta } from './recorrido.js';
 
 /** Sección → [valor, nombre, precio]. Lo que cuesta 0 lo tiene todo el mundo. */
 export const ROPA = {
@@ -30,10 +28,10 @@ const PRECIO = new Map(Object.entries(ROPA).flatMap(([s, l]) => l.map(([v, , pre
 
 /** Lo ganado: por paciente, medalla y rango, más los extras de repetir y del objetivo del día. */
 export function ganadas(p, casos) {
-    const pacientes = p.resueltos.reduce((s, id) => s + 10 + 5 * estrellasDe(p.mejores[id] || 0), 0);
+    const pacientes = p.resueltos.reduce((s, id) => s + 20 + 5 * estrellasDe(p.mejores[id] || 0), 0);
     return pacientes + 20 * p.medallas.length + 40 * rango(p, casos).n + p.extra;
 }
-export const saldo = (p, casos) => Math.max(0, ganadas(p, casos) - p.ropa.reduce((s, x) => s + (PRECIO.get(x) || 0), 0));
+export const saldo = (p, casos) => Math.max(0, ganadas(p, casos) - p.ropa.reduce((s, x) => s + (PRECIO.get(x) || 0), 0) - Object.values(p.aparatos).reduce((s, n) => s + n, 0));
 
 /** ¿Se la puede poner? Lo comprado, lo regalado y lo que cuesta 0. */
 export const abierta = (p, seccion, valor) => {
@@ -56,6 +54,47 @@ export function quedarseLoPuesto(p, medico) {
         const v = medico?.[s] ?? null;
         if (PRECIO.has(ficha(s, v)) && !abierta(p, s, v)) p.regalos.push(ficha(s, v));
     }
+}
+
+// ═══════════════════ Aparatos ═══════════════════
+
+/** Lo que cuesta cada uno, del más barato al más caro. */
+export const APARATOS = { orina: 40, rx: 60, via: 60, criticos: 80, ecg: 80, laboratorio: 90, eco: 100, tc: 140 };
+
+/**
+ * Nadie se queda atascado: si ya no puede venir nadie nuevo, el hospital paga
+ * lo que falte de lo que hace falta para el paciente más barato de atender.
+ */
+function ayuda(p, casos) {
+    const faltas = porCurar(p, casos).map((c) => leFalta(p, c));
+    if (faltas.some((f) => !f.length)) return [];
+    const suma = (f) => f.reduce((s, m) => s + APARATOS[m], 0);
+    return faltas.sort((a, b) => suma(a) - suma(b))[0] || [];
+}
+/** Lo que le cuesta a esta persona ahora mismo. */
+export const precioAparato = (p, casos, m) => (ayuda(p, casos).includes(m) ? Math.min(APARATOS[m], saldo(p, casos)) : APARATOS[m]);
+
+/** Cuántos pacientes más podrían venir solo con comprar este. */
+export const abriria = (p, casos, m) => porCurar(p, casos).filter((c) => leFalta(p, c).join() === m).length;
+/** Cuántos esperan a que haya con qué atenderlos. */
+export const esperando = (p, casos) => porCurar(p, casos).filter((c) => leFalta(p, c).length).length;
+/** ¿Hay algo que pueda pagar ya y que traiga a alguien? */
+export const puedeMejorar = (p, casos) => Object.keys(APARATOS).some((m) => !p.equipo.includes(m) && precioAparato(p, casos, m) <= saldo(p, casos) && (abriria(p, casos, m) || ayuda(p, casos).includes(m)));
+
+export function comprarAparato(p, casos, m) {
+    if (!Object.hasOwn(APARATOS, m) || p.equipo.includes(m)) return false;
+    const precio = precioAparato(p, casos, m);
+    if (saldo(p, casos) < precio) return false;
+    p.equipo.push(m);
+    p.aparatos[m] = precio;
+    return true;
+}
+
+const NIVELES = [[0, 'Consultorio'], [2, 'Centro de salud'], [4, 'Clínica'], [6, 'Hospital comarcal'], [8, 'Hospital universitario']];
+/** En qué se va convirtiendo, según lo que tenga. `n` va de 0 a 4. */
+export function nivelClinica(p) {
+    const n = NIVELES.findLastIndex(([min]) => p.equipo.length >= min);
+    return { n, nombre: NIVELES[n][1] };
 }
 
 /** Los extras de este paciente: repetir bien a uno ya curado, y cumplir el objetivo del día. */

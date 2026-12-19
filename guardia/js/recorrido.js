@@ -3,7 +3,8 @@
  *
  * Van por familias: uno con guía y después dos parecidos, sin ayuda. En las
  * cuentas que traen sus propios pacientes se alternan: uno suyo, uno de todos.
- * Una máquina nueva llega con el paciente que la necesita.
+ * Las máquinas se compran (tienda.js), y quien necesite una que aún no hay no
+ * viene hasta que esté.
  */
 import { buscarAccion } from './catalogo.js';
 
@@ -13,7 +14,8 @@ export const progresoNuevo = () => ({
     resueltos: [],     // los que ya han salido bien
     pendientes: [],    // saltados o fallados: volverán
     guiados: [],       // casos cuya guía ya se ha usado
-    equipo: [],        // máquinas desbloqueadas
+    equipo: [],        // máquinas instaladas
+    aparatos: {},      // máquina → las tiritas que costó
     orden: [],         // el orden al azar de los de la cuenta
     semilla: 0,        // y la de los demás, para que salga siempre igual
     visitas: [],       // las últimas: [caso, puntos, cómo acabó, cuándo]
@@ -76,6 +78,7 @@ export function fundir(a, b) {
         pendientes: unir('pendientes').filter((id) => !resueltos.includes(id)),
         guiados: unir('guiados'),
         equipo: unir('equipo'),
+        aparatos: { ...vieja.aparatos, ...nueva.aparatos },
         medallas: unir('medallas'),
         ropa: unir('ropa'),
         regalos: unir('regalos'),
@@ -118,8 +121,15 @@ export function cola(p, casos, propios = []) {
     return todos;
 }
 
-/** Un regreso no llega hasta que la primera visita salió bien. */
-const puedeVenir = (p, c) => !c.vuelve || p.resueltos.includes(c.vuelve);
+/** Un regreso espera a que la primera visita saliera bien, y el último de los suyos, a los demás. */
+const leToca = (p, c, casos) => (!c.vuelve || p.resueltos.includes(c.vuelve))
+    && (!c.ultimo || !casos.some((x) => x.propio && !x.ultimo && !x.vuelve && !p.resueltos.includes(x.id)));
+
+/** Los que quedan por curar y ya podrían llegar, si hubiera con qué atenderlos. */
+export const porCurar = (p, casos) => casos.filter((c) => !p.resueltos.includes(c.id) && leToca(p, c, casos));
+
+/** Lo que falta en la clínica para poder atenderlo. */
+export const leFalta = (p, caso) => necesita(caso).filter((m) => !p.equipo.includes(m));
 
 /** Cuánta gente ha pasado desde la última vez que se vio a este paciente. */
 function desde(p, id) {
@@ -128,13 +138,14 @@ function desde(p, id) {
 }
 
 export function siguiente(p, casos, propios = [], azar = Math.random) {
-    const todos = cola(p, casos, propios).filter((c) => puedeVenir(p, c));
+    const fila = cola(p, casos, propios);
+    const todos = fila.filter((c) => leToca(p, c, fila) && !leFalta(p, c).length);
     const falta = (c) => !p.resueltos.includes(c.id);
     const pendiente = (c) => falta(c) && p.pendientes.includes(c.id);
     const nuevo = todos.find((c) => pendiente(c) && desde(p, c.id) >= VUELVE_TRAS) || todos.find((c) => falta(c) && !pendiente(c))
         || todos.find((c) => falta(c) && c.id !== p.ultimo) || todos.find(falta);
     if (nuevo) return nuevo;
-    // Todo curado: sigue habiendo guardia, empezando por quien peor quedó
+    // Nadie nuevo: sigue habiendo guardia, empezando por quien peor quedó
     const otros = todos.filter((c) => c.id !== p.ultimo);
     const flojos = otros.filter((c) => (p.mejores[c.id] || 0) < 850);
     const de = flojos.length ? flojos : otros;
@@ -144,21 +155,17 @@ export function siguiente(p, casos, propios = [], azar = Math.random) {
 /** ¿Le quedó algo de la otra vez? Solo si no se trató del todo bien. */
 export const conSecuela = (p, caso) => !!caso.vuelve && (p.mejores[caso.vuelve] || 0) < 850;
 
-/** Las máquinas sin las que no se puede llevar bien este caso. */
+/** Las máquinas sin las que no se puede llevar bien este caso. Se mira una vez por caso. */
+const pide = new WeakMap();
 export function necesita(caso) {
+    if (pide.has(caso)) return pide.get(caso);
     const equipo = new Set(caso.estrena);
     for (const tipo of ['pruebas', 'tratamientos']) for (const [id, reglas] of Object.entries(caso[tipo] || {})) {
         const maquina = buscarAccion(tipo, id).equipo;
         if (maquina && [].concat(reglas).some((r) => r.nota?.tipo === 'bien')) equipo.add(maquina);
     }
-    return [...equipo];
-}
-
-/** Las máquinas que llegan con este paciente y que aún no tenía. */
-export function materialNuevo(p, caso, propios = [], equipoPropio = []) {
-    // Con los de la cuenta llega todo de golpe: una a una, darían la pista
-    const suyo = propios.some((c) => c.id === caso.id) && !caso.vuelve;
-    return [...new Set([...necesita(caso), ...(suyo ? equipoPropio : [])])].filter((m) => !p.equipo.includes(m));
+    pide.set(caso, [...equipo]);
+    return pide.get(caso);
 }
 
 export const conGuia = (p, caso) => !!caso.guia && !p.guiados.includes(caso.id);

@@ -9,7 +9,7 @@ import { CATALOGO, EQUIPO } from '../js/catalogo.js';
 import { CASOS, FAMILIAS } from '../js/casos/indice.js';
 import { SOLUCIONES } from './soluciones.mjs';
 import { nuevaPartida, hacer, cerrar, puntuar, apariencia, constantes } from '../js/motor.js';
-import { progresoNuevo, siguiente, materialNuevo, conGuia, pasoDeGuia, apuntar, cola, fundir, reiniciado, conSecuela, jornada } from '../js/recorrido.js';
+import { progresoNuevo, siguiente, necesita, leFalta, conGuia, pasoDeGuia, apuntar, cola, fundir, reiniciado, conSecuela, jornada } from '../js/recorrido.js';
 import { avatar } from '../js/avatar.js';
 import { imagen } from '../js/imagenes.js';
 import { hayEscena } from '../js/escenas.js';
@@ -25,7 +25,7 @@ function jugar(c, pasos, destino, equipo) {
     for (const p of pasos) {
         const a = accion(p);
         assert.ok(a, `${c.id}: ${p} no existe`);
-        assert.ok(!a.equipo || equipo.includes(a.equipo), `${c.id}: ${p} pide ${a.equipo}, que aún no ha llegado`);
+        assert.ok(!a.equipo || equipo.includes(a.equipo), `${c.id}: ${p} pide ${a.equipo}, que aún no se tiene`);
         assert.ok(!a.opciones || a.opciones.some((o) => o.id === p[2]), `${c.id}: ${p} sin opción válida`);
         assert.ok(hacer(e, ...p), `${c.id}: se ha acabado antes de ${p}`);
     }
@@ -33,11 +33,14 @@ function jugar(c, pasos, destino, equipo) {
     return { e, p: puntuar(e) };
 }
 
-test('en el orden normal, cada paciente se puede tratar con lo que ya ha llegado', () => {
+test('cada paciente se puede tratar con las máquinas que pide, y no viene antes', () => {
     const p = progresoNuevo();
     for (const c of CASOS) {
+        for (const m of leFalta(p, c)) {
+            assert.notEqual(siguiente(p, CASOS).id, c.id, `${c.id} viene sin ${m}`);
+            p.equipo.push(m);
+        }
         assert.equal(siguiente(p, CASOS).id, c.id);
-        p.equipo.push(...materialNuevo(p, c));
         const [pasos, destino] = c.guia ? [c.guia.filter((g) => g.haz).map((g) => g.haz), c.guia.at(-1).cerrar[1]] : SOLUCIONES[c.id];
         if (c.guia) assert.equal(c.guia.at(-1).cerrar[0], c.diagnostico, c.id);
         const { e, p: nota } = jugar(c, pasos, destino, p.equipo);
@@ -52,7 +55,7 @@ test('en el orden normal, cada paciente se puede tratar con lo que ya ha llegado
 
 for (const c of paquete.casos) {
     test(`${c.id}: tiene solución, y con ella salen tres estrellas`, () => {
-        const equipo = materialNuevo({ equipo: c.vuelve ? paquete.equipo : [] }, c, paquete.casos, paquete.equipo).concat(c.vuelve ? paquete.equipo : []);
+        const equipo = necesita(c);
         const destino = Object.keys(c.destinos).find((d) => c.destinos[d].bien);
         const { p } = jugar(c, soluciones[c.id], destino, equipo);
         assert.equal(p.estrellas, 3, JSON.stringify(p.partes));
@@ -78,7 +81,7 @@ for (const c of paquete.casos) {
 
 test('con pacientes propios: la práctica, y desde ahí uno suyo y uno de todos', () => {
     const propios = [1, 2, 3, 4, 5, 6].map((n) => ({ id: `p${n}` }));
-    const p = progresoNuevo();
+    const p = { ...progresoNuevo(), equipo: Object.keys(EQUIPO) };
     const antes = cola(p, CASOS, propios).map((c) => c.id);
     assert.deepEqual(cola(p, CASOS, propios).map((c) => c.id), antes, 'el orden no cambia');
     assert.deepEqual(cola(fundir(p, null), CASOS, propios).map((c) => c.id), antes);
@@ -87,7 +90,6 @@ test('con pacientes propios: la práctica, y desde ahí uno suyo y uno de todos'
     assert.equal(new Set(antes).size, CASOS.length + 6);
     const ordenes = new Set(Array.from({ length: 30 }, () => cola(progresoNuevo(), CASOS, propios).map((c) => c.id).join()));
     assert.ok(ordenes.size > 20, 'el orden tiene que ser al azar');
-    assert.ok(materialNuevo(p, propios[2], propios, ['eco', 'tc']).join() === 'eco,tc', 'el material llega junto, para no dar pistas');
 });
 
 test('barajado o no, el caso guiado va antes que los que se le parecen, y los difíciles al final', () => {
@@ -99,7 +101,7 @@ test('barajado o no, el caso guiado va antes que los que se le parecen, y los di
 });
 
 test('quien no salió bien vuelve después de ver a otros tres', () => {
-    const p = progresoNuevo();
+    const p = { ...progresoNuevo(), equipo: Object.keys(EQUIPO) };
     apuntar(p, CASOS[0], 'relevo', 0, 0);
     const vistos = [];
     for (let i = 0; i < 4; i++) { const c = siguiente(p, CASOS); vistos.push(c.id); apuntar(p, c, 'cerrado', 900, 3); }
@@ -190,7 +192,7 @@ test('reiniciar borra el progreso, y otra copia vieja no lo resucita', () => {
 });
 
 test('el que va último cierra los suyos, y quien vuelve lo hace después y solo si se curó', () => {
-    const propios = [...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `p${n}`, ultimo: n === 3 })), ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `v${n}`, vuelve: `p${n}`, estrena: ['ecg'] }))];
+    const propios = [...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `p${n}`, ultimo: n === 3, propio: true })), ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `v${n}`, vuelve: `p${n}`, estrena: ['ecg'] }))];
     for (let i = 0; i < 40; i++) {
         const ids = cola(progresoNuevo(), CASOS, propios).map((c) => c.id);
         assert.equal(ids[11], 'p3');
@@ -199,7 +201,7 @@ test('el que va último cierra los suyos, y quien vuelve lo hace después y solo
         for (let k = 1; k <= 6; k++) assert.ok(ids.indexOf(`v${k}`) > ids.indexOf('p3'));
     }
     // Entera, fallando a uno a propósito: su regreso espera
-    const p = progresoNuevo(), vistos = [];
+    const p = { ...progresoNuevo(), equipo: Object.keys(EQUIPO) }, vistos = [];
     for (let i = 0; i < CASOS.length + 13; i++) {
         const c = siguiente(p, CASOS, propios);
         if (c.vuelve) assert.ok(p.resueltos.includes(c.vuelve), `${c.id} llega antes de curarse`);
@@ -209,7 +211,13 @@ test('el que va último cierra los suyos, y quien vuelve lo hace después y solo
     }
     assert.equal(p.resueltos.length, CASOS.length + 12);
     assert.ok(vistos.lastIndexOf('p1') < vistos.indexOf('v1'));
-    assert.deepEqual(materialNuevo(progresoNuevo(), propios[6], propios, ['tc']), ['ecg']);
+    // Sin aparatos para casi nadie, el último sigue esperando a los demás
+    const q = progresoNuevo();
+    for (let i = 0; i < 8; i++) {
+        const c = siguiente(q, CASOS, propios);
+        if (c.id === 'p3') assert.equal(['p1', 'p2', 'p4', 'p5', 'p6'].filter((x) => !q.resueltos.includes(x)).length, 0);
+        apuntar(q, c, 'cerrado', 900, 3);
+    }
     assert.ok(conSecuela({ ...progresoNuevo(), mejores: { p1: 700 } }, propios[6]));
     assert.ok(!conSecuela({ ...progresoNuevo(), mejores: { p1: 900 } }, propios[6]));
     assert.ok(nuevaPartida(CASOS[0], true).hechos.has('secuela'));

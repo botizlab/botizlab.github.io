@@ -71,9 +71,8 @@ const VESTUARIO = [prenda('Pijama', 'pijama', 'color'), prenda('Dibujo del pijam
 
 /**
  * Monta el editor. `cambiar` se llama con el médico nuevo a cada toque.
- * `tienda`: abierta(sección, valor), comprar(sección, valor), saldo() y, si se
- * puede apoyar el juego, apoyar(). Lo que no es suyo se puede probar, pero no
- * se guarda hasta que se compra.
+ * `tienda`: abierta(sección, valor), comprar(sección, valor) y saldo(). Lo que
+ * no es suyo se puede probar, pero no se guarda hasta que se compra.
  */
 export function editor(el, inicial, cambiar, tienda, seccion = 'personaje') {
     const m = structuredClone(inicial);
@@ -117,8 +116,7 @@ export function editor(el, inicial, cambiar, tienda, seccion = 'personaje') {
                 }));
         }),
         seccion === 'personaje' ? el('fieldset', { className: 'muestras texto' }, el('legend', { textContent: 'Detalles' }),
-            el('button', { type: 'button', textContent: 'Gafas', 'aria-pressed': String(!!m.gafas), onclick: () => { m.gafas = !m.gafas; hecho('Detalles', 0, true); } }))
-            : tienda.apoyar ? el('button', { type: 'button', className: 'boton claro apoyar', textContent: 'Abrir todo el vestuario', onclick: tienda.apoyar }) : '');
+            el('button', { type: 'button', textContent: 'Gafas', 'aria-pressed': String(!!m.gafas), onclick: () => { m.gafas = !m.gafas; hecho('Detalles', 0, true); } })) : '');
     };
 
     /** Debajo de la foto: lo que tienes, o lo que cuesta lo que te estás probando. */

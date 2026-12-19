@@ -6,14 +6,14 @@
 import { CASOS } from './casos/indice.js';
 import { CATALOGO, EQUIPO, TRIAJE, buscarAccion } from './catalogo.js';
 import { nuevaPartida, hacer, constantes, oscilar, estado, humor, cerrar, saltar, puntuar, sobreDiez, apariencia, protegido } from './motor.js';
-import { siguiente, materialNuevo, conGuia, conSecuela, pasoDeGuia, apuntar, cola } from './recorrido.js';
-import { progreso, propio, cuenta, companeras, buzon, sinLeer, verBuzon, hayPartidaSuelta, guardar, reiniciar, abrir, mirarApoyo } from './cuenta.js';
+import { siguiente, conGuia, conSecuela, pasoDeGuia, apuntar, cola } from './recorrido.js';
+import { progreso, propio, cuenta, companeras, buzon, sinLeer, verBuzon, hayPartidaSuelta, guardar, reiniciar, abrir } from './cuenta.js';
 import { acceso } from './acceso.js';
 import { correo } from './correo.js';
-import { ajustes, velocidad, panel, cambiar as ajustar } from './ajustes.js';
+import { ajustes, velocidad, panel, cambiar as ajustar, mesaCon } from './ajustes.js';
 import { ramas, frase, quienHabla } from './charla.js';
 import { MEDICO, editor } from './medico.js';
-import { APOYO, TIRITA, saldo, abierta, comprar, quedarseLoPuesto, extraPor } from './tienda.js';
+import { TIRITA, saldo, abierta, comprar, comprarAparato, puedeMejorar, quedarseLoPuesto, extraPor } from './tienda.js';
 import { perfil, fichaLimpia } from './perfil.js';
 import { avatar, avatarAlAzar } from './avatar.js';
 import { imagen } from './imagenes.js';
@@ -96,7 +96,18 @@ function portada() {
 
 let proximo = null;     // quien espera en la puerta. Se decide una vez
 const quienEspera = () => (proximo ??= siguiente(progreso, CASOS, propio.casos));
-const mesa = despacho({ el, abrirHoja, hoja, medico, progreso, guardar, proximo: quienEspera, casos: () => cola(progreso, CASOS, propio.casos), atender: (c) => { hoja.close(); sonido.efecto('toque'); llega(c); }, miPerfil: () => miPerfil() });
+const mesa = despacho({ el, abrirHoja, hoja, medico, progreso, guardar, proximo: quienEspera, casos: () => cola(progreso, CASOS, propio.casos), atender: (c) => { hoja.close(); sonido.efecto('toque'); llega(c); }, miPerfil: () => miPerfil(), icono: (m) => ICONO_EQUIPO[m], comprar: instalar });
+
+/** Un aparato nuevo para la clínica. */
+function instalar(m) {
+    if (!comprarAparato(progreso, todos(), m)) return false;
+    proximo = null;
+    guardar();
+    sala();
+    sonido.efecto('ascenso');
+    confeti();
+    return true;
+}
 
 /** Donde estás entre paciente y paciente. */
 function sala() {
@@ -108,7 +119,11 @@ function sala() {
     const [vista, ...datos] = mesa.cabecera(cuenta?.nombre);
     $('salaVista').replaceChildren(vista, el('p', { className: 'bocadillo', textContent: mesa.frase() }));
     $('salaDatos').replaceChildren(...datos);
-    $('salaEspera').replaceChildren(mesa.espera());
+    $('salaEspera').replaceChildren(...mesa.puerta());
+    const movil = mesaCon() === 'movil';
+    $('btnPacientes').classList.toggle('con-movil', movil);
+    $('nombreMesa').textContent = movil ? 'Móvil' : 'Ordenador';
+    $('globoClinica').hidden = !puedeMejorar(progreso, todos());
     $('btnCompaneras').hidden = $('btnCorreo').hidden = !cuenta;
     $('nombreGente').textContent = cartas.titulo();
     $('canales').dataset.n = $('canales').querySelectorAll('.canal:not([hidden])').length;
@@ -134,7 +149,7 @@ function miPerfil() {
     const r = rango(progreso, todos());
     perfiles.abrir({
         ...fichaLimpia({ nombre: cuenta?.nombre || 'Tu médico', rango: r.n, reputacion: progreso.reputacion, resueltos: progreso.resueltos.length, media: media(progreso) || 0,
-            racha: progreso.mejorRacha, medallas: progreso.medallas, titulo: progreso.titulo, apoyo: cuenta?.apoyo }),
+            racha: progreso.mejorRacha, medallas: progreso.medallas, titulo: progreso.titulo }),
         medico: medico()
     }, { elegir: (t) => { progreso.titulo = t; guardar(); }, acciones: [['Cambiar el médico', () => elegirMedico(sala)]] });
 }
@@ -176,13 +191,12 @@ addEventListener('pointerover', (ev) => {
 });
 
 function elegirMedico(alTerminar, seccion) {
-    const todo = !!propio.casos.length || !!cuenta?.apoyo;      // su vestuario ya viene entero
+    const todo = !!propio.casos.length;      // su vestuario ya viene entero
     quedarseLoPuesto(progreso, medico().medico);
     const tienda = {
         todo, saldo: tiritas,
         abierta: (s, v) => todo || abierta(progreso, s, v),
-        comprar: (s, v) => { const si = comprar(progreso, todos(), s, v); if (si) { sonido.efecto('ascenso'); confeti(); } return si; },
-        apoyar: APOYO && !todo ? apoyar : null
+        comprar: (s, v) => { const si = comprar(progreso, todos(), s, v); if (si) { sonido.efecto('ascenso'); confeti(); } return si; }
     };
     abrirHoja(
         el('h3', { textContent: 'Tu médico' }),
@@ -193,37 +207,8 @@ function elegirMedico(alTerminar, seccion) {
 $('btnMedico').addEventListener('click', () => elegirMedico(sala));
 $('btnTiritas').addEventListener('click', () => { sonido.efecto('toque'); elegirMedico(sala, 'vestuario'); });
 
-/** Apoyar el juego. El pago es en la página de Stripe: aquí no se ve ningún dato. */
-function apoyar() {
-    if (!cuenta) return cuentas.abrir('Entra con tu cuenta para apoyar el juego: así sabremos a quién abrirle el vestuario.');
-    abrirHoja(
-        el('h3', { textContent: 'Apoyar el juego' }),
-        el('p', { className: 'resultado', textContent: 'Pon la cantidad que quieras, desde 1 €. Se te abre todo el vestuario y tu perfil lleva el título «Honoris causa», que verán los demás.' }),
-        el('p', { className: 'tiempo', textContent: 'Es un solo pago y se hace en Stripe. No da puntos ni ventajas: los pacientes son los mismos para todo el mundo.' }),
-        el('a', { className: 'boton', href: `${APOYO}?client_reference_id=${cuenta.id}&locale=es`, textContent: 'Elegir la cantidad' }),
-        el('button', { type: 'button', className: 'boton claro', textContent: 'Volver', onclick: () => elegirMedico(sala, 'vestuario') })
-    );
-}
-
-/** Al volver de pagar. El aviso de Stripe puede tardar unos segundos. */
-async function volverDePagar() {
-    history.replaceState(null, '', location.pathname);
-    abrirHoja(el('h3', { textContent: 'Gracias por apoyar el juego' }), el('p', { className: 'resultado', textContent: 'Estamos abriendo tu vestuario…' }));
-    let si = false;
-    for (let i = 0; i < 8 && !si; i++) {
-        si = await mirarApoyo().catch(() => false);
-        if (!si) await new Promise((r) => setTimeout(r, 2000));
-    }
-    abrirHoja(
-        el('h3', { textContent: 'Gracias por apoyar el juego' }),
-        el('p', { className: 'resultado', textContent: si ? 'Todo el vestuario es tuyo, y tu perfil ya lleva el título «Honoris causa».' : 'El pago tarda un poco en confirmarse. En cuanto llegue se te abrirá todo; no hace falta que pagues otra vez.' }),
-        si && el('button', { type: 'button', className: 'boton', textContent: 'Ver el vestuario', onclick: () => { sala(); elegirMedico(sala, 'vestuario'); } }),
-        el('button', { type: 'button', className: 'boton claro', textContent: 'Cerrar', onclick: () => hoja.close() })
-    );
-    if (si) { sonido.efecto('ascenso'); confeti(); }
-}
-
 $('btnPacientes').addEventListener('click', () => { sonido.efecto('toque'); mesa.ordenador(); });
+$('salaVista').addEventListener('click', (ev) => { if (ev.target.closest('.pc')) { sonido.efecto('toque'); mesa.ordenador('clinica'); } });
 $('btnCarrera').addEventListener('click', () => { sonido.efecto('toque'); mesa.medallas(); });
 $('btnCasa').addEventListener('click', portada);
 $('btnEmpezar').addEventListener('click', () => { sonido.despertar(); sonido.efecto('toque'); entrar(); });
@@ -258,18 +243,6 @@ async function llega(caso) {
     await escena('llegada', 'Entra un paciente');
     ver('llegada');
     $('btnAtender').focus({ preventScroll: true });
-
-    const material = materialNuevo(progreso, caso, propio.casos, propio.equipo);
-    if (!material.length) return;
-    progreso.equipo.push(...material);
-    guardar();
-    sonido.efecto('bien');
-    abrirHoja(
-        el('h3', { textContent: 'Ha llegado material nuevo' }),
-        el('ul', { className: 'material' }, ...material.map((m) => el('li', {}, el('i', { html: ICONO_EQUIPO[m] }),
-            el('div', {}, el('b', { textContent: EQUIPO[m].nombre }), EQUIPO[m].para)))),
-        el('button', { type: 'button', className: 'boton', textContent: 'Entendido', autofocus: true, onclick: () => hoja.close() })
-    );
 }
 
 // ═══════════════════ La guía ═══════════════════
@@ -558,7 +531,7 @@ function pintarBandeja() {
     const faltan = [...new Set(posibles.filter((a) => !acciones.includes(a)).map((a) => EQUIPO[a.equipo].nombre))];
     const candado = faltan.length > 0 && el('p', { className: 'candado' },
         el('i', { html: icono('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>') }),
-        el('span', { textContent: `Todavía no tienes: ${faltan.join(', ')}.` }));
+        el('span', { textContent: `Todavía no tienes: ${faltan.join(', ')}. Se compran en tu sala, en ${mesaCon() === 'movil' ? 'el móvil' : 'el ordenador'}.` }));
 
     // Primero el grupo y luego la acción. Con cuatro o menos no hace falta
     const grupos = [...new Set(acciones.map((a) => a.grupo))];
@@ -695,6 +668,7 @@ async function escena(tipo, titulo, ctx = contexto()) {
 }
 
 function abrirHoja(...hijos) {
+    hoja.className = 'hoja';
     hoja.replaceChildren(el('div', { className: 'hoja-dentro' }, ...hijos));
     if (!hoja.open) hoja.showModal();
     hoja.scrollTop = 0;
@@ -819,9 +793,10 @@ function fichaFinal() {
     const NOMBRE = { actuacion: 'Actuación', diagnostico: 'Diagnóstico', destino: 'Destino', rapidez: 'Rapidez', salud: 'Paciente' };
 
     const boton = (texto, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: texto, onclick });
+    const sigue = mesa.atascado() ? ['Mejorar tu clínica', () => { sala(); mesa.ordenador('clinica'); }] : ['Siguiente paciente', () => llega(quienEspera())];
     const salidas = el('div', { className: 'botones' },
-        ...(muerto ? [boton('Reintentar', () => llega(c)), boton('Siguiente paciente', () => llega(quienEspera()), 'claro')]
-            : [boton('Siguiente paciente', () => llega(quienEspera())), boton('Repetir este paciente', () => llega(c), 'claro')]),
+        ...(muerto ? [boton('Reintentar', () => llega(c)), boton(...sigue, 'claro')]
+            : [boton(...sigue), boton('Repetir este paciente', () => llega(c), 'claro')]),
         boton('Volver a tu sala', sala, 'claro'));
     const porque = { muerte: `Se paró a los ${e.minuto} minutos.`, relevo: 'Empeoró tanto que hubo que pedir ayuda.', enfado: 'Se cansó de pruebas, medicinas y preguntas que no hacían falta. Pierdes 50 puntos de reputación.' }[e.fin];
 
@@ -936,7 +911,7 @@ function recibir() {
     hoja.close();
 }
 const menu = panel({
-    el, abrirHoja, hoja, pintarSonido, conCuenta: () => !!cuenta, abrirCuenta: () => cuentas.abrir(), salir: sala,
+    el, abrirHoja, hoja, pintarSonido, conCuenta: () => !!cuenta, abrirCuenta: () => cuentas.abrir(), salir: sala, alCambiarMesa: () => { if (!$('despacho').hidden) sala(); },
     reiniciar: async () => { await reiniciar(); ajustar('ayuda', false); portada(); }
 });
 $('btnAjustes').addEventListener('click', () => { sonido.despertar(); menu.abrir(); });
@@ -950,8 +925,7 @@ $('btnCorreo').addEventListener('click', cartas.buzon);
 try {
     const aviso = await abrir();
     portada();
-    if (cuenta && new URLSearchParams(location.search).get('apoyo') === 'gracias') volverDePagar();
-    else if (aviso && !cuenta) cuentas.abrir(aviso);
+    if (aviso && !cuenta) cuentas.abrir(aviso);
     else recibir();
 } catch (err) {
     portada();

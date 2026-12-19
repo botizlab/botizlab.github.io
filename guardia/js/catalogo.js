@@ -91,8 +91,10 @@ export const CATALOGO = {
         { id: 'mono', equipo: 'laboratorio', grupo: 'Sangre', nombre: 'Test de mononucleosis', min: 10, escena: 'sangre', normal: 'Anticuerpos heterófilos negativos.', imagen: { tipo: 'test', nombre: 'Mononucleosis' } },
         { id: 'hemocultivos', equipo: 'laboratorio', grupo: 'Sangre', nombre: 'Hemocultivos', min: 5, escena: 'sangre', normal: 'Enviados. El resultado tardará.' },
         { id: 'orina', equipo: 'orina', grupo: 'Orina y líquidos', nombre: 'Análisis de orina', min: 6, escena: 'orina', normal: 'Sin hallazgos.' },
+        { id: 'urocultivo', equipo: 'orina', grupo: 'Orina y líquidos', nombre: 'Urocultivo', min: 3, escena: 'orina', normal: 'Enviado. El resultado tardará.' },
         { id: 'gestacion', equipo: 'orina', grupo: 'Orina y líquidos', nombre: 'Test de embarazo', min: 4, escena: 'orina', solo: 'm', normal: 'Negativo.' },
-        { id: 'lumbar', equipo: 'laboratorio', grupo: 'Orina y líquidos', nombre: 'Punción lumbar', min: 8, escena: 'lumbar', normal: 'Líquido claro, sin células y con glucosa normal.', imagen: { tipo: 'lcr' } }
+        { id: 'lumbar', equipo: 'laboratorio', grupo: 'Orina y líquidos', nombre: 'Punción lumbar', min: 8, escena: 'lumbar', normal: 'Líquido claro, sin células y con glucosa normal.', imagen: { tipo: 'lcr' } },
+        { id: 'esputo', grupo: 'En el momento', nombre: 'Muestra de esputo', min: 5, escena: 'orina', normal: 'Solo saliva. No se ven bacilos.' }
     ],
 
     tratamientos: [
@@ -102,21 +104,30 @@ export const CATALOGO = {
         { id: 'fosfomicina', grupo: 'Por boca', nombre: 'Fosfomicina, un sobre', min: 1, escena: 'vaso', normal: 'Se bebe el sobre. Sin cambios.' },
         { id: 'azucar', grupo: 'Por boca', nombre: 'Zumo o glucosa por boca', min: 2, escena: 'vaso', normal: 'Se lo bebe. Sin cambios.' },
         { id: 'colchicina', grupo: 'Por boca', nombre: 'Colchicina', min: 1, escena: 'pastilla', normal: 'Se la toma. Sin cambios.' },
+        { id: 'antihistaminico', grupo: 'Azúcar, alergia y nervios', nombre: 'Antihistamínico', min: 1, escena: 'pastilla', normal: 'Se lo toma. Le da sueño.' },
+        { id: 'antituberculosos', grupo: 'Dolor e infección', nombre: 'Cuatro fármacos para la tuberculosis', min: 2, escena: 'pastilla', normal: 'Se los toma. Sin cambios.' },
 
-        { id: 'frio', grupo: 'Cuidados', nombre: 'Frío, compresión y elevación', min: 2, escena: 'frio', normal: 'Le pones frío. Nada que bajar.' },
-        { id: 'vendaje', grupo: 'Cuidados', nombre: 'Vendaje o férula', min: 4, escena: 'vendaje', normal: 'Queda inmovilizado. No hacía falta.' },
-        { id: 'muletas', grupo: 'Cuidados', nombre: 'Muletas, sin apoyar', min: 2, escena: 'muletas', normal: 'Se lleva unas muletas que no necesita.' },
-        { id: 'rehab', grupo: 'Cuidados', nombre: 'Reposo relativo y ejercicios progresivos', min: 3, escena: 'ejercicio', normal: 'Le enseñas unos ejercicios.' },
-        { id: 'sindeporte', grupo: 'Cuidados', nombre: 'Un mes sin deporte de contacto', min: 1, escena: null, normal: 'Toma nota.' },
+        // Explicar las cosas no le sobra a nadie
+        { id: 'consejos', grupo: 'Cuidados', nombre: 'Explicar qué vigilar y cuándo volver', min: 2, escena: null, nuncaSobra: true, normal: 'Lo escucha con atención y toma nota.' },
+        { id: 'tumbar', grupo: 'Cuidados', nombre: 'Tumbar y levantar las piernas', min: 1, escena: null, normal: 'Se tumba con las piernas en alto. Sin cambios.' },
+        { id: 'aislar', grupo: 'Cuidados', nombre: 'Mascarilla y habitación de aislamiento', min: 3, escena: 'oxigeno', normal: 'Queda en una habitación aparte. No hacía falta.' },
+        { id: 'frio', grupo: 'Vendas y ejercicio', nombre: 'Frío, compresión y elevación', min: 2, escena: 'frio', normal: 'Le pones frío. Nada que bajar.' },
+        { id: 'vendaje', grupo: 'Vendas y ejercicio', nombre: 'Vendaje o férula', min: 4, escena: 'vendaje', normal: 'Queda inmovilizado. No hacía falta.' },
+        { id: 'muletas', grupo: 'Vendas y ejercicio', nombre: 'Muletas, sin apoyar', min: 2, escena: 'muletas', normal: 'Se lleva unas muletas que no necesita.' },
+        { id: 'rehab', grupo: 'Vendas y ejercicio', nombre: 'Reposo relativo y ejercicios progresivos', min: 3, escena: 'ejercicio', normal: 'Le enseñas unos ejercicios.' },
+        { id: 'sindeporte', grupo: 'Vendas y ejercicio', nombre: 'Un mes sin deporte de contacto', min: 1, escena: null, normal: 'Toma nota.' },
 
         { id: 'oxigeno', equipo: 'criticos', grupo: 'Respirar', nombre: 'Oxígeno con mascarilla reservorio', min: 1, escena: 'oxigeno', normal: 'Le pones oxígeno. No cambia gran cosa.' },
+        { id: 'venturi', equipo: 'criticos', grupo: 'Respirar', nombre: 'Oxígeno controlado, al 28 %', min: 1, escena: 'oxigeno', normal: 'Le pones poco oxígeno y medido. No cambia gran cosa.' },
         { id: 'salbutamol', equipo: 'criticos', grupo: 'Respirar', nombre: 'Salbutamol nebulizado', min: 5, escena: 'nebulizador', normal: 'Termina la nebulización. Sigue igual.' },
         { id: 'vni', equipo: 'criticos', grupo: 'Respirar', nombre: 'Ventilación no invasiva', min: 4, escena: 'vni', normal: 'Tolera la mascarilla. No mejora.' },
         { id: 'ipratropio', equipo: 'criticos', grupo: 'Respirar', nombre: 'Ipratropio nebulizado', min: 2, escena: 'nebulizador', normal: 'Termina la nebulización. Sigue igual.' },
-        { id: 'magnesio', equipo: 'via', grupo: 'Respirar', nombre: 'Sulfato de magnesio intravenoso', min: 20, escena: 'gotero', normal: 'Pasa despacio. Sin cambios.' },
 
         { id: 'suero', equipo: 'via', grupo: 'Vía y sueros', nombre: 'Suero fisiológico en carga', min: 3, escena: 'gotero', normal: 'Pasa el suero. Sin cambios.' },
         { id: 'sangre', equipo: 'via', grupo: 'Vía y sueros', nombre: 'Transfusión de hematíes', min: 10, escena: 'gotero-rojo', normal: 'Termina la transfusión. Sin cambios.' },
+        { id: 'magnesio', equipo: 'via', grupo: 'Vía y sueros', nombre: 'Sulfato de magnesio', min: 20, escena: 'gotero', normal: 'Pasa despacio. Sin cambios.' },
+        { id: 'calcio', equipo: 'via', grupo: 'Vía y sueros', nombre: 'Gluconato de calcio', min: 3, escena: 'gotero', normal: 'Pasa el calcio. Sin cambios.' },
+        { id: 'insulinaglucosa', equipo: 'via', grupo: 'Vía y sueros', nombre: 'Insulina con glucosa', min: 5, escena: 'gotero', normal: 'Pasa la mezcla. Sin cambios.' },
 
         { id: 'paracetamol', equipo: 'via', grupo: 'Dolor e infección', nombre: 'Paracetamol intravenoso', min: 2, escena: 'gotero', normal: 'Le alivia un poco.' },
         { id: 'morfina', equipo: 'via', grupo: 'Dolor e infección', nombre: 'Cloruro mórfico intravenoso', min: 2, escena: 'inyeccion', normal: 'Le entra sueño.' },
@@ -126,6 +137,7 @@ export const CATALOGO = {
         { id: 'adrenalina', equipo: 'criticos', grupo: 'Azúcar, alergia y nervios', nombre: 'Adrenalina intramuscular', min: 1, escena: 'inyeccion', normal: 'Se le acelera el pulso. Nada más.' },
         { id: 'insulina', equipo: 'via', grupo: 'Azúcar, alergia y nervios', nombre: 'Insulina rápida', min: 1, escena: 'inyeccion', normal: 'Le baja el azúcar sin necesidad.' },
         { id: 'glucagon', equipo: 'criticos', grupo: 'Azúcar, alergia y nervios', nombre: 'Glucagón intramuscular', min: 1, escena: 'inyeccion', normal: 'Le sube el azúcar sin necesidad.' },
+        { id: 'betabloqueante', equipo: 'via', grupo: 'Corazón y circulación', nombre: 'Labetalol intravenoso', min: 3, escena: 'inyeccion', normal: 'Le baja el pulso y la tensión.' },
         { id: 'furosemida', equipo: 'via', grupo: 'Corazón y circulación', nombre: 'Furosemida', min: 2, escena: 'inyeccion', normal: 'Orina más. Sin otros cambios.' },
         { id: 'antibiotico', equipo: 'via', grupo: 'Dolor e infección', nombre: 'Antibiótico intravenoso', min: 3, escena: 'gotero', normal: 'Pasa la primera dosis. Sin cambios.' },
         { id: 'corticoide', equipo: 'via', grupo: 'Dolor e infección', nombre: 'Corticoide intravenoso', min: 2, escena: 'inyeccion', normal: 'Sin cambios inmediatos.' },

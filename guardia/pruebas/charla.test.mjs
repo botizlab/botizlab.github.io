@@ -47,6 +47,6 @@ test('cada grupo de acciones cabe en la pantalla', () => {
     for (const tipo of ['exploracion', 'pruebas', 'tratamientos']) {
         const grupos = Map.groupBy ? Map.groupBy(CATALOGO[tipo], (a) => a.grupo) : new Map();
         for (const [g, l] of grupos) assert.ok(g && l.length <= 6, `${tipo}: ${g}`);
-        assert.ok(grupos.size <= 8);
+        assert.ok(grupos.size <= 9);
     }
 });

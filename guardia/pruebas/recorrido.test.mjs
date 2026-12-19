@@ -6,9 +6,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { CATALOGO, EQUIPO } from '../js/catalogo.js';
-import { CASOS } from '../js/casos/indice.js';
+import { CASOS, FAMILIAS } from '../js/casos/indice.js';
+import { SOLUCIONES } from './soluciones.mjs';
 import { nuevaPartida, hacer, cerrar, puntuar, apariencia, constantes } from '../js/motor.js';
-import { progresoNuevo, siguiente, materialNuevo, conGuia, pasoDeGuia, apuntar, cola, fundir, reiniciado, conSecuela } from '../js/recorrido.js';
+import { progresoNuevo, siguiente, materialNuevo, conGuia, pasoDeGuia, apuntar, cola, fundir, reiniciado, conSecuela, jornada } from '../js/recorrido.js';
 import { avatar } from '../js/avatar.js';
 import { imagen } from '../js/imagenes.js';
 import { hayEscena } from '../js/escenas.js';
@@ -32,28 +33,26 @@ function jugar(c, pasos, destino, equipo) {
     return { e, p: puntuar(e) };
 }
 
-test('siguiendo las guías se llega al final con tres estrellas y sin usar nada bloqueado', () => {
+test('en el orden normal, cada paciente se puede tratar con lo que ya ha llegado', () => {
     const p = progresoNuevo();
     for (const c of CASOS) {
         assert.equal(siguiente(p, CASOS).id, c.id);
         p.equipo.push(...materialNuevo(p, c));
-        if (c.guia) {
-            const fin = c.guia.at(-1).cerrar;
-            assert.equal(fin[0], c.diagnostico, c.id);
-            const { e, p: nota } = jugar(c, c.guia.filter((g) => g.haz).map((g) => g.haz), fin[1], p.equipo);
-            assert.equal(nota.estrellas, 3, `${c.id}: ${JSON.stringify(nota.partes)}`);
-            assert.equal(nota.faltan.length, 0, `${c.id}: falta ${nota.faltan.map((f) => f.id)}`);
-            assert.equal(pasoDeGuia(c.guia, e.registro), c.guia.at(-1));
-            apuntar(p, c, 'cerrado', nota.puntos, nota.estrellas);
-            assert.ok(!conGuia(p, c), 'la guía sale solo la primera vez');
-        } else apuntar(p, c, 'cerrado', 900, 3);
+        const [pasos, destino] = c.guia ? [c.guia.filter((g) => g.haz).map((g) => g.haz), c.guia.at(-1).cerrar[1]] : SOLUCIONES[c.id];
+        if (c.guia) assert.equal(c.guia.at(-1).cerrar[0], c.diagnostico, c.id);
+        const { e, p: nota } = jugar(c, pasos, destino, p.equipo);
+        assert.equal(nota.estrellas, 3, `${c.id}: ${JSON.stringify(nota.partes)}`);
+        assert.equal(nota.faltan.length, 0, `${c.id}: falta ${nota.faltan.map((f) => f.id)}`);
+        if (c.guia) assert.equal(pasoDeGuia(c.guia, e.registro), c.guia.at(-1));
+        apuntar(p, c, 'cerrado', nota.puntos, nota.estrellas);
+        assert.ok(!conGuia(p, c), 'la guía sale solo la primera vez');
     }
+    assert.equal(p.racha, CASOS.length);
 });
 
 for (const c of paquete.casos) {
     test(`${c.id}: tiene solución, y con ella salen tres estrellas`, () => {
-        // Quien vuelve lo hace después del neumotórax, que trae lo de críticos
-        const equipo = ['orina', 'rx', ...paquete.equipo, ...(c.vuelve ? ['criticos', ...(c.estrena || [])] : [])];
+        const equipo = materialNuevo({ equipo: c.vuelve ? paquete.equipo : [] }, c, paquete.casos, paquete.equipo).concat(c.vuelve ? paquete.equipo : []);
         const destino = Object.keys(c.destinos).find((d) => c.destinos[d].bien);
         const { p } = jugar(c, soluciones[c.id], destino, equipo);
         assert.equal(p.estrellas, 3, JSON.stringify(p.partes));
@@ -77,31 +76,60 @@ for (const c of paquete.casos) {
     });
 }
 
-test('los casos de la cuenta van después de las prácticas, en un orden que no cambia', () => {
+test('con pacientes propios: la práctica, y desde ahí uno suyo y uno de todos', () => {
     const propios = [1, 2, 3, 4, 5, 6].map((n) => ({ id: `p${n}` }));
     const p = progresoNuevo();
     const antes = cola(p, CASOS, propios).map((c) => c.id);
-    assert.deepEqual(cola(p, CASOS, propios).map((c) => c.id), antes);
-    const n = CASOS.filter((c) => c.practicas).length;
-    assert.deepEqual(antes.slice(n, n + 6).sort(), propios.map((c) => c.id));
+    assert.deepEqual(cola(p, CASOS, propios).map((c) => c.id), antes, 'el orden no cambia');
+    assert.deepEqual(cola(fundir(p, null), CASOS, propios).map((c) => c.id), antes);
+    assert.equal(antes[0], CASOS[0].id);
+    for (let i = 1; i <= 12; i++) assert.equal(/^p\d$/.test(antes[i]), i % 2 === 1, antes.join());
+    assert.equal(new Set(antes).size, CASOS.length + 6);
     const ordenes = new Set(Array.from({ length: 30 }, () => cola(progresoNuevo(), CASOS, propios).map((c) => c.id).join()));
-    assert.ok(ordenes.size > 5, 'el orden tiene que ser al azar');
-    assert.deepEqual(materialNuevo(p, propios[2], propios, ['eco', 'tc']), ['eco', 'tc'], 'el material llega junto, para no dar pistas');
+    assert.ok(ordenes.size > 20, 'el orden tiene que ser al azar');
+    assert.ok(materialNuevo(p, propios[2], propios, ['eco', 'tc']).join() === 'eco,tc', 'el material llega junto, para no dar pistas');
 });
 
-test('una práctica fallada se repite; otro caso fallado o saltado vuelve al final', () => {
+test('barajado o no, el caso guiado va antes que los que se le parecen, y los difíciles al final', () => {
+    for (let n = 0; n < 60; n++) {
+        const l = cola(progresoNuevo(), CASOS, [{ id: 'x' }]).filter((c) => c.id !== 'x');
+        for (const f of FAMILIAS) assert.deepEqual(l.filter((c) => c.familia === f.id).map((c) => c.id), f.casos.map((c) => c.id));
+        for (let i = 1; i < l.length; i++) assert.ok(l[i].nivel >= l[i - 1].nivel);
+    }
+});
+
+test('quien no salió bien vuelve después de ver a otros tres', () => {
     const p = progresoNuevo();
     apuntar(p, CASOS[0], 'relevo', 0, 0);
-    assert.equal(siguiente(p, CASOS).id, CASOS[0].id);
-    for (const c of CASOS.filter((x) => x.practicas)) apuntar(p, c, 'cerrado', 900, 3);
-    const propios = [{ id: 'a' }, { id: 'b' }];
-    const primero = siguiente(p, CASOS, propios);
+    const vistos = [];
+    for (let i = 0; i < 4; i++) { const c = siguiente(p, CASOS); vistos.push(c.id); apuntar(p, c, 'cerrado', 900, 3); }
+    assert.deepEqual(vistos, [CASOS[1], CASOS[2], CASOS[3], CASOS[0]].map((c) => c.id));
     const rep = p.reputacion;
-    apuntar(p, primero, 'saltado', 0, 0);
+    const c = siguiente(p, CASOS);
+    apuntar(p, c, 'saltado', 0, 0);
     assert.equal(p.reputacion, rep - 50);
-    assert.notEqual(siguiente(p, CASOS, propios).id, primero.id);
-    for (const c of [...propios, ...CASOS]) if (c.id !== primero.id) apuntar(p, c, 'cerrado', 900, 3);
-    assert.equal(siguiente(p, CASOS, propios).id, primero.id);
+    assert.equal(p.racha, 0);
+    assert.notEqual(siguiente(p, CASOS).id, c.id);
+});
+
+test('la jornada cuenta los de hoy y los días seguidos', () => {
+    const p = progresoNuevo(), DIA = 864e5, t = new Date(2026, 11, 23, 12).getTime();
+    apuntar(p, CASOS[0], 'cerrado', 900, 3, t);
+    apuntar(p, CASOS[1], 'cerrado', 900, 3, t + 1000);
+    assert.deepEqual([p.hoy.n, p.hoy.dias], [2, 1]);
+    apuntar(p, CASOS[2], 'saltado', 0, 0, t + 2000);
+    assert.equal(p.hoy.n, 2, 'saltar no cuenta');
+    apuntar(p, CASOS[2], 'cerrado', 900, 3, t + DIA);
+    assert.deepEqual([p.hoy.n, p.hoy.dias], [1, 2]);
+    assert.equal(jornada(p, t + 3 * DIA).dias, 0, 'si se falta un día, se pierde');
+});
+
+test('si alguien se va con otro médico, baja la reputación y no cuenta su nota', () => {
+    const p = progresoNuevo();
+    apuntar(p, CASOS[0], 'cerrado', 900, 3);
+    assert.equal(apuntar(p, CASOS[1], 'enfado', 120, 0), 0);
+    assert.equal(p.reputacion, 850);
+    assert.ok(p.pendientes.includes(CASOS[1].id) && !(CASOS[1].id in p.mejores));
 });
 
 test('repetir un caso solo suma lo que se mejora', () => {
@@ -161,27 +189,26 @@ test('reiniciar borra el progreso, y otra copia vieja no lo resucita', () => {
     assert.ok(reiniciado(cero, 50).reinicio > cero.reinicio, 'un reloj atrasado no lo estropea');
 });
 
-test('el que va último va último, y quien vuelve lo hace después, repartido y solo si se curó', () => {
+test('el que va último cierra los suyos, y quien vuelve lo hace después y solo si se curó', () => {
     const propios = [...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `p${n}`, ultimo: n === 3 })), ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `v${n}`, vuelve: `p${n}`, estrena: ['ecg'] }))];
-    const n = CASOS.filter((c) => c.practicas).length;
     for (let i = 0; i < 40; i++) {
-        const p = progresoNuevo();
-        const ids = cola(p, CASOS, propios).map((c) => c.id);
-        assert.equal(ids[n + 5], 'p3');
+        const ids = cola(progresoNuevo(), CASOS, propios).map((c) => c.id);
+        assert.equal(ids[11], 'p3');
         assert.equal(ids.length, new Set(ids).size);
         assert.equal(ids.length, CASOS.length + 12);
-        for (let k = 1; k < ids.length; k++) assert.ok(!(ids[k][0] === 'v' && ids[k - 1][0] === 'v' && k < n + 6 + (CASOS.length - n)), 'dos regresos seguidos');
         for (let k = 1; k <= 6; k++) assert.ok(ids.indexOf(`v${k}`) > ids.indexOf('p3'));
     }
     // Entera, fallando a uno a propósito: su regreso espera
     const p = progresoNuevo(), vistos = [];
-    for (let i = 0; i < CASOS.length + 11; i++) {
+    for (let i = 0; i < CASOS.length + 13; i++) {
         const c = siguiente(p, CASOS, propios);
         if (c.vuelve) assert.ok(p.resueltos.includes(c.vuelve), `${c.id} llega antes de curarse`);
+        const falla = c.id === 'p1' && !vistos.includes('p1');
         vistos.push(c.id);
-        apuntar(p, c, 'cerrado', c.id === 'p1' && vistos.filter((x) => x === 'p1').length === 1 ? 100 : 900, c.id === 'p1' && vistos.filter((x) => x === 'p1').length === 1 ? 0 : 3);
+        apuntar(p, c, 'cerrado', falla ? 100 : 900, falla ? 0 : 3);
     }
-    assert.ok(vistos.indexOf('v1') === -1 || vistos.lastIndexOf('p1') < vistos.indexOf('v1'));
+    assert.equal(p.resueltos.length, CASOS.length + 12);
+    assert.ok(vistos.lastIndexOf('p1') < vistos.indexOf('v1'));
     assert.deepEqual(materialNuevo(progresoNuevo(), propios[6], propios, ['tc']), ['ecg']);
     assert.ok(conSecuela({ ...progresoNuevo(), mejores: { p1: 700 } }, propios[6]));
     assert.ok(!conSecuela({ ...progresoNuevo(), mejores: { p1: 900 } }, propios[6]));

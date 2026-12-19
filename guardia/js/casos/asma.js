@@ -10,7 +10,7 @@ export default {
     id: 'crisis-asmatica',
     asignatura: 'Respiratorio',
     estrena: ['laboratorio'],
-    nombre: 'Nerea', edad: 19, sexo: 'm', triaje: 2, dificultad: 4,
+    nombre: 'Aitana', edad: 19, sexo: 'm', triaje: 2, dificultad: 4,
     llegada: 'Asma desde niña. Lleva dos días con un catarro y esta noche el inhalador ya no le hace nada.',
     saludo: 'No me… llega… el aire…',
     avatar: { complexion: 'medio', piel: 1, pelo: { estilo: 'mono', color: '#b5472a' } },

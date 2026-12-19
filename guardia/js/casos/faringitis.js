@@ -5,7 +5,6 @@
 export default {
     id: 'faringitis-estreptococo',
     asignatura: 'Infecciosas',
-    practicas: true,
     nombre: 'Vega', edad: 7, sexo: 'm', triaje: 5, dificultad: 1,
     llegada: 'Viene con su madre. Desde ayer le duele la garganta y no quiere comer.',
     saludo: 'Me duele cuando trago…',

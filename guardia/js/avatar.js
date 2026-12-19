@@ -143,6 +143,8 @@ function cara(expr, c, a) {
             + `<path class="boca" d="M143 162Q151 155 160 162T177 162" stroke="${BOCA}" stroke-width="4.500" stroke-linecap="round" fill="none"/>`,
         miedo: ceja('M127 110Q138 101 149 99', 'M171 99Q182 101 193 110') + ojos
             + `<ellipse class="boca" cx="160" cy="165" rx="9" ry="7.500" fill="${BOCA}"/>`,
+        enfado: ceja('M127 100Q138 103 150 111', 'M170 111Q182 103 193 100') + ojos
+            + `<path class="boca" d="M146 167Q160 156 174 167" stroke="${BOCA}" stroke-width="4.500" stroke-linecap="round" fill="none"/>`,
         grave: ceja('M127 111Q138 107 149 103', 'M171 103Q182 107 193 111') + ojos
             + `<path d="M127 125Q128 112 138 112T149 125ZM171 125Q172 112 182 112T193 125Z" fill="${c.sombra}"/>`
             + `<ellipse class="boca" cx="160" cy="165" rx="10" ry="9" fill="#6b2a38"/>`,

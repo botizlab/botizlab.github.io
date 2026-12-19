@@ -5,20 +5,25 @@
 
 import { CASOS } from './casos/indice.js';
 import { CATALOGO, EQUIPO, TRIAJE, buscarAccion } from './catalogo.js';
-import { nuevaPartida, hacer, constantes, estado, cerrar, saltar, puntuar, apariencia, protegido } from './motor.js';
+import { nuevaPartida, hacer, constantes, oscilar, estado, humor, cerrar, saltar, puntuar, sobreDiez, apariencia, protegido } from './motor.js';
 import { siguiente, materialNuevo, conGuia, conSecuela, pasoDeGuia, apuntar, cola } from './recorrido.js';
 import { progreso, propio, cuenta, companeras, buzon, sinLeer, verBuzon, hayPartidaSuelta, guardar, reiniciar, abrir } from './cuenta.js';
 import { acceso } from './acceso.js';
 import { correo } from './correo.js';
-import { ajustes, velocidad, panel } from './ajustes.js';
+import { ajustes, velocidad, panel, cambiar as ajustar } from './ajustes.js';
 import { ramas, frase, quienHabla } from './charla.js';
 import { MEDICO, editor } from './medico.js';
 import { avatar, avatarAlAzar } from './avatar.js';
 import { imagen } from './imagenes.js';
 import { representar } from './escenas.js';
+import { libro } from './libro.js';
+import { descubierto } from './pistas.js';
+import { despacho } from './despacho.js';
+import { rango, hoy, medallasNuevas, OBJETIVO } from './carrera.js';
 import * as sonido from './sonido.js';
 
 const $ = (id) => document.getElementById(id);
+const quieto = () => ajustes.calma || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const capa = $('capa'), hoja = $('hoja');
 
 let e = null;              // la partida
@@ -33,7 +38,7 @@ const medico = () => progreso.medico || propio.medico || MEDICO;
 
 // ═══════════════════ Utilidades ═══════════════════
 
-const PANTALLAS = ['portada', 'llegada', 'consulta', 'final'];
+const PANTALLAS = ['portada', 'despacho', 'llegada', 'consulta', 'final'];
 function ver(id) {
     for (const p of PANTALLAS) $(p).hidden = p !== id;
     $(id).scrollTop = 0;
@@ -53,7 +58,13 @@ function el(tag, props = {}, ...hijos) {
 }
 
 const anos = (n) => (n === 1 ? '1 año' : `${n} años`);
-const aspecto = () => ({ ...apariencia(e), ritmo: ritmo() });
+/** Con la paciencia agotada se le nota en la cara, si está para enfadarse. */
+const enfadada = () => e && ['harto', 'enfadado'].includes(humor(e));
+function aspecto() {
+    const a = { ...apariencia(e), ritmo: ritmo() };
+    if (enfadada() && !e.caso.familiar && !['grave', 'dormido'].includes(a.expresion)) a.expresion = 'enfado';
+    return a;
+}
 const ritmo = () => Math.max(1.1, 60 / Math.max(constantes(e).fr, 8)).toFixed(2);
 const contexto = (extra = {}) => ({ a: persona(), medico: medico(), est: aspecto(), zona: e.caso.zona, ...extra });
 const persona = () => ({ ...e.caso.avatar, edad: e.caso.edad, sexo: e.caso.sexo });
@@ -70,20 +81,53 @@ function portada() {
     delante.splice(1, 0, avatar(medico(), { expresion: 'alivio' }, { texto: 'Tu médico' }));
     $('sala').innerHTML = `<div class="fila">${gente(4).join('')}</div><div class="fila">${delante.join('')}</div>`;
 
-    const practicas = CASOS.filter((c) => c.practicas);
-    const hechas = practicas.filter((c) => progreso.resueltos.includes(c.id)).length;
-    $('marca').textContent = hechas < practicas.length
-        ? `Prácticas: ${hechas} de ${practicas.length}`
-        : `Reputación: ${progreso.reputacion}`;
-    $('btnPacientes').hidden = !progreso.resueltos.length;
+    $('marca').textContent = progreso.visitas.length || progreso.resueltos.length ? rango(progreso.reputacion).nombre : '';
+    proximo = null;
+    $('btnCuenta').textContent = cuenta ? cuenta.nombre || 'Tu cuenta' : 'Entrar';
+    ver('portada');
+    sonido.musica(true);
+}
+
+// ═══════════════════ Tu sala ═══════════════════
+
+let proximo = null;     // quien espera en la puerta. Se decide una vez
+const quienEspera = () => (proximo ??= siguiente(progreso, CASOS, propio.casos));
+const mesa = despacho({ el, abrirHoja, hoja, medico, progreso, guardar, proximo: quienEspera, casos: () => cola(progreso, CASOS, propio.casos), atender: (c) => { hoja.close(); sonido.efecto('toque'); llega(c); } });
+
+/** Donde estás entre paciente y paciente. */
+function sala() {
+    parar();
+    e = null;
+    const [vista, ...datos] = mesa.cabecera(cuenta?.nombre);
+    $('salaVista').replaceChildren(vista, el('p', { className: 'bocadillo', textContent: mesa.frase() }));
+    $('salaDatos').replaceChildren(...datos);
+    $('salaEspera').replaceChildren(mesa.espera());
     $('btnCompaneras').hidden = $('btnCorreo').hidden = !cuenta;
     $('nombreGente').textContent = cartas.titulo();
     $('canales').dataset.n = $('canales').querySelectorAll('.canal:not([hidden])').length;
     pintarGlobo();
     mirarCorreo();
-    $('btnCuenta').textContent = cuenta ? cuenta.nombre || 'Tu cuenta' : 'Entrar';
-    ver('portada');
+    ver('despacho');
     sonido.musica(true);
+}
+
+/** La primera vez, cada cual elige cómo es y cuánta ayuda quiere. */
+function entrar() {
+    if (!progreso.medico && !propio.medico && !progreso.resueltos.length) return elegirMedico(() => { progreso.medico = medico(); guardar(); entrar(); });
+    if (ajustes.ayuda === null) return pedirAyuda();
+    sala();
+}
+
+function pedirAyuda() {
+    const opcion = (si, titulo, texto) => el('button', { type: 'button', className: 'accion rama', onclick: () => { ajustar('ayuda', si); sonido.efecto('toque'); hoja.close(); sala(); } },
+        el('span', {}, el('b', { textContent: titulo }), el('small', { textContent: texto })));
+    abrirHoja(
+        el('h3', { textContent: '¿Cuánta ayuda quieres?' }),
+        el('div', { className: 'lista eleccion' },
+            opcion(true, 'No sé de medicina', 'Un libro apunta lo que descubres y te dice qué podría ser.'),
+            opcion(false, 'Voy por mi cuenta', 'El libro está en una esquina, pero no te dice nada.')),
+        el('p', { className: 'tiempo', textContent: 'No quita puntos, y se cambia cuando quieras desde el propio libro.' })
+    );
 }
 
 function pintarGlobo() {
@@ -123,30 +167,12 @@ function elegirMedico(alTerminar) {
         el('button', { type: 'button', className: 'boton', textContent: 'Listo', onclick: () => { hoja.close(); alTerminar(); } })
     );
 }
-$('btnMedico').addEventListener('click', () => { sonido.despertar(); elegirMedico(portada); });
+$('btnMedico').addEventListener('click', () => elegirMedico(sala));
 
-/** Los pacientes ya resueltos, para repetirlos. */
-$('btnPacientes').addEventListener('click', () => {
-    const vistos = cola(progreso, CASOS, propio.casos).filter((c) => progreso.resueltos.includes(c.id));
-    abrirHoja(
-        el('h3', { textContent: 'Tus pacientes' }),
-        el('div', { className: 'lista' }, ...vistos.map((c) =>
-            el('button', { type: 'button', className: 'accion visto', onclick: () => { hoja.close(); sonido.despertar(); llega(c); } },
-                el('i', { html: avatar({ ...c.avatar, edad: c.edad, sexo: c.sexo }) }),
-                el('span', { textContent: `${c.nombre}, ${anos(c.edad)}` }),
-                el('small', { textContent: `${progreso.mejores[c.id] || 0} puntos` })))),
-        el('button', { type: 'button', className: 'boton claro', textContent: 'Volver', onclick: () => hoja.close() })
-    );
-});
-
-$('btnEmpezar').addEventListener('click', () => {
-    sonido.despertar();
-    sonido.efecto('toque');
-    const empezar = () => llega(siguiente(progreso, CASOS, propio.casos));
-    // La primera vez, antes de nada, cada cual elige cómo es
-    if (!progreso.medico && !propio.medico && !progreso.resueltos.length) elegirMedico(() => { progreso.medico = medico(); guardar(); empezar(); });
-    else empezar();
-});
+$('btnPacientes').addEventListener('click', () => { sonido.efecto('toque'); mesa.ordenador(); });
+$('btnCarrera').addEventListener('click', () => { sonido.efecto('toque'); mesa.medallas(); });
+$('btnCasa').addEventListener('click', portada);
+$('btnEmpezar').addEventListener('click', () => { sonido.despertar(); sonido.efecto('toque'); entrar(); });
 
 // ═══════════════════ Llegada ═══════════════════
 
@@ -201,10 +227,36 @@ const toca = (tipo, id) => { const p = paso(); return !!p?.haz && p.haz[0] === t
 
 function pintarGuia() {
     const p = paso();
+    pintarLibro();
     $('guia').hidden = !p;
     if (p) $('guiaTexto').textContent = p.texto;
     document.querySelector('.accion.toca')?.scrollIntoView({ block: 'nearest' });
 }
+
+const manual = libro({ el, abrirHoja, hoja, ajustes, partida: () => (e && !e.fin ? e : null), ponerAyuda: (si) => { ajustar('ayuda', si); sonido.efecto('toque'); if (e) pintarLibro(); } });
+
+/** El librito de la esquina, y su franja si la ayuda está puesta. */
+function pintarLibro() {
+    const r = e && !e.fin ? manual.resumen() : null;
+    const nuevas = r ? descubierto(e).length - (e.leidas || 0) : 0;
+    const globo = $('librito').querySelector('.globo');
+    globo.hidden = nuevas <= 0;
+    globo.textContent = nuevas;
+    $('tira').hidden = !r || !!paso();
+    if (r) $('tira').textContent = r.texto;
+}
+function abrirLibro(donde) {
+    if (ocupado || charlando) return;
+    sonido.efecto('toque');
+    if (e) e.leidas = descubierto(e).length;
+    manual.abrir(donde);
+    pintarLibro();
+}
+$('librito').addEventListener('click', (ev) => { ev.stopPropagation(); abrirLibro('paciente'); });
+$('tira').addEventListener('click', () => abrirLibro('paciente'));
+$('btnLibro').addEventListener('click', () => abrirLibro('sintomas'));
+$('monitor').addEventListener('click', () => abrirLibro('constantes'));
+$('monitor').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') abrirLibro('constantes'); });
 
 $('btnAtender').addEventListener('click', () => {
     $('chapa').textContent = TRIAJE[e.caso.triaje].nombre;
@@ -212,11 +264,13 @@ $('btnAtender').addEventListener('click', () => {
     ver('consulta');
     pintarPestanas();
     pintarBandeja();
-    const f = e.caso.familiar;
-    $('familiar').hidden = !f;
-    $('familiar').innerHTML = f ? avatar(f.avatar, {}, { texto: f.nombre }) : '';
+    $('familiar').hidden = !e.caso.familiar;
+    pintarFamiliar();
     entraMedico();
+    Object.assign(mostradas, constantes(e));
+    alertas.clear();
     pintarPaciente();
+    pintarAnimo();
     decir(e.caso.saludo);
     arrancar();
 });
@@ -225,7 +279,9 @@ $('btnAtender').addEventListener('click', () => {
 
 const onda = $('onda'), lapiz = onda.getContext('2d');
 let cuadro = 0, fase = 0, antes = 0, x = 0, yAntes = 40;
-const mostradas = { fc: 80 };
+const mostradas = { fc: 80 };   // lo que marca ahora, camino de lo que toca
+const alertas = new Set();
+let reloj = 0, toma = 0;
 
 /** La forma de un latido, de 0 a 1. */
 function pulso(f) {
@@ -236,6 +292,7 @@ function pulso(f) {
 function arrancar() {
     parar();
     antes = performance.now();
+    toma = 0;
     x = 0;
     lapiz.clearRect(0, 0, onda.width, onda.height);
     cuadro = requestAnimationFrame(latir);
@@ -245,6 +302,8 @@ function parar() { cancelAnimationFrame(cuadro); cuadro = 0; }
 function latir(ahora) {
     const dt = Math.min(0.05, (ahora - antes) / 1000);
     antes = ahora;
+    reloj += dt;
+    if (reloj >= toma) { toma = reloj + 0.8; pintarMonitor(); }
     const fc = mostradas.fc;
     const previa = fase;
     fase = (fase + dt * fc / 60) % 1;
@@ -266,20 +325,60 @@ function latir(ahora) {
     cuadro = requestAnimationFrame(latir);
 }
 
-function pintarPaciente(hablando = false) {
-    const c = constantes(e);
-    Object.assign(mostradas, c);
+/** Fuera de aquí, el aparato pita. */
+const LIMITES = {
+    vFc: (c, peque) => c.fc > (peque ? 140 : 120) || c.fc < 45,
+    vTa: (c, peque) => c.tas < (peque ? 80 : 90) || c.tas > 180,
+    vSat: (c) => c.sat < 90,
+    vFr: (c, peque) => c.fr > (peque ? 38 : 30) || c.fr < 9,
+    vTemp: (c) => c.temp >= 39 || c.temp < 35
+};
+const DE = { vFc: 'fc', vTa: 'tas', vSat: 'sat', vFr: 'fr', vTemp: 'temp' };
+
+/** Los números no saltan: van poco a poco hacia lo que toca, y bailan un poco. */
+function pintarMonitor() {
+    if (!e) return;
+    const va = constantes(e), peque = e.caso.edad < 12;
+    for (const k of Object.keys(va)) {
+        const falta = va[k] - mostradas[k];
+        mostradas[k] = e.fin || Math.abs(falta) < (k === 'temp' ? 0.1 : 1) ? va[k] : mostradas[k] + falta * 0.3;
+    }
+    const c = oscilar(mostradas, reloj);
     $('vFc').textContent = c.fc;
     $('vTa').textContent = `${c.tas}/${c.tad}`;
     $('vSat').textContent = `${c.sat} %`;
     $('vFr').textContent = c.fr;
-    $('vTemp').textContent = `${String(c.temp.toFixed(1)).replace('.', ',')}°`;
-    const alerta = (id, si) => $(id).parentElement.classList.toggle('alerta', si);
-    alerta('vFc', c.fc > 120 || c.fc < 45);
-    alerta('vTa', c.tas < 90 || c.tas > 180);
-    alerta('vSat', c.sat < 90);
-    alerta('vFr', c.fr > 30 || c.fr < 9);
-    alerta('vTemp', c.temp >= 39 || c.temp < 35);
+    $('vTemp').textContent = `${c.temp.toFixed(1).replace('.', ',')}°`;
+    for (const [id, fuera] of Object.entries(LIMITES)) {
+        const caja = $(id).parentElement, si = fuera(mostradas, peque), falta = va[DE[id]] - mostradas[DE[id]];
+        if (si && !alertas.has(id) && !ocupado) sonido.efecto('alarma');
+        alertas[si ? 'add' : 'delete'](id);
+        caja.classList.toggle('alerta', si);
+        // Una flecha mientras sube o baja
+        caja.dataset.va = Math.abs(falta) < (id === 'vTemp' ? 0.2 : 2) ? '' : falta > 0 ? 'sube' : 'baja';
+    }
+}
+
+const CARAS = { tranquilo: ['Con paciencia', 'M8 14.500q4 3.500 8 0'], molesto: ['Empieza a cansarse', 'M8 15.500h8'], harto: ['Se está hartando', 'M8 16.500q4-3 8 0'], enfadado: ['A punto de irse', 'M8 17q4-4.500 8 0M6.500 7l4 2M17.500 7l-4 2'] };
+function pintarAnimo() {
+    const h = humor(e), [texto, boca] = CARAS[h], caja = $('animo');
+    const baja = +caja.dataset.p - e.paciencia;
+    caja.dataset.p = e.paciencia;
+    caja.dataset.humor = h;
+    caja.title = texto;
+    caja.style.setProperty('--v', `${Math.round(e.paciencia)}%`);
+    caja.firstElementChild.innerHTML = `<svg viewBox="0 0 24 24" role="img" aria-label="${texto}"><circle cx="12" cy="12" r="10.500" fill="var(--c)" stroke="#34444e" stroke-width="2"/><circle cx="8.500" cy="10.500" r="1.500" fill="#34444e"/><circle cx="15.500" cy="10.500" r="1.500" fill="#34444e"/><path d="${boca}" stroke="#34444e" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`;
+    caja.classList.remove('baja');
+    if (baja > 3) { void caja.offsetWidth; caja.classList.add('baja'); }
+    pintarFamiliar();
+}
+function pintarFamiliar() {
+    const f = e.caso.familiar;
+    $('familiar').innerHTML = f ? avatar(f.avatar, { expresion: enfadada() ? 'enfado' : 'neutro' }, { texto: f.nombre }) : '';
+}
+
+function pintarPaciente(hablando = false) {
+    pintarMonitor();
     $('reloj').textContent = `${e.minuto} min`;
     const textos = { estable: 'estable', grave: 'grave', critico: 'crítico', parada: 'en parada' };
     $('paciente').innerHTML = avatar(persona(), { ...aspecto(), hablando }, { texto: `${e.caso.nombre}, ${textos[estado(e)]}` });
@@ -301,10 +400,9 @@ function decir(texto, quien = 'paciente') {
     callar = setTimeout(() => document.querySelectorAll('.cama .hablando').forEach((n) => n.classList.remove('hablando')), 700 + texto.length * 45);
 }
 
-/** Tu médico se asoma a la consulta: al hablar, y cuando algo sale bien. */
+/** Tu médico está siempre en la consulta; aquí solo le cambia la cara. */
 function entraMedico(expresion = 'neutro') {
     $('doctora').innerHTML = avatar(medico(), { expresion }, { texto: 'Tu médico' });
-    $('doctora').hidden = false;
 }
 
 let seguirYa = null;
@@ -315,7 +413,7 @@ async function preguntar(id, texto) {
     const partida = e;
     charlando = true;
     $('consulta').classList.add('esperando');
-    if ($('doctora').hidden) entraMedico();
+    entraMedico();
     decir(texto, 'medico');
     await new Promise((listo) => { seguirYa = listo; setTimeout(listo, 600 + texto.length * 16); });
     seguirYa = null;
@@ -351,7 +449,7 @@ function pintarPestanas() {
         el('button', {
             type: 'button', role: 'tab', 'aria-selected': String(id === pestana), className: id === aqui ? 'toca' : '',
             html: `${svg}<span>${nombre}</span>`,
-            onclick: () => { if (charlando) return; pestana = id; $('doctora').hidden = true; sonido.efecto('toque'); pintarPestanas(); pintarBandeja(); $('bandeja').scrollTop = 0; }
+            onclick: () => { if (charlando) return; pestana = id; sonido.efecto('toque'); pintarPestanas(); pintarBandeja(); $('bandeja').scrollTop = 0; }
         })));
 }
 
@@ -437,8 +535,10 @@ async function pulsar(tipo, a, nombre) {
 async function ejecutar(tipo, id, opcion = null) {
     if (ocupado || e.fin) return;
     const antesDe = contexto();          // la escena enseña cómo estaba
-    const vidaAntes = e.vida;
+    const vidaAntes = e.vida, clavesAntes = claves();
     const r = hacer(e, tipo, id, opcion);
+    const dato = claves() > clavesAntes;
+    pintarAnimo();
 
     if (tipo === 'preguntas') {
         const { quien, dice } = quienHabla(r.texto);
@@ -446,7 +546,10 @@ async function ejecutar(tipo, id, opcion = null) {
         if (quien && e.caso.familiar) decir(dice, 'familiar');
         else decir(r.texto);
         pintarBandeja();
-        if (r.muerte) await muere();
+        if (dato) datoClave();
+        if (r.muerte) return muere();
+        const partida = e, n = e.registro.length;
+        if (r.queja) setTimeout(() => { if (e === partida && e.registro.length === n && !e.fin && !charlando) quejarse(r.queja); }, 1500 + r.texto.length * 35);
         return;
     }
     const exito = e.vida > vidaAntes;
@@ -454,10 +557,18 @@ async function ejecutar(tipo, id, opcion = null) {
     if (r.muerte) return muere();
 
     $('bocadillo').textContent = '';
-    if (tipo === 'tratamientos' && exito) entraMedico('alivio');
+    entraMedico(tipo === 'tratamientos' && exito ? 'alivio' : 'neutro');
     pintarPaciente();
     pintarBandeja();
-    if (tipo === 'tratamientos') sonido.efecto(exito ? 'bien' : e.vida < vidaAntes - 10 ? 'mal' : '');
+    const sienta = tipo === 'tratamientos' && !dato && !exito && e.vida < vidaAntes - 2;
+    if (tipo === 'tratamientos') sonido.efecto(exito ? 'bien' : sienta ? 'mal' : '');
+    const n = e.registro.length;
+    // Con retraso: si venía de elegir la zona, esa hoja aún se está cerrando
+    setTimeout(() => hoja.addEventListener('close', () => {
+        if (!e || e.fin || e.registro.length !== n) return;
+        if (dato) datoClave();
+        if (r.queja) quejarse(r.queja);
+    }, { once: true }), 50);
     abrirHoja(
         el('h3', { textContent: r.titulo }),
         el('p', { className: 'tiempo', textContent: `${r.minutos} min. Llevas ${r.minuto}.` }),
@@ -465,6 +576,27 @@ async function ejecutar(tipo, id, opcion = null) {
         el('p', { className: 'resultado', textContent: r.texto }),
         el('button', { type: 'button', className: 'boton', textContent: 'Seguir', autofocus: true, onclick: () => hoja.close() })
     );
+}
+
+/** Cuántas cosas importantes se llevan hechas. */
+const claves = () => e.caso.claves.filter((k) => e.notas.has(k.id)).length;
+
+/** Un empujoncito cuando algo de lo que has hecho era importante. */
+function datoClave() {
+    const c = $('clave');
+    c.textContent = `Dato clave: ${claves()} de ${e.caso.claves.length}`;
+    c.hidden = false;
+    c.classList.remove('sale');
+    void c.offsetWidth;
+    c.classList.add('sale');
+    sonido.efecto('clave');
+}
+
+function quejarse(texto) {
+    const f = !!e.caso.familiar;
+    if (!f && ['grave', 'dormido'].includes(apariencia(e).expresion)) return;
+    decir(texto, f ? 'familiar' : 'paciente');
+    sonido.efecto('mal');
 }
 
 async function escena(tipo, titulo, ctx = contexto()) {
@@ -548,7 +680,8 @@ function pedirSaltar() {
             await escena(fuera ? 'traslado' : 'morgue', fuera ? 'A otro hospital' : 'Una siestecita…', ctx);
             apuntar(progreso, e.caso, 'saltado', 0, 0);
             guardar();
-            portada();
+            proximo = null;
+            sala();
         } }),
         el('button', { type: 'button', className: 'boton claro', textContent: 'Seguir atendiendo', onclick: () => hoja.close() })
     );
@@ -557,7 +690,10 @@ function pedirSaltar() {
 async function muere() {
     pintarPaciente();
     parar();
-    if (e.fin === 'relevo') await escena('traslado', 'Se lo llevan a otro hospital', contexto());
+    if (e.fin === 'enfado') {
+        const quien = e.caso.familiar ? e.caso.familiar.nombre : e.caso.nombre;
+        await escena(estado(e) === 'estable' ? 'alta' : 'traslado', `${quien} ha pedido otro médico`, contexto());
+    } else if (e.fin === 'relevo') await escena('traslado', 'Se lo llevan a otro hospital', contexto());
     else await escena('parada', `${e.caso.nombre} ha entrado en parada`, contexto());
     fichaFinal();
 }
@@ -572,13 +708,17 @@ const FALTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="1
 function fichaFinal() {
     const c = e.caso, p = puntuar(e);
     const muerto = e.fin !== 'cerrado';
-    apuntar(progreso, c, e.fin, p.puntos, p.estrellas);
+    const antes = { pendiente: progreso.pendientes.includes(c.id), rango: rango(progreso.reputacion), hoy: hoy(progreso), reputacion: progreso.reputacion };
+    const sube = apuntar(progreso, c, e.fin, p.puntos, p.estrellas);
+    const nuevas = medallasNuevas(progreso, { caso: c, fin: e.fin, puntos: p.puntos, estrellas: p.estrellas, antes: antes.pendiente, ayuda: ajustes.ayuda, guiado: guiando, hora: new Date().getHours(), casos: [...CASOS, ...propio.casos] });
     guardar();
+    proximo = null;
     const nombreDe = (id) => c.diagnosticos.find((d) => d.id === id)?.nombre;
     const acierta = e.diagnostico === c.diagnostico;
-    const titulo = e.fin === 'muerte' ? `${c.nombre} ha muerto` : muerto ? `Otro hospital se encarga de ${c.nombre}` : !e.destinoBien ? `${c.nombre} sigue en peligro` : p.estrellas === 3 ? `${c.nombre} se recupera` : `${c.nombre} sale adelante`;
+    const titulo = e.fin === 'enfado' ? `${c.nombre} se va con otro médico` : e.fin === 'muerte' ? `${c.nombre} ha muerto` : muerto ? `Otro hospital se encarga de ${c.nombre}` : !e.destinoBien ? `${c.nombre} sigue en peligro` : p.estrellas === 3 ? `${c.nombre} se recupera` : `${c.nombre} sale adelante`;
     const lista = (svg, textos) => el('ul', { className: 'puntosLista' }, ...textos.map((t) =>
         el('li', {}, el('span', { html: svg }), el('span', { textContent: t }))));
+    const veces = (n) => (n.veces > 1 ? `${n.texto} (${n.veces} veces)` : n.texto);
     const bloque = (titulo, svg, textos) => (textos.length ? [el('h3', { textContent: titulo }), lista(svg, textos)] : []);
 
     const resolucion = muerto ? [] : [
@@ -592,35 +732,100 @@ function fichaFinal() {
     const MAX = { actuacion: 500, diagnostico: 200, destino: 100, rapidez: 100, salud: 100 };
     const NOMBRE = { actuacion: 'Actuación', diagnostico: 'Diagnóstico', destino: 'Destino', rapidez: 'Rapidez', salud: 'Paciente' };
 
+    const boton = (texto, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: texto, onclick });
+    const salidas = el('div', { className: 'botones' },
+        ...(muerto ? [boton('Reintentar', () => llega(c)), boton('Siguiente paciente', () => llega(quienEspera()), 'claro')]
+            : [boton('Siguiente paciente', () => llega(quienEspera())), boton('Repetir este paciente', () => llega(c), 'claro')]),
+        boton('Volver a tu sala', sala, 'claro'));
+    const porque = { muerte: `Se paró a los ${e.minuto} minutos.`, relevo: 'Empeoró tanto que hubo que pedir ayuda.', enfado: 'Se cansó de pruebas, medicinas y preguntas que no hacían falta. Pierdes 50 puntos de reputación.' }[e.fin];
+
     $('final').replaceChildren(
-        el('header', { className: 'final-cab' },
+        el('header', { className: 'final-cab' + (muerto ? ' perdido' : '') },
             el('div', { style: 'flex:0 0 auto;padding:0;align-self:flex-end', html: avatar(persona(), aspecto()) }),
             el('div', {},
+                muerto && el('p', { className: 'has-perdido', textContent: 'Has perdido' }),
                 el('h2', { textContent: titulo }),
                 el('div', { className: 'estrellas', role: 'img', 'aria-label': `${p.estrellas} de 3 estrellas`, html: [1, 2, 3].map((i) => ESTRELLA(i <= p.estrellas)).join('') }),
-                el('p', { className: 'puntos', textContent: `${p.puntos} puntos` })),
+                muerto ? el('p', { textContent: porque }) : el('p', { className: 'puntos' }, el('span', { textContent: `${p.puntos} puntos` }), el('small', { textContent: `Nota ${sobreDiez(p.puntos)}` }))),
             el('div', { className: 'final-medico', html: avatar(medico(), { expresion: p.estrellas >= 2 ? 'alivio' : 'neutro' }, { texto: 'Tu médico' }) })),
         el('div', { className: 'final-cuerpo' },
-            ...(muerto ? [el('h3', { textContent: 'Qué tenía' }), el('p', { textContent: e.fin === 'muerte' ? `${nombreDe(c.diagnostico)}. Se paró a los ${e.minuto} minutos.` : `${nombreDe(c.diagnostico)}. Empeoró tanto que hubo que pedir ayuda.` })] : resolucion),
+            premios(antes, sube, nuevas, muerto),
+            ...(muerto ? [salidas, el('h3', { textContent: 'Qué tenía' }), el('p', { textContent: `${nombreDe(c.diagnostico)}.` })] : resolucion),
             ...bloque('Bien hecho', SI, p.bien.map((k) => k.texto)),
-            ...bloque('Lo que le perjudicó', NO, p.errores.filter((n) => n.tipo === 'mal').map((n) => n.texto)),
+            ...bloque('Lo que le perjudicó', NO, p.errores.filter((n) => n.tipo === 'mal').map(veces)),
             ...bloque('Te faltó', FALTA, p.faltan.map((k) => k.texto)),
-            ...bloque('A tener en cuenta', FALTA, p.regulares.map((n) => n.texto)),
+            ...bloque('A tener en cuenta', FALTA, p.regulares.map(veces)),
             el('h3', { textContent: 'Por qué' }),
             ...c.explicacion.map((t) => el('p', { textContent: t })),
             ...(muerto ? [] : [
                 el('h3', { textContent: 'Puntos' }),
                 el('dl', { className: 'partes' }, ...Object.keys(MAX).map((k) =>
-                    el('div', {}, el('dt', { textContent: NOMBRE[k] }), el('i', { style: `--v:${p.partes[k] / MAX[k] * 100}%` }), el('dd', { textContent: `${p.partes[k]}/${MAX[k]}` }))))]),
+                    el('div', {}, el('dt', { textContent: NOMBRE[k] }), el('i', { style: `--v:${p.partes[k] / MAX[k] * 100}%` }), el('dd', { textContent: `${p.partes[k]}/${MAX[k]}` }))),
+                    p.partes.errores < 0 && el('div', { className: 'resta' }, el('dt', { textContent: 'Errores' }), el('i', { style: `--v:${Math.min(100, -p.partes.errores / 5)}%` }), el('dd', { textContent: `−${-p.partes.errores}` }))),
+                !acierta && el('p', { className: 'nota-baja', textContent: 'Sin acertar lo que tenía, la actuación cuenta la mitad.' })].filter(Boolean)),
             el('h3', { textContent: 'Para repasar' }),
             el('div', { className: 'fuentes' }, ...c.fuentes.map((f) => el('div', {}, el('a', { href: f.url, target: '_blank', rel: 'noopener', textContent: f.nombre })))),
-            el('div', { className: 'botones' },
-                el('button', { type: 'button', className: 'boton', textContent: 'Siguiente paciente', onclick: () => llega(siguiente(progreso, CASOS, propio.casos)) }),
-                el('button', { type: 'button', className: 'boton claro', textContent: 'Repetir este paciente', onclick: () => llega(c) }),
-                el('button', { type: 'button', className: 'boton claro', textContent: 'Volver al inicio', onclick: portada })))
+            !muerto && salidas)
     );
     ver('final');
-    sonido.efecto(p.estrellas >= 2 ? 'bien' : 'mal');
+    if (muerto) sonido.efecto('perder');
+    else contar(p);
+    const ahora = rango(progreso.reputacion);
+    if (ahora.n > antes.rango.n) setTimeout(() => { if (!$('final').hidden && !hoja.open) ascender(ahora); }, quieto() ? 200 : 2200);
+}
+
+/** Lo que te llevas: puntos, racha, objetivo del día y medallas. */
+function premios(antes, sube, nuevas, muerto) {
+    const r = rango(progreso.reputacion), d = hoy(progreso);
+    const cambio = progreso.reputacion - antes.reputacion;
+    const linea = (texto, dato) => el('li', {}, el('span', { textContent: texto }), el('b', { textContent: dato }));
+    return el('section', { className: 'premios' },
+        el('div', { className: 'placa-medico' }, el('span', { textContent: r.nombre }), mesa.barra(r.parte),
+            el('small', { textContent: r.siguiente ? `${r.faltan.toLocaleString('es')} puntos para ser ${r.siguiente.toLowerCase()}` : 'Lo más alto que se puede llegar' })),
+        el('ul', {},
+            linea('Reputación', cambio > 0 ? `+${cambio}` : cambio < 0 ? `−${-cambio}` : sube === 0 && !muerto ? 'Igual: no superas tu mejor nota' : 'Igual'),
+            progreso.racha > 1 && linea('Curados seguidos', progreso.racha),
+            linea('Objetivo de hoy', d.hecho ? (antes.hoy.hecho ? 'Hecho' : '¡Conseguido!') : `${d.n} de ${OBJETIVO}`)),
+        nuevas.length > 0 && el('ul', { className: 'medallas nuevas' }, ...nuevas.map((m) => mesa.medalla(m, true))));
+}
+
+/** La nota sube contando y las estrellas caen una a una. */
+function contar(p) {
+    const caja = $('final').querySelector('.puntos span'), estrellas = [...$('final').querySelectorAll('.estrellas svg')];
+    if (quieto()) return sonido.efecto(p.estrellas >= 2 ? 'bien' : 'mal');
+    const t0 = performance.now(), dura = 1100;
+    const paso = (t) => {
+        const f = Math.min(1, (t - t0) / dura);
+        caja.textContent = `${Math.round(p.puntos * (1 - (1 - f) ** 3))} puntos`;
+        if (f < 1 && caja.isConnected) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+    estrellas.slice(0, p.estrellas).forEach((s, i) => {
+        s.style.animation = `estrella .5s ${0.5 + i * 0.35}s cubic-bezier(.3, 1.8, .5, 1) backwards`;
+        setTimeout(() => { if (s.isConnected) sonido.efecto(`estrella${i + 1}`); }, 500 + i * 350);
+    });
+    if (!p.estrellas) sonido.efecto('mal');
+    if (p.estrellas === 3) setTimeout(confeti, 1400);
+}
+
+function confeti() {
+    if (quieto()) return;
+    const c = el('div', { className: 'confeti', 'aria-hidden': 'true', html: Array.from({ length: 44 }, (_, i) =>
+        `<i style="left:${Math.random() * 100}%;background:${['#2fb9e6', '#ffc233', '#dc3a40', '#2b9a57', '#7d63b8'][i % 5]};animation-delay:${Math.random() * 0.6}s;--x:${Math.round(Math.random() * 120 - 60)}px;--g:${Math.round(Math.random() * 900)}deg"></i>`).join('') });
+    (hoja.open ? hoja : $('app')).append(c);
+    setTimeout(() => c.remove(), 3800);
+}
+
+function ascender(r) {
+    abrirHoja(
+        el('div', { className: 'ascenso' },
+            el('p', { textContent: 'Te ascienden a' }),
+            el('h3', { textContent: r.nombre }),
+            el('div', { className: 'medico-foto', html: avatar(medico(), { expresion: 'alivio' }, { texto: 'Tu médico' }) })),
+        el('button', { type: 'button', className: 'boton', textContent: 'Seguir', onclick: () => hoja.close() })
+    );
+    sonido.efecto('ascenso');
+    confeti();
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -644,10 +849,11 @@ function recibir() {
     hoja.close();
 }
 const menu = panel({
-    el, abrirHoja, hoja, pintarSonido, conCuenta: () => !!cuenta, abrirCuenta: () => cuentas.abrir(), salir: portada,
+    el, abrirHoja, hoja, pintarSonido, conCuenta: () => !!cuenta, abrirCuenta: () => cuentas.abrir(), salir: sala, alCambiar: () => { if (e) pintarLibro(); },
     reiniciar: async () => { await reiniciar(); portada(); }
 });
 $('btnAjustes').addEventListener('click', () => { sonido.despertar(); menu.abrir(); });
+$('btnAjustesSala').addEventListener('click', () => menu.abrir());
 $('btnPausa').addEventListener('click', () => { if (!ocupado) menu.abrir(true); });
 $('btnCuenta').addEventListener('click', () => cuentas.abrir());
 $('btnRanking').addEventListener('click', cuentas.ranking);

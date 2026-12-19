@@ -7,7 +7,6 @@ const sinFiebre = { vida: 8, hechos: ['antitermico'], texto: 'Le baja la fiebre 
 export default {
     id: 'neumonia-leve',
     asignatura: 'Respiratorio',
-    practicas: true,
     estrena: ['rx'],
     nombre: 'Julián', edad: 47, sexo: 'h', triaje: 4, dificultad: 2,
     llegada: 'Cuatro días con tos y fiebre. Su mujer lo ha traído casi a rastras.',

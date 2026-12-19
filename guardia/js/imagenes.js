@@ -18,7 +18,7 @@ export function imagen(datos) {
 
 let cuenta = 0;
 
-function placaTorax({ neumo, tension, drenaje, derrame, neumonia, cardiomegalia }) {
+function placaTorax({ neumo, tension, drenaje, derrame, neumonia, cardiomegalia, leve, cavidad, edema, mediastino }) {
     const n = ++cuenta;
     // El mediastino se va al lado contrario del aire
     const empuje = tension ? (neumo === 'der' ? 20 : -20) : 0;
@@ -56,8 +56,12 @@ function placaTorax({ neumo, tension, drenaje, derrame, neumonia, cardiomegalia 
       }).join('')}
       ${neumo ? `<path d="${munon}" fill="#66727a" filter="url(#bl${n})"/><path d="${munon}" fill="none" stroke="#dfe6ea" stroke-width="2"/>` : ''}
       ${neumonia ? `<ellipse cx="${neumonia === 'der' ? 106 : 214}" cy="186" rx="30" ry="26" fill="#cfd8dc" opacity=".75" filter="url(#bm${n})" clip-path="url(#c${neumonia[0]}${n})"/>` : ''}
+      ${leve ? `<g clip-path="url(#ci${n})"><path d="M178 40H262V150C250 104 226 76 190 66Z" fill="#050607"/><path d="M188 66C226 76 250 104 256 168" fill="none" stroke="#dfe6ea" stroke-width="2"/></g><path d="M276 60L238 80" stroke="#ffd34d" stroke-width="2.500"/><text x="306" y="54" text-anchor="end" font-family="monospace" font-size="13" font-weight="700" fill="#ffd34d">AIRE</text>` : ''}
+      ${cavidad ? `<g clip-path="url(#cd${n})"><ellipse cx="108" cy="104" rx="34" ry="30" fill="#b9c4c9" opacity=".6" filter="url(#bm${n})"/><g filter="url(#bl${n})" fill="#cfd8dc" opacity=".7"><circle cx="90" cy="136" r="6"/><circle cx="122" cy="140" r="5"/><circle cx="104" cy="150" r="4"/></g><circle cx="106" cy="100" r="15" fill="#0b0e10" stroke="#dfe6ea" stroke-width="5"/></g><path d="M44 92L86 98" stroke="#ffd34d" stroke-width="2.500"/><text x="10" y="84" font-family="monospace" font-size="13" font-weight="700" fill="#ffd34d">CAVIDAD</text>` : ''}
+      ${edema ? `<g filter="url(#bm${n})" fill="#d6dde1" opacity=".72"><ellipse cx="112" cy="156" rx="34" ry="50" clip-path="url(#cd${n})"/><ellipse cx="212" cy="156" rx="34" ry="50" clip-path="url(#ci${n})"/></g><g stroke="#e7edf0" stroke-width="2" opacity=".7"><path d="M74 196h15M74 205h15M75 214h15M232 198h15M231 207h15M230 216h15"/></g>` : ''}
       ${derrame ? `<path d="${derrame === 'der' ? 'M66 178Q96 206 142 204V244H66Z' : 'M254 178Q224 206 178 204V250H254Z'}" fill="#d6dde1" filter="url(#bl${n})"/>` : ''}
       <path d="M${150 + empuje} 46H${170 + empuje}L${176 + empuje} 120C${214 + empuje + (cardiomegalia ? 22 : 0)} 150 ${222 + empuje + (cardiomegalia ? 22 : 0)} 200 ${206 + empuje} 232H${142 + empuje}C${134 + empuje} 200 ${138 + empuje} 150 ${146 + empuje} 120Z" fill="#dbe2e6" opacity=".92" filter="url(#bl${n})"/>
+      ${mediastino ? `<path d="M118 62C130 46 190 46 206 62C214 92 208 122 196 136H130C114 122 110 92 118 62Z" fill="#dbe2e6" opacity=".9" filter="url(#bl${n})"/><text x="160" y="38" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#ffd34d" stroke="#07090b" stroke-width="3" paint-order="stroke">MEDIASTINO ANCHO</text>` : ''}
       <path d="M156 20V286" stroke="#f4f7f8" stroke-width="13" opacity=".3"/>
       <path d="M${157 + empuje * 0.6} 22C${157 + empuje * 0.6} 60 ${158 + empuje} 80 ${158 + empuje} 108" stroke="#12181c" stroke-width="8" fill="none" opacity=".75"/>
       <g stroke="#eef3f5" stroke-width="5.5" fill="none" opacity=".36">${costillas.map((d) => `<path d="${d}"/>`).join('')}</g>
@@ -68,12 +72,14 @@ function placaTorax({ neumo, tension, drenaje, derrame, neumonia, cardiomegalia 
     </svg>`;
 }
 
-function tiraECG({ fc = 75, st = 0, der = 'II', irregular = false }) {
+function tiraECG({ fc = 75, st = 0, der = 'II', irregular = false, picuda = false }) {
     const paso = Math.max(26, Math.round(60 / fc * 62));
     let d = 'M0 70', x = 0, i = 0;
     while (x < 330) {
         const p = irregular ? paso * (0.7 + ((i * 37) % 10) / 14) : paso;
         const k = Math.min(1, p / 50);
+        // Con mucho potasio: sin onda P, QRS ancho y una T en punta
+        if (picuda) { d += ' l12 0 l5 6 l8 -42 l10 52 l8 -16 q6 0 9 -10 l8 -38 l8 38 q3 10 8 10'; x += p; i++; d += ` L${Math.max(x, (i - 1) * p + 78)} 70`; continue; }
         d += ` l${5 * k} 0 ${irregular ? '' : `q${3 * k} -9 ${6 * k} 0`} l${4 * k} 0 l2 6 l4 -50 ${st ? `l3 ${44 - st} c${4 * k} ${-st * 0.9} ${12 * k} ${-st * 1.1} ${18 * k} 0` : `l4 60 l3 -16 q${6 * k} -12 ${14 * k} 0`}`;
         x += p; i++;
         d += ` L${x} 70`;
@@ -135,6 +141,8 @@ const ECOS = {
         'Ecografía del riñón con las cavidades dilatadas', [[160, 72, 'RIÑÓN'], [170, 200, 'DILATADO']]),
     utero: () => modoB('<path d="M0 0H320V70Q160 96 0 70Z" fill="#6d7a81"/><path d="M60 128C64 92 150 78 196 96C226 110 222 148 190 158C140 172 64 168 60 128Z" fill="#8b979e"/><path d="M88 128Q140 112 192 124" stroke="#dfe6ea" stroke-width="5" fill="none"/><path d="M40 168C90 186 190 186 232 152C262 150 280 176 250 198C190 226 90 222 40 168Z" fill="#050708"/><circle cx="252" cy="122" r="25" fill="#a9b5bc"/><circle cx="252" cy="122" r="11" fill="#12181c"/>',
         'Ecografía del útero, vacío, con una masa a un lado y líquido libre', [[132, 108, 'ÚTERO VACÍO'], [254, 92, 'MASA'], [150, 204, 'LÍQUIDO']]),
+    ovario: () => modoB('<path d="M0 0H320V58Q160 82 0 58Z" fill="#6d7a81"/><path d="M34 150C38 118 84 108 108 120C124 130 120 158 102 166C74 174 36 174 34 150Z" fill="#8b979e"/><path d="M124 140C122 84 188 62 238 82C286 102 290 174 246 196C194 220 128 198 124 140Z" fill="#94a0a7"/><circle cx="196" cy="140" r="42" fill="#07090a"/><g fill="#07090a"><circle cx="146" cy="110" r="6"/><circle cx="164" cy="94" r="5"/><circle cx="246" cy="110" r="6"/><circle cx="262" cy="134" r="5"/><circle cx="254" cy="166" r="6"/><circle cx="148" cy="172" r="5"/></g>',
+        'Ecografía del ovario izquierdo, muy grande y con un quiste', [[74, 100, 'ÚTERO'], [196, 145, 'QUISTE 7 cm'], [204, 66, 'OVARIO']]),
     bazo: () => modoB('<path d="M30 60C110 20 236 34 286 92C300 120 270 150 214 158C130 166 40 140 30 60Z" fill="#84919a"/><path d="M96 190C120 168 200 164 226 184C214 220 116 226 96 190Z" fill="#59656b"/><path d="M52 66L270 128" stroke="#ffd34d" stroke-width="2" stroke-dasharray="6 5"/>',
         'Ecografía abdominal con el bazo aumentado de tamaño', [[168, 84, 'BAZO 15 cm'], [160, 198, 'RIÑÓN']])
 };
@@ -142,6 +150,19 @@ const ECOS = {
 // ═══════════════════ Lo que se ve de cerca y los aparatos pequeños ═══════════════════
 
 const OTRAS = {
+    aorta: () => {
+        const n = ++cuenta;
+        return `<svg viewBox="0 0 320 250" class="img-placa" role="img" aria-label="TC de tórax con contraste: la aorta tiene dos canales separados por una membrana"><defs><filter id="ao${n}"><feGaussianBlur stdDeviation="1.1"/></filter></defs><rect width="320" height="250" fill="#050607"/>
+          <g filter="url(#ao${n})"><ellipse cx="160" cy="126" rx="148" ry="108" fill="#59636a"/><ellipse cx="160" cy="126" rx="134" ry="95" fill="#737e85"/>
+          <path d="M120 58C76 50 38 84 36 136C36 176 70 204 112 198C130 194 130 168 122 140Z" fill="#0c0f12"/><path d="M200 58C242 50 282 84 284 136C284 176 250 204 212 198C192 194 192 168 200 140Z" fill="#0c0f12"/>
+          <path d="M120 60Q160 46 200 60L206 152Q160 178 118 152Z" fill="#88939a"/>
+          <circle cx="150" cy="96" r="31" fill="#f7fafb"/><path d="M128 74C144 88 146 108 132 121A31 31 0 0 1 128 74Z" fill="#9aa6ad"/><path d="M128 74C144 88 146 108 132 121" stroke="#2a3238" stroke-width="3" fill="none"/>
+          <circle cx="196" cy="168" r="21" fill="#f7fafb"/><path d="M186 150C198 160 200 176 190 188A21 21 0 0 1 186 150Z" fill="#9aa6ad"/><path d="M186 150C198 160 200 176 190 188" stroke="#2a3238" stroke-width="3" fill="none"/>
+          <path d="M136 184Q156 174 176 184L174 210Q158 222 140 210Z" fill="#f4f7f8"/><circle cx="156" cy="196" r="8" fill="#737e85"/></g>
+          <g stroke="#ffd34d" stroke-width="2.500" fill="none"><path d="M84 64L134 92M262 206L204 176"/></g>
+          <g font-family="monospace" font-size="13" font-weight="700" fill="#ffd34d" stroke="#050607" stroke-width="3" paint-order="stroke" text-anchor="middle"><text x="76" y="58">DOS CANALES</text><text x="262" y="222">AORTA</text></g><text x="12" y="24" fill="#fff" font-family="monospace" font-size="16" font-weight="700">D</text></svg>`;
+    },
+
     angiotc: () => {
         const n = ++cuenta;
         // Corte del tórax visto desde los pies: la derecha del paciente queda a la izquierda

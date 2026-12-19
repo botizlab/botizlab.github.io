@@ -96,6 +96,7 @@ export default {
         { id: 'reaccion', nombre: 'Fiebre por la quimioterapia' }
     ],
     destinos: {
+        hemodinamica: { mal: 'No es una arteria del corazón lo que está cerrado.' },
         planta: { bien: true, si: 'antibiotico', texto: 'Ingresa en habitación individual, con antibiótico en vena y pendiente de los cultivos.', mal: 'Sube sin la primera dosis de antibiótico, y eso no podía esperar.' },
         uci: { mal: 'La tensión y el lactato están bien. Por ahora le basta la planta, con vigilancia.' },
         observacion: { mal: 'Con 180 neutrófilos y fiebre necesita ingresar, no unas horas en una sala llena de gente.' },

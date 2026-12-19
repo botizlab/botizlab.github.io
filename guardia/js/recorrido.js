@@ -1,24 +1,36 @@
 /**
  * En qué orden llegan los pacientes y qué máquinas hay ya en el hospital.
  *
- * Primero, las prácticas: tres casos fáciles y guiados. Después, los de la
- * cuenta, si los hay, en un orden al azar que ya no cambia. Luego, el resto.
- * Una máquina nueva llega con el paciente que la necesita, y ese día hay guía.
+ * Van por familias: uno con guía y después dos parecidos, sin ayuda. En las
+ * cuentas que traen sus propios pacientes se alternan: uno suyo, uno de todos.
+ * Una máquina nueva llega con el paciente que la necesita.
  */
+import { buscarAccion } from './catalogo.js';
 
 export const progresoNuevo = () => ({
     reputacion: 0,
     mejores: {},       // id del caso → mejor puntuación
     resueltos: [],     // los que ya han salido bien
-    pendientes: [],    // saltados o fallados: volverán al final
+    pendientes: [],    // saltados o fallados: volverán
     guiados: [],       // casos cuya guía ya se ha usado
     equipo: [],        // máquinas desbloqueadas
     orden: [],         // el orden al azar de los de la cuenta
+    semilla: 0,        // y la de los demás, para que salga siempre igual
+    visitas: [],       // las últimas: [caso, puntos, cómo acabó, cuándo]
+    racha: 0,          // pacientes seguidos que han salido bien
+    mejorRacha: 0,
+    hoy: { d: '', n: 0, dias: 0 },   // cuántos hoy, y días seguidos de guardia
+    medallas: [],
+    notas: {},         // id del caso → lo que se ha apuntado a mano
     ultimo: null,
     medico: null,
     reinicio: 0,       // la última vez que se empezó de cero
     cambiado: 0        // cuándo, para saber qué copia es la más nueva
 });
+
+const VISITAS = 60;
+/** Un paciente que no salió bien vuelve después de ver a otros tres. */
+const VUELVE_TRAS = 3;
 
 /** De cero. Se queda el médico, que no es progreso. */
 export const reiniciado = (p, ahora = Date.now()) => ({ ...progresoNuevo(), medico: p.medico, reinicio: Math.max(ahora, (p.reinicio || 0) + 1) });
@@ -30,6 +42,11 @@ export function barajar(lista, azar = Math.random) {
         [l[i], l[j]] = [l[j], l[i]];
     }
     return l;
+}
+
+/** Azar que, con la misma semilla, sale igual. */
+function conSemilla(s) {
+    return () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 }
 
 /**
@@ -46,53 +63,94 @@ export function fundir(a, b) {
     const mejores = { ...vieja.mejores };
     for (const [id, n] of Object.entries(nueva.mejores)) mejores[id] = Math.max(n, mejores[id] || 0);
     const resueltos = unir('resueltos');
+    const visitas = [...new Map([...vieja.visitas, ...nueva.visitas].map((v) => [`${v[0]}${v[3]}`, v])).values()].sort((x, y) => x[3] - y[3]).slice(-VISITAS);
     return {
         ...nueva,
-        mejores, resueltos,
+        mejores, resueltos, visitas,
+        notas: { ...vieja.notas, ...nueva.notas },
         pendientes: unir('pendientes').filter((id) => !resueltos.includes(id)),
         guiados: unir('guiados'),
         equipo: unir('equipo'),
+        medallas: unir('medallas'),
+        mejorRacha: Math.max(nueva.mejorRacha, vieja.mejorRacha),
+        hoy: [vieja.hoy, nueva.hoy].reduce((x, y) => (y.d > x.d || (y.d === x.d && y.n >= x.n) ? y : x)),
         orden: nueva.orden.length ? nueva.orden : vieja.orden,
+        semilla: nueva.semilla || vieja.semilla,
         medico: nueva.medico || vieja.medico,
         reputacion: nueva.reputacion + suma(mejores) - suma(nueva.mejores)
     };
 }
 
 /**
- * Todos los casos, en el orden en que le tocan a esta persona. Los de la
- * cuenta van al azar, salvo el que lleve `ultimo`. Los que llevan `vuelve` son
- * gente que regresa con otro problema: se reparten entre el resto.
+ * Todos los casos, en el orden en que le tocan a esta persona.
+ *
+ * Sin pacientes propios, tal como vienen. Con ellos: primero la práctica de
+ * siempre, y desde ahí uno suyo y uno de los demás. Los demás van barajados por
+ * familias, sin salirse de su nivel. El que lleva `ultimo` va el último de los
+ * suyos, y los que llevan `vuelve`, gente que regresa con otro problema, detrás.
  */
 export function cola(p, casos, propios = []) {
+    if (!propios.length) return [...casos];
     const primeros = propios.filter((c) => !c.vuelve);
     const ids = primeros.map((c) => c.id);
     if (p.orden.length !== ids.length || ids.some((id) => !p.orden.includes(id))) p.orden = barajar(ids);
+    if (!p.semilla) p.semilla = 1 + Math.floor(Math.random() * 2147483000);
     const visitas = p.orden.map((id) => primeros.find((c) => c.id === id)).sort((a, b) => !!a.ultimo - !!b.ultimo);
-    const regresos = visitas.flatMap((v) => propios.filter((c) => c.vuelve === v.id));
-    const resto = casos.filter((c) => !c.practicas).flatMap((c, i) => (i % 2 ? [c, ...regresos.splice(0, 1)] : [c]));
-    return [...casos.filter((c) => c.practicas), ...visitas, ...resto, ...regresos];
+    const suyos = [...visitas, ...visitas.flatMap((v) => propios.filter((c) => c.vuelve === v.id))];
+
+    const azar = conSemilla(p.semilla);
+    const [practica, ...resto] = casos;
+    const niveles = [...new Set(resto.map((c) => c.nivel))];
+    const demas = niveles.flatMap((n) => {
+        const delNivel = resto.filter((c) => c.nivel === n);
+        return barajar([...new Set(delNivel.map((c) => c.familia))], azar).flatMap((f) => delNivel.filter((c) => c.familia === f));
+    });
+    const todos = [practica];
+    while (suyos.length || demas.length) todos.push(...suyos.splice(0, 1), ...demas.splice(0, 1));
+    return todos;
 }
 
 /** Un regreso no llega hasta que la primera visita salió bien. */
 const puedeVenir = (p, c) => !c.vuelve || p.resueltos.includes(c.vuelve);
 
+/** Cuánta gente ha pasado desde la última vez que se vio a este paciente. */
+function desde(p, id) {
+    const i = p.visitas.map((v) => v[0]).lastIndexOf(id);
+    return i < 0 ? Infinity : new Set(p.visitas.slice(i + 1).map((v) => v[0])).size;
+}
+
 export function siguiente(p, casos, propios = [], azar = Math.random) {
     const todos = cola(p, casos, propios).filter((c) => puedeVenir(p, c));
     const falta = (c) => !p.resueltos.includes(c.id);
-    const nuevo = todos.find((c) => falta(c) && !p.pendientes.includes(c.id)) || todos.find((c) => falta(c) && c.id !== p.ultimo) || todos.find(falta);
+    const pendiente = (c) => falta(c) && p.pendientes.includes(c.id);
+    const nuevo = todos.find((c) => pendiente(c) && desde(p, c.id) >= VUELVE_TRAS) || todos.find((c) => falta(c) && !pendiente(c))
+        || todos.find((c) => falta(c) && c.id !== p.ultimo) || todos.find(falta);
     if (nuevo) return nuevo;
+    // Todo curado: sigue habiendo guardia, empezando por quien peor quedó
     const otros = todos.filter((c) => c.id !== p.ultimo);
-    return otros[Math.floor(azar() * otros.length)] || todos[0];
+    const flojos = otros.filter((c) => (p.mejores[c.id] || 0) < 850);
+    const de = flojos.length ? flojos : otros;
+    return de[Math.floor(azar() * de.length)] || todos[0];
 }
 
 /** ¿Le quedó algo de la otra vez? Solo si no se trató del todo bien. */
 export const conSecuela = (p, caso) => !!caso.vuelve && (p.mejores[caso.vuelve] || 0) < 850;
 
+/** Las máquinas sin las que no se puede llevar bien este caso. */
+export function necesita(caso) {
+    const equipo = new Set(caso.estrena);
+    for (const tipo of ['pruebas', 'tratamientos']) for (const [id, reglas] of Object.entries(caso[tipo] || {})) {
+        const maquina = buscarAccion(tipo, id).equipo;
+        if (maquina && [].concat(reglas).some((r) => r.nota?.tipo === 'bien')) equipo.add(maquina);
+    }
+    return [...equipo];
+}
+
 /** Las máquinas que llegan con este paciente y que aún no tenía. */
 export function materialNuevo(p, caso, propios = [], equipoPropio = []) {
     // Con los de la cuenta llega todo de golpe: una a una, darían la pista
-    const trae = propios.some((c) => c.id === caso.id) && !caso.vuelve ? equipoPropio : caso.estrena || [];
-    return trae.filter((m) => !p.equipo.includes(m));
+    const suyo = propios.some((c) => c.id === caso.id) && !caso.vuelve;
+    return [...new Set([...necesita(caso), ...(suyo ? equipoPropio : [])])].filter((m) => !p.equipo.includes(m));
 }
 
 export const conGuia = (p, caso) => !!caso.guia && !p.guiados.includes(caso.id);
@@ -103,18 +161,36 @@ export function pasoDeGuia(guia, registro) {
         r.tipo === g.haz[0] && r.id === g.haz[1] && (!g.haz[2] || r.opcion === g.haz[2])));
 }
 
+const dia = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+/** Los atendidos hoy y los días seguidos, contando con que ayer también hubiera. */
+export function jornada(p, ahora = Date.now()) {
+    const hoy = dia(ahora);
+    if (p.hoy.d === hoy) return p.hoy;
+    const ayer = new Date(ahora);
+    ayer.setDate(ayer.getDate() - 1);
+    return { d: hoy, n: 0, dias: p.hoy.d === dia(ayer) ? p.hoy.dias : 0 };
+}
+
 /** Apunta cómo ha acabado un caso. Devuelve cuánto sube la reputación. */
-export function apuntar(p, caso, fin, puntos, estrellas) {
+export function apuntar(p, caso, fin, puntos, estrellas, ahora = Date.now()) {
     p.ultimo = caso.id;
     const bien = fin === 'cerrado' && estrellas >= 1;
     const quitar = (l) => l.filter((id) => id !== caso.id);
     p.pendientes = quitar(p.pendientes);
     if (fin === 'cerrado' && !p.guiados.includes(caso.id)) p.guiados.push(caso.id);
     if (bien) p.resueltos = [...quitar(p.resueltos), caso.id];
-    // Las prácticas se repiten hasta que salen; el resto deja pasar al siguiente
-    else if (!caso.practicas && !p.resueltos.includes(caso.id)) p.pendientes.push(caso.id);
-    const sube = Math.max(0, puntos - (p.mejores[caso.id] || 0));
+    else if (!p.resueltos.includes(caso.id)) p.pendientes.push(caso.id);
+    p.visitas = [...p.visitas, [caso.id, puntos, fin, ahora]].slice(-VISITAS);
+    p.racha = bien ? p.racha + 1 : 0;
+    p.mejorRacha = Math.max(p.mejorRacha, p.racha);
+    if (fin !== 'saltado') {
+        const j = jornada(p, ahora);
+        p.hoy = { d: j.d, n: j.n + 1, dias: j.n ? j.dias : j.dias + 1 };
+    }
+    // Quien se va sin atender, o con otro médico, te quita fama
+    const seFue = fin === 'saltado' || fin === 'enfado';
+    const sube = seFue ? 0 : Math.max(0, puntos - (p.mejores[caso.id] || 0));
     if (sube) p.mejores[caso.id] = puntos;
-    p.reputacion = Math.max(0, p.reputacion + (fin === 'saltado' ? -50 : sube));
+    p.reputacion = Math.max(0, p.reputacion + (seFue ? -50 : sube));
     return sube;
 }

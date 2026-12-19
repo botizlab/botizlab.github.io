@@ -94,6 +94,13 @@ const EFECTOS = {
     sirena: () => { for (let i = 0; i < 3; i++) { tono(660, 0.42, { vol: 0.13, en: i * 0.9 }); tono(880, 0.42, { vol: 0.13, en: i * 0.9 + 0.45 }); } },
     ruedas: () => { for (let i = 0; i < 9; i++) ruido(0.1, { f: 300, vol: 0.3, en: i * 0.32 }); },
     nana: () => [392, 330, 392, 330, 440, 392, 330].forEach((f, i) => tono(f, 0.4, { tipo: 'triangle', vol: 0.26, en: 0.5 + i * 0.36 })),
+    alarma: () => [0, 0.16].forEach((en) => tono(932, 0.1, { tipo: 'triangle', vol: 0.3, en })),
+    clave: () => [988, 1319].forEach((f, i) => tono(f, 0.22, { vol: 0.2, en: i * 0.07 })),
+    estrella1: () => tono(784, 0.35, { vol: 0.3 }),
+    estrella2: () => tono(988, 0.35, { vol: 0.3 }),
+    estrella3: () => [1175, 1568].forEach((f, i) => tono(f, 0.5, { vol: 0.3, en: i * 0.08 })),
+    ascenso: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => { tono(f, 0.5, { vol: 0.26, en: i * 0.1 }); tono(f / 2, 0.4, { tipo: 'triangle', vol: 0.12, en: i * 0.1 }); }),
+    perder: () => [392, 370, 349, 262].forEach((f, i) => tono(f, i === 3 ? 0.9 : 0.3, { tipo: 'triangle', vol: 0.3, en: i * 0.28 })),
     plano: () => tono(700, 3.6, { vol: 0.2 })
 };
 

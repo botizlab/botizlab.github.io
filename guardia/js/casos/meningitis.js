@@ -104,6 +104,7 @@ export default {
         { id: 'sinusitis', nombre: 'Sinusitis aguda' }
     ],
     destinos: {
+        hemodinamica: { mal: 'No es una arteria del corazón lo que está cerrado.' },
         uci: { bien: true, si: 'antibiotico', texto: 'Ingresa en la UCI, con vigilancia neurológica y aislamiento el primer día.', mal: 'Sube a la UCI sin la primera dosis de antibiótico, y eso no podía esperar.' },
         planta: { bien: true, si: 'antibiotico', texto: 'Ingresa con aislamiento el primer día y controles muy seguidos. A la mínima, UCI.', mal: 'Sube a planta sin la primera dosis de antibiótico, y eso no podía esperar.' },
         observacion: { mal: 'Necesita ingresar: días de antibiótico en vena y mucha vigilancia.' },

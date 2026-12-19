@@ -86,6 +86,7 @@ export default {
         { id: 'vertigo', nombre: 'Vértigo periférico' }
     ],
     destinos: {
+        hemodinamica: { mal: 'No es una arteria del corazón lo que está cerrado.' },
         observacion: { bien: true, si: 'oxigeno', texto: 'Se queda con oxígeno unas horas, hasta que no tenga síntomas y la carboxihemoglobina sea normal. Su marido, en la cama de al lado.', mal: 'Observación, sí, pero con oxígeno al 100 %.' },
         planta: { bien: true, si: 'oxigeno', texto: 'Ingresa con oxígeno. Le habría bastado con observación. A su marido también lo tratan.', mal: 'Sube a planta sin oxígeno, que es el tratamiento.' },
         alta: { mal: 'Vuelve a la misma casa, con el mismo brasero. Y sin haber eliminado el monóxido.' },

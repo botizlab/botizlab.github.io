@@ -5,7 +5,7 @@
 import * as sonido from './sonido.js';
 
 const CLAVE = 'guardia.ajustes';
-const DE_SERIE = { musica: 100, efectos: 100, vibrar: true, escenas: 'normales', letra: 'normal', calma: false, lola: true };
+const DE_SERIE = { musica: 100, efectos: 100, vibrar: true, escenas: 'normales', letra: 'normal', calma: false, lola: true, ayuda: null };   // ayuda: null es que aún no se ha preguntado
 const LETRA = { normal: 1, grande: 1.15, enorme: 1.3 };
 const VELOCIDAD = { normales: 1, rapidas: 0.5, ninguna: 0 };
 
@@ -13,7 +13,7 @@ const VELOCIDAD = { normales: 1, rapidas: 0.5, ninguna: 0 };
 export function limpios(a) {
     const b = { ...DE_SERIE };
     for (const k of ['musica', 'efectos']) if (Number.isFinite(a?.[k])) b[k] = Math.min(100, Math.max(0, a[k]));
-    for (const k of ['vibrar', 'calma', 'lola']) if (typeof a?.[k] === 'boolean') b[k] = a[k];
+    for (const k of ['vibrar', 'calma', 'lola', 'ayuda']) if (typeof a?.[k] === 'boolean') b[k] = a[k];
     if (Object.hasOwn(LETRA, a?.letra ?? '')) b.letra = a.letra;
     if (Object.hasOwn(VELOCIDAD, a?.escenas ?? '')) b.escenas = a.escenas;
     return b;
@@ -34,7 +34,7 @@ function aplicar() {
     sonido.vibracion(ajustes.vibrar);
 }
 
-function cambiar(k, v) {
+export function cambiar(k, v) {
     ajustes[k] = v;
     try { localStorage.setItem(CLAVE, JSON.stringify(ajustes)); } catch { /* sin guardar, vale para hoy */ }
     aplicar();
@@ -42,9 +42,9 @@ function cambiar(k, v) {
 
 /**
  * `ui` trae lo de la pantalla: el, abrirHoja, hoja, cuenta (función), pintarSonido,
- * reiniciar, abrirCuenta y salir (función que vuelve al inicio).
+ * reiniciar, abrirCuenta y salir (función que vuelve a la sala).
  */
-export function panel({ el, abrirHoja, hoja, conCuenta, pintarSonido, reiniciar, abrirCuenta, salir }) {
+export function panel({ el, abrirHoja, hoja, conCuenta, pintarSonido, reiniciar, abrirCuenta, salir, alCambiar }) {
     aplicar();
     const boton = (texto, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: texto, onclick });
     const bloque = (titulo, ...dentro) => el('fieldset', { className: 'ajustes' }, el('legend', { textContent: titulo }), ...dentro);
@@ -70,7 +70,7 @@ export function panel({ el, abrirHoja, hoja, conCuenta, pintarSonido, reiniciar,
             (si) => (si ? document.documentElement.requestFullscreen() : document.exitFullscreen()).catch(() => { /* el navegador no quiere */ }));
         abrirHoja(
             el('h3', { textContent: enCaso ? 'Pausa' : 'Ajustes' }),
-            enCaso && el('div', { className: 'pausa' }, boton('Seguir con el paciente', () => hoja.close()), boton('Volver al inicio', () => { hoja.close(); salir(); }, 'claro')),
+            enCaso && el('div', { className: 'pausa' }, boton('Seguir con el paciente', () => hoja.close()), boton('Dejarlo y volver a tu sala', () => { hoja.close(); salir(); }, 'claro')),
             bloque('Sonido',
                 interruptor('Sonido', '', sonido.suena(), () => { sonido.despertar(); sonido.alternar(); pintarSonido(); }),
                 barra('Música', 'musica'),
@@ -82,7 +82,8 @@ export function panel({ el, abrirHoja, hoja, conCuenta, pintarSonido, reiniciar,
                 interruptor('Menos movimiento', 'Quita rebotes y transiciones.', ajustes.calma, (v) => cambiar('calma', v)),
                 llena),
             bloque('Ayuda',
-                interruptor('Guía de Lola', 'Te lleva de la mano cuando hay algo nuevo. Vale desde el siguiente paciente.', ajustes.lola, (v) => cambiar('lola', v))),
+                interruptor('Guía de Lola', 'Te lleva de la mano cuando hay algo nuevo. Vale desde el siguiente paciente.', ajustes.lola, (v) => cambiar('lola', v)),
+                interruptor('Ayuda del libro', 'Apunta lo que descubres del paciente y te dice qué podría ser.', !!ajustes.ayuda, (v) => { cambiar('ayuda', v); alCambiar?.(); })),
             !enCaso && el('div', {},
                     boton(conCuenta() ? 'Tu cuenta' : 'Entrar o crear una cuenta', abrirCuenta, 'claro'),
                     boton('Reiniciar progreso', confirmar, 'claro borrar'),

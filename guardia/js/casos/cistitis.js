@@ -10,7 +10,6 @@ const alivio = {
 export default {
     id: 'cistitis',
     asignatura: 'Infecciosas',
-    practicas: true,
     estrena: ['orina'],
     nombre: 'Nerea', edad: 26, sexo: 'm', triaje: 5, dificultad: 1,
     llegada: 'Desde esta mañana va al baño cada diez minutos.',

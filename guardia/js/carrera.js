@@ -35,7 +35,7 @@ export const MEDALLAS = [
     ['racha5', 'En racha', 'Cura a cinco seguidos.'],
     ['racha10', 'Imparable', 'Cura a diez seguidos.'],
     ['vuelta', 'Segunda oportunidad', 'Cura a alguien que no salió bien la primera vez.'],
-    ['solo', 'Sin chuleta', 'Tres estrellas con la ayuda del libro quitada.'],
+    ['solo', 'Sin chuleta', 'Tres estrellas sin la libreta de la doctora.'],
     ['doble', 'Doblando turno', 'Atiende a cinco en un día.'],
     ['dias3', 'Ya eres de la casa', 'Haz guardia tres días seguidos.'],
     ['noche', 'Guardia de noche', 'Cura a alguien entre las doce y las seis.'],

@@ -94,6 +94,7 @@ const EFECTOS = {
     sirena: () => { for (let i = 0; i < 3; i++) { tono(660, 0.42, { vol: 0.13, en: i * 0.9 }); tono(880, 0.42, { vol: 0.13, en: i * 0.9 + 0.45 }); } },
     ruedas: () => { for (let i = 0; i < 9; i++) ruido(0.1, { f: 300, vol: 0.3, en: i * 0.32 }); },
     nana: () => [392, 330, 392, 330, 440, 392, 330].forEach((f, i) => tono(f, 0.4, { tipo: 'triangle', vol: 0.26, en: 0.5 + i * 0.36 })),
+    telefono: () => { for (const en of [0, 0.75]) for (let i = 0; i < 9; i++) tono(i % 2 ? 1319 : 1109, 0.05, { vol: 0.2, en: en + i * 0.05 }); [0, 0.28, 0.56, 0.84].forEach((d) => tono(130, 0.09, { vol: 0.4, en: 2 + d, hasta: 80 })); [784, 1047].forEach((f, i) => tono(f, 0.3, { vol: 0.2, en: 3.3 + i * 0.1 })); },
     alarma: () => [0, 0.16].forEach((en) => tono(932, 0.1, { tipo: 'triangle', vol: 0.3, en })),
     clave: () => [988, 1319].forEach((f, i) => tono(f, 0.22, { vol: 0.2, en: i * 0.07 })),
     estrella1: () => tono(784, 0.35, { vol: 0.3 }),

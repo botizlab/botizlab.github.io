@@ -106,6 +106,22 @@ function tumbado(a, tapado = false) {
 
 const carro = (a, tapado) => `<g>${tumbado(a, tapado)}<rect x="-4" y="52" width="238" height="12" rx="5" fill="#8fa3ad" ${trazo}/><path d="M30 64L60 104M200 64L170 104M30 104H200" ${trazo} fill="none"/><g class="rueda"><circle cx="40" cy="114" r="10" fill="#3c4a54" ${trazo}/><circle cx="190" cy="114" r="10" fill="#3c4a54" ${trazo}/></g></g>`;
 
+/** La doctora a la que se llama cuando uno se atasca. */
+const FERRER = { sexo: 'm', edad: 46, complexion: 'medio', piel: 3, pelo: { estilo: 'melena', color: '#2b1a14' }, gafas: true, ojos: '#4b3222', medico: { pijama: '#24406b', bata: '#ffffff', fonendo: '#f2b705' } };
+
+/** Suena el teléfono y entra ella, libreta en mano. */
+const llamada = () => {
+    const mano = colores(FERRER).piel;
+    const anillas = [0, 1, 2, 3, 4].map((i) => `<path d="M${122 + i * 19} 262v-18" ${tr(4)}/>`).join('');
+    const renglones = [0, 1, 2].map((i) => `<path d="M134 ${292 + i * 18}H${186 - i * 12}" stroke="#2fb9e6" stroke-width="5" stroke-linecap="round"/><path d="M118 ${291 + i * 18}l3 4l6-8" fill="none" stroke="#2b9a57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+    return `<svg class="lienzo" viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice">
+      <g class="m-entra-ferrer">${avatar(FERRER, { expresion: 'alivio' }, { suelto: true })}
+        <g class="m-libreta"><rect x="106" y="252" width="108" height="104" rx="9" fill="#fffdf2" ${trazo}/><path d="M106 270V261Q106 252 115 252H205Q214 252 214 261V270Z" fill="#f2b705" ${trazo}/>${anillas}${renglones}<circle cx="104" cy="316" r="13" fill="${mano}" ${trazo}/><circle cx="216" cy="316" r="13" fill="${mano}" ${trazo}/></g></g>
+      <g class="m-telefono" transform="translate(160 205)"><g class="m-timbre"><path d="M-70 62C-70 14 -48 -6 -30 -10H30C48 -6 70 14 70 62Z" fill="#e5383b" ${tr(6)}/><circle cy="30" r="26" fill="#fff" ${tr(5)}/><circle cy="30" r="9" fill="#e5383b" ${tr(4)}/></g>
+        <path class="m-auricular" d="M-88 -8C-92 -52 -50 -62 0 -62S92 -52 88 -8C86 2 52 2 50 -8C50 -24 30 -26 0 -26S-50 -24 -50 -8C-52 2 -86 2 -88 -8Z" fill="#c32a30" ${tr(6)}/>
+        <g class="ondas" fill="none" stroke="#2fb9e6" stroke-width="5"><circle r="112"/><circle r="132"/></g></g></svg>`;
+};
+
 const ambulancia = () => `<g><path d="M0 30C0 18 8 12 20 12H150L190 50L214 58V104H0Z" fill="#fff" ${trazo}/><path d="M0 66H214V80H0Z" fill="#f2b705"/><path d="M150 12L190 50L214 58V104H0V30C0 18 8 12 20 12Z" fill="none" ${trazo}/><path d="M146 22H156L182 50H146Z" fill="#bfe6f2" ${trazo}/><path d="M58 28h14v12h12v14H72v12H58V54H46V40h12Z" fill="#e5383b"/><g class="sirena"><rect x="92" y="0" width="30" height="12" rx="5" fill="#2f80ff" ${trazo}/></g><g class="rueda"><circle cx="46" cy="106" r="18" fill="#3c4a54" ${trazo}/><circle cx="46" cy="106" r="6" fill="#c3d3da"/><circle cx="170" cy="106" r="18" fill="#3c4a54" ${trazo}/><circle cx="170" cy="106" r="6" fill="#c3d3da"/></g></g>`;
 
 const pasillo = (letrero, color) => `<rect x="-400" width="1200" height="300" fill="#eef7fb"/><rect x="-400" y="160" width="1200" height="70" fill="#bfe6f5"/><rect x="-400" y="226" width="1200" height="74" fill="#d5e2e9"/><path d="M-400 226H800M-400 160H800" stroke="${BORDE}" stroke-width="4"/>
@@ -215,6 +231,7 @@ const ESCENAS = {
     llegada: ({ a }) => ({ dur: 4200, sonido: 'sirena', html: `<svg class="lienzo" viewBox="0 0 420 320"><rect x="-500" width="1400" height="320" fill="#6fcaee"/><g fill="#fff" opacity=".9"><path d="M22 70a16 16 0 0 1 8-30a24 24 0 0 1 44-6a18 18 0 0 1 22 36Z"/><path d="M150 44a11 11 0 0 1 6-20a17 17 0 0 1 31-4a13 13 0 0 1 14 24Z"/></g><path d="M-500 254C-420 190 -330 226 -240 204S-80 186 0 222S120 226 220 200V260H-500Z" fill="#8fd17f"/>
       <rect x="196" y="76" width="224" height="180" fill="#fdfeff" ${trazo}/><rect x="226" y="96" width="172" height="36" rx="6" fill="#e5383b" ${trazo}/><text x="312" y="121" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="inherit">URGENCIAS</text><rect x="256" y="150" width="112" height="106" fill="#cfeefb" ${trazo}/><path d="M312 150V256" ${trazo}/><rect x="-500" y="254" width="1400" height="66" fill="#9fb2bd"/><path d="M-500 290H900" stroke="#fff" stroke-width="5" stroke-dasharray="34 26"/><g class="m-ambulancia"><g transform="translate(20 162)">${ambulancia()}</g></g></svg>` }),
 
+    telefono: () => ({ dur: 4600, sonido: 'telefono', html: llamada() }),
     alta: ({ a, medico }) => traslado(a, 'SALIDA', '#7cc6a0', false, medico),
     ingreso: ({ a, letrero, medico }) => traslado(a, letrero || 'PLANTA', '#7fa8d0', true, medico),
 

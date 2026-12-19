@@ -111,23 +111,10 @@ function sala() {
     sonido.musica(true);
 }
 
-/** La primera vez, cada cual elige cómo es y cuánta ayuda quiere. */
+/** La primera vez, cada cual elige cómo es. */
 function entrar() {
     if (!progreso.medico && !propio.medico && !progreso.resueltos.length) return elegirMedico(() => { progreso.medico = medico(); guardar(); entrar(); });
-    if (ajustes.ayuda === null) return pedirAyuda();
     sala();
-}
-
-function pedirAyuda() {
-    const opcion = (si, titulo, texto) => el('button', { type: 'button', className: 'accion rama', onclick: () => { ajustar('ayuda', si); sonido.efecto('toque'); hoja.close(); sala(); } },
-        el('span', {}, el('b', { textContent: titulo }), el('small', { textContent: texto })));
-    abrirHoja(
-        el('h3', { textContent: '¿Cuánta ayuda quieres?' }),
-        el('div', { className: 'lista eleccion' },
-            opcion(true, 'No sé de medicina', 'Un libro apunta lo que descubres y te dice qué podría ser.'),
-            opcion(false, 'Voy por mi cuenta', 'El libro está en una esquina, pero no te dice nada.')),
-        el('p', { className: 'tiempo', textContent: 'No quita puntos, y se cambia cuando quieras desde el propio libro.' })
-    );
 }
 
 function pintarGlobo() {
@@ -185,6 +172,8 @@ async function llega(caso) {
     tema = null;
     abiertas = {};
     guiando = ajustes.lola && conGuia(progreso, caso);
+    // Lo que Lola ya no tiene que enseñar: si la libreta está aquí, sobra hablar del teléfono
+    e.vistos = new Set(ajustes.ayuda ? ['telefono'] : []);
     const t = TRIAJE[caso.triaje];
     const claro = caso.triaje === 3 || caso.triaje === 2;
 
@@ -222,7 +211,7 @@ async function llega(caso) {
 const LOLA = { sexo: 'm', edad: 52, complexion: 'medio', piel: 2, pelo: { estilo: 'mono', color: '#7d7f86' }, gafas: true, ropa: { color: '#f2b705' } };
 $('guiaFoto').innerHTML = avatar(LOLA, { expresion: 'alivio' }, { texto: 'Lola, enfermera' });
 
-const paso = () => (guiando && e && !e.fin ? pasoDeGuia(e.caso.guia, e.registro) : null);
+const paso = () => (guiando && e && !e.fin ? pasoDeGuia(e.caso.guia, e.registro, e.vistos) : null);
 const toca = (tipo, id) => { const p = paso(); return !!p?.haz && p.haz[0] === tipo && p.haz[1] === id; };
 
 function pintarGuia() {
@@ -230,16 +219,21 @@ function pintarGuia() {
     pintarLibro();
     $('guia').hidden = !p;
     if (p) $('guiaTexto').textContent = p.texto;
+    $('guiaVale').hidden = p?.mira !== 'telefono';
+    $('librito').classList.toggle('toca', p?.mira === 'libro');
+    $('telefono').classList.toggle('toca', p?.mira === 'telefono');
     document.querySelector('.accion.toca')?.scrollIntoView({ block: 'nearest' });
 }
 
-const manual = libro({ el, abrirHoja, hoja, ajustes, partida: () => (e && !e.fin ? e : null), ponerAyuda: (si) => { ajustar('ayuda', si); sonido.efecto('toque'); if (e) pintarLibro(); } });
+const manual = libro({ el, abrirHoja, hoja, ajustes, partida: () => (e && !e.fin ? e : null), devolver: () => { ajustar('ayuda', false); pintarGuia(); decir('Vale, me la llevo. Llámame si te atascas.', 'doctora'); } });
 
-/** El librito de la esquina, y su franja si la ayuda está puesta. */
+/** Lo de la esquina: el teléfono o, si ya ha venido la doctora, su libreta. Y la franja con lo que dice. */
 function pintarLibro() {
     const r = e && !e.fin ? manual.resumen() : null;
+    const b = $('telefono'), globo = b.querySelector('.globo');
     const nuevas = r ? descubierto(e).length - (e.leidas || 0) : 0;
-    const globo = $('librito').querySelector('.globo');
+    b.toggleAttribute('data-libreta', !!ajustes.ayuda);
+    b.setAttribute('aria-label', ajustes.ayuda ? 'Ver la libreta de la doctora Ferrer' : 'Llamar a la doctora Ferrer para que te ayude');
     globo.hidden = nuevas <= 0;
     globo.textContent = nuevas;
     $('tira').hidden = !r || !!paso();
@@ -248,12 +242,34 @@ function pintarLibro() {
 function abrirLibro(donde) {
     if (ocupado || charlando) return;
     sonido.efecto('toque');
-    if (e) e.leidas = descubierto(e).length;
-    manual.abrir(donde);
+    const explica = paso()?.mira === 'libro' ? 'Marca los síntomas que veas y mira a qué se parecen. En las otras pestañas pone cuándo pedir cada prueba y cuándo dar cada medicina.' : '';
+    manual.abrir(donde, explica);
+    e?.vistos.add('libro');
+    if (explica) pintarBandeja();
+}
+function abrirLibreta() {
+    if (ocupado || charlando) return;
+    sonido.efecto('toque');
+    e.leidas = descubierto(e).length;
+    manual.libreta();
     pintarLibro();
 }
-$('librito').addEventListener('click', (ev) => { ev.stopPropagation(); abrirLibro('paciente'); });
-$('tira').addEventListener('click', () => abrirLibro('paciente'));
+/** Si te atascas: viene la doctora y te deja su libreta hasta que se la devuelvas. No quita puntos. */
+async function llamar() {
+    if (ocupado || charlando || e.fin) return;
+    const partida = e;
+    await escena('telefono', 'Llamas a la doctora Ferrer');
+    if (e !== partida) return;
+    ajustar('ayuda', true);
+    e.conLibreta = true;
+    e.vistos.add('telefono');
+    pintarBandeja();
+    abrirLibreta();
+}
+$('librito').addEventListener('click', (ev) => { ev.stopPropagation(); abrirLibro('sintomas'); });
+$('telefono').addEventListener('click', (ev) => { ev.stopPropagation(); (ajustes.ayuda ? abrirLibreta : llamar)(); });
+$('guiaVale').addEventListener('click', () => { sonido.efecto('toque'); e.vistos.add('telefono'); pintarBandeja(); });
+$('tira').addEventListener('click', abrirLibreta);
 $('btnLibro').addEventListener('click', () => abrirLibro('sintomas'));
 $('monitor').addEventListener('click', () => abrirLibro('constantes'));
 $('monitor').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') abrirLibro('constantes'); });
@@ -389,7 +405,8 @@ let callar = 0;
 function decir(texto, quien = 'paciente') {
     const b = $('bocadillo');
     b.dataset.quien = quien;
-    b.replaceChildren(...(quien === 'familiar' ? [el('b', { textContent: e.caso.familiar.nombre })] : []), texto);
+    const nombre = quien === 'familiar' ? e.caso.familiar.nombre : quien === 'doctora' && 'Doctora Ferrer';
+    b.replaceChildren(...(nombre ? [el('b', { textContent: nombre })] : []), texto);
     b.classList.remove('nuevo');
     void b.offsetWidth;
     b.classList.add('nuevo');
@@ -444,7 +461,7 @@ const PESTANAS = [
 ];
 
 function pintarPestanas() {
-    const p = paso(), aqui = p && (p.cerrar ? 'cerrar' : p.haz[0]);
+    const p = paso(), aqui = p && (p.cerrar ? 'cerrar' : p.haz?.[0]);
     $('pestanas').replaceChildren(...PESTANAS.map(([id, nombre, svg]) =>
         el('button', {
             type: 'button', role: 'tab', 'aria-selected': String(id === pestana), className: id === aqui ? 'toca' : '',
@@ -710,7 +727,7 @@ function fichaFinal() {
     const muerto = e.fin !== 'cerrado';
     const antes = { pendiente: progreso.pendientes.includes(c.id), rango: rango(progreso.reputacion), hoy: hoy(progreso), reputacion: progreso.reputacion };
     const sube = apuntar(progreso, c, e.fin, p.puntos, p.estrellas);
-    const nuevas = medallasNuevas(progreso, { caso: c, fin: e.fin, puntos: p.puntos, estrellas: p.estrellas, antes: antes.pendiente, ayuda: ajustes.ayuda, guiado: guiando, hora: new Date().getHours(), casos: [...CASOS, ...propio.casos] });
+    const nuevas = medallasNuevas(progreso, { caso: c, fin: e.fin, puntos: p.puntos, estrellas: p.estrellas, antes: antes.pendiente, ayuda: ajustes.ayuda || e.conLibreta, guiado: guiando, hora: new Date().getHours(), casos: [...CASOS, ...propio.casos] });
     guardar();
     proximo = null;
     const nombreDe = (id) => c.diagnosticos.find((d) => d.id === id)?.nombre;
@@ -849,8 +866,8 @@ function recibir() {
     hoja.close();
 }
 const menu = panel({
-    el, abrirHoja, hoja, pintarSonido, conCuenta: () => !!cuenta, abrirCuenta: () => cuentas.abrir(), salir: sala, alCambiar: () => { if (e) pintarLibro(); },
-    reiniciar: async () => { await reiniciar(); portada(); }
+    el, abrirHoja, hoja, pintarSonido, conCuenta: () => !!cuenta, abrirCuenta: () => cuentas.abrir(), salir: sala,
+    reiniciar: async () => { await reiniciar(); ajustar('ayuda', false); portada(); }
 });
 $('btnAjustes').addEventListener('click', () => { sonido.despertar(); menu.abrir(); });
 $('btnAjustesSala').addEventListener('click', () => menu.abrir());

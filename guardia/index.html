@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/guardia.css?v=8" />
-  <link rel="stylesheet" href="css/escenas.css?v=6" />
+  <link rel="stylesheet" href="css/guardia.css?v=9" />
+  <link rel="stylesheet" href="css/escenas.css?v=7" />
 </head>
 <body>
   <!-- La luz de los personajes. Va con tamaño cero y no con display:none, que la apagaría -->
@@ -118,7 +118,8 @@
           <div class="paciente" id="paciente"></div>
           <div class="doctora" id="doctora"></div>
           <div class="animo" id="animo"><i></i><span></span></div>
-          <button class="librito" id="librito" type="button" aria-label="Abrir el manual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M12 6.500v5M9.500 9h5"/></svg><b class="globo" hidden></b></button>
+          <button class="librito" id="librito" type="button" aria-label="Abrir el manual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M12 6.500v5M9.500 9h5"/></svg></button>
+          <button class="librito telefono" id="telefono" type="button" aria-label="Llamar a la doctora Ferrer para que te ayude"><svg class="de-telefono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13c0-4 2-6 4-6h6c2 0 4 2 4 6v6H5z"/><circle cx="12" cy="13.500" r="2.800"/><path d="M3 8c0-3 4-4.500 9-4.500S21 5 21 8l-4 1-1-2H8L7 9z"/></svg><svg class="de-libreta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M8.500 2.500v3M12 2.500v3M15.500 2.500v3M8 11l1.200 1.200L11 10M13.500 11.500H16M8 16l1.200 1.200L11 15M13.500 16.500H16"/></svg><b class="globo" hidden></b></button>
           <p class="clave" id="clave" aria-hidden="true" hidden></p>
           <p class="bocadillo" id="bocadillo" role="status" aria-live="polite"></p>
         </div>
@@ -128,6 +129,7 @@
         <div class="guia" id="guia" hidden>
           <div class="guia-foto" id="guiaFoto"></div>
           <p id="guiaTexto" role="status" aria-live="polite"></p>
+          <button class="boton claro" id="guiaVale" type="button" hidden>Vale</button>
         </div>
         <button class="tira" id="tira" type="button" hidden></button>
         <nav class="pestanas" id="pestanas" role="tablist"></nav>
@@ -144,6 +146,6 @@
   <dialog class="hoja" id="hoja"></dialog>
 
   <noscript>Este juego necesita JavaScript.</noscript>
-  <script type="module" src="js/app.js?v=9"></script>
+  <script type="module" src="js/app.js?v=10"></script>
 </body>
 </html>

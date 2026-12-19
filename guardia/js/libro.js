@@ -1,6 +1,7 @@
 /**
- * El librito de la esquina: lo que sabes del paciente, qué podría ser, y el
- * manual entero para consultarlo. Los datos están en manual.js.
+ * El libro de la esquina, para consultar y marcar a mano, y la libreta de la
+ * doctora, que apunta sola lo que se descubre del paciente y dice qué podría
+ * ser. Los datos están en manual.js.
  */
 import { HALLAZGOS, NOMBRE, ENFERMEDADES, PRUEBAS, TRATAMIENTOS, CONSTANTES } from './manual.js';
 import { CATALOGO } from './catalogo.js';
@@ -9,56 +10,56 @@ import { descubierto, posibles, enfermedad, nombres } from './pistas.js';
 const PEGA = { mucho: 'Encaja mucho', algo: 'Encaja algo', poco: 'Encaja poco', no: 'No encaja' };
 const buscarEnMSD = (n) => `https://www.msdmanuals.com/es/professional/searchresults?query=${encodeURIComponent(n)}`;
 
-/** `ui`: el, abrirHoja, hoja, ajustes, ponerAyuda(sí) y partida(), la que esté en marcha. */
-export function libro({ el, abrirHoja, hoja, ajustes, ponerAyuda, partida }) {
+/** `ui`: el, abrirHoja, hoja, ajustes, devolver() la libreta y partida(), la que esté en marcha. */
+export function libro({ el, abrirHoja, hoja, ajustes, devolver, partida }) {
     const sueltas = new Set();          // lo marcado a mano sin paciente delante
-    let seccion = 'paciente';
+    let seccion = 'sintomas';
+    let nota = '';                      // lo que dice Lola la primera vez
+    let dentroDe = null;                // a qué se vuelve desde una enfermedad
     let abierto = null;                 // el grupo de síntomas o la zona desplegada
 
     const marcas = () => { const e = partida(); return e ? (e.marcas ??= new Set()) : sueltas; };
-    const solas = () => { const e = partida(); return e && ajustes.ayuda ? descubierto(e) : []; };
-    const sabido = () => [...new Set([...solas(), ...marcas()])];
-    const opciones = () => partida()?.caso.diagnosticos || ENFERMEDADES.filter((x) => x.como).map(({ id, nombre }) => ({ id, nombre }));
+    const opciones = () => ENFERMEDADES.filter((x) => x.como).map(({ id, nombre }) => ({ id, nombre }));
 
     const boton = (texto, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: texto, onclick });
     const ficha = (h) => el('span', { className: 'ficha', textContent: NOMBRE[h] });
 
-    const SECCIONES = [['paciente', 'Este paciente'], ['sintomas', 'Síntomas'], ['enfermedades', 'Enfermedades'], ['pruebas', 'Pruebas'], ['tratamientos', 'Tratamientos'], ['constantes', 'Constantes']];
+    const SECCIONES = [['sintomas', 'Síntomas'], ['enfermedades', 'Enfermedades'], ['pruebas', 'Pruebas'], ['tratamientos', 'Tratamientos'], ['constantes', 'Constantes']];
 
-    function abrir(donde) {
-        const hay = !!partida();
-        if (donde) seccion = donde;
-        if (!hay && seccion === 'paciente') seccion = 'sintomas';
-        const pinta = { paciente, sintomas, enfermedades, pruebas, tratamientos, constantes }[seccion];
+    const cabeza = (titulo) => el('header', {}, el('h3', { textContent: titulo }), el('button', { type: 'button', className: 'cerrar-libro', 'aria-label': 'Cerrar', textContent: '✕', onclick: () => hoja.close() }));
+
+    function abrir(donde, deLola = '') {
+        if (donde) { seccion = donde; nota = deLola; }
+        const pinta = { sintomas, enfermedades, pruebas, tratamientos, constantes }[seccion];
+        dentroDe = () => abrir();
         abrirHoja(
             el('div', { className: 'libro' },
-                el('header', {}, el('h3', { textContent: 'Manual de bolsillo' }), el('button', { type: 'button', className: 'cerrar-libro', 'aria-label': 'Cerrar el manual', textContent: '✕', onclick: () => hoja.close() })),
-                el('nav', { className: 'marcapaginas', role: 'tablist' }, ...SECCIONES.filter(([id]) => hay || id !== 'paciente').map(([id, nombre]) =>
-                    el('button', { type: 'button', role: 'tab', 'aria-selected': String(id === seccion), textContent: nombre, onclick: () => { abierto = null; abrir(id); } }))),
+                cabeza('Manual de bolsillo'),
+                nota && el('p', { className: 'duda', textContent: nota }),
+                el('nav', { className: 'marcapaginas', role: 'tablist' }, ...SECCIONES.map(([id, nombre]) =>
+                    el('button', { type: 'button', role: 'tab', 'aria-selected': String(id === seccion), textContent: nombre, onclick: () => { abierto = null; seccion = id; abrir(); } }))),
                 ...pinta().filter(Boolean))
         );
         hoja.querySelector('.marcapaginas [aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     }
 
-    // ─── Este paciente ───
+    // ─── La libreta de la doctora ───
 
-    function paciente() {
-        const s = sabido(), auto = solas();
-        const l = s.length ? posibles(s, opciones()) : [];
+    function libreta() {
+        const e = partida(), s = descubierto(e);
+        const l = s.length ? posibles(s, e.caso.diagnosticos) : [];
         const duda = siguientePista(l, s);
-        return [
-            el('label', { className: 'ajuste ayuda' },
-                el('span', {}, 'Ayuda', el('small', { textContent: 'Apunta sola lo que vayas descubriendo y tacha lo que no puede ser.' })),
-                el('input', { type: 'checkbox', role: 'switch', checked: !!ajustes.ayuda, onchange: (ev) => { ponerAyuda(ev.target.checked); abrir('paciente'); } })),
-            el('h4', { textContent: 'Lo que sabes' }),
-            s.length
-                ? el('div', { className: 'fichas' }, ...s.map((h) => (auto.includes(h) ? ficha(h)
-                    : el('button', { type: 'button', className: 'ficha mia', 'aria-label': `Quitar ${NOMBRE[h]}`, textContent: `${NOMBRE[h]} ✕`, onclick: () => { marcas().delete(h); abrir('paciente'); } }))))
-                : el('p', { textContent: ajustes.ayuda ? 'Todavía nada. Pregunta, explora o pide una prueba.' : 'Marca en «Síntomas» lo que vayas descubriendo, o enciende la ayuda.' }),
-            el('button', { type: 'button', className: 'enlace-libro', textContent: 'Marcar algo a mano', onclick: () => abrir('sintomas') }),
-            ...(l.length ? [el('h4', { textContent: 'Qué podría ser' }), el('div', { className: 'posibles' }, ...l.map(fila))] : []),
-            duda.length > 0 && el('div', { className: 'duda' }, el('b', { textContent: 'Para salir de dudas, mira si tiene:' }), el('div', { className: 'fichas' }, ...duda.map(ficha)))
-        ];
+        dentroDe = libreta;
+        abrirHoja(
+            el('div', { className: 'libro libreta' },
+                cabeza(`${e.caso.nombre}, ${e.caso.edad} ${e.caso.edad === 1 ? 'año' : 'años'}`),
+                el('h4', { textContent: 'Lo que has visto' }),
+                s.length ? el('div', { className: 'fichas' }, ...s.map(ficha)) : el('p', { textContent: 'Todavía nada. Pregunta, explora o pide una prueba.' }),
+                ...(l.length ? [el('h4', { textContent: 'Qué podría ser' }), el('div', { className: 'posibles' }, ...l.map(fila))] : []),
+                duda.length > 0 && el('div', { className: 'duda' }, el('b', { textContent: 'Para salir de dudas, mira si tiene:' }), el('div', { className: 'fichas' }, ...duda.map(ficha)))),
+            boton('Seguir', () => hoja.close()),
+            boton('Devolver la libreta', () => { hoja.close(); devolver(); }, 'claro')
+        );
     }
 
     const fila = (x) => el('button', { type: 'button', className: `posible ${x.pega}`, onclick: () => pagina(x.id, x.nombre) },
@@ -79,15 +80,15 @@ export function libro({ el, abrirHoja, hoja, ajustes, ponerAyuda, partida }) {
     // ─── Síntomas ───
 
     function sintomas() {
-        const auto = solas(), s = sabido();
-        const l = !partida() && s.length ? posibles(s, opciones()).filter((x) => x.puntos > 1).slice(0, 5) : [];
+        const s = [...marcas()];
+        const l = s.length ? posibles(s, opciones()).filter((x) => x.puntos > 1).slice(0, 5) : [];
         return [
-            el('p', { textContent: partida() ? 'Marca lo que sepas del paciente. Con la ayuda encendida, se marca solo.' : 'Marca síntomas y mira a qué se parecen.' }),
+            el('p', { textContent: partida() ? 'Marca lo que sepas del paciente y mira a qué se parece.' : 'Marca síntomas y mira a qué se parecen.' }),
             l.length > 0 && el('div', { className: 'posibles' }, ...l.map(fila)),
             ...HALLAZGOS.map((g) => {
                 const n = g.lista.filter((h) => s.includes(h.id)).length;
-                return desplegable(g.nombre, n ? String(n) : '', () => el('div', { className: 'fichas' }, ...g.lista.map((h) => el('label', { className: 'ficha elegir' + (auto.includes(h.id) ? ' sola' : '') },
-                    el('input', { type: 'checkbox', checked: s.includes(h.id), disabled: auto.includes(h.id), onchange: (ev) => { marcas()[ev.target.checked ? 'add' : 'delete'](h.id); const y = hoja.scrollTop; abierto = g.nombre; abrir('sintomas'); hoja.scrollTop = y; } }),
+                return desplegable(g.nombre, n ? String(n) : '', () => el('div', { className: 'fichas' }, ...g.lista.map((h) => el('label', { className: 'ficha elegir' },
+                    el('input', { type: 'checkbox', checked: s.includes(h.id), onchange: (ev) => { marcas()[ev.target.checked ? 'add' : 'delete'](h.id); const y = hoja.scrollTop; abierto = g.nombre; abrir(); hoja.scrollTop = y; } }),
                     el('span', { textContent: h.nombre })))));
             })
         ];
@@ -108,7 +109,7 @@ export function libro({ el, abrirHoja, hoja, ajustes, ponerAyuda, partida }) {
 
     function pagina(id, nombre) {
         const x = enfermedad(id);
-        const de = seccion;
+        const de = dentroDe;
         const trozo = (t, texto) => (texto ? [el('h4', { textContent: t }), el('p', { textContent: texto })] : []);
         const lista = (t, pesos, clase) => { const l = Object.keys(pesos).sort((a, b) => pesos[b] - pesos[a]).slice(0, 8); return l.length ? [el('h4', { textContent: t }), el('div', { className: `fichas ${clase}` }, ...l.map(ficha))] : []; };
         abrirHoja(
@@ -120,7 +121,7 @@ export function libro({ el, abrirHoja, hoja, ajustes, ponerAyuda, partida }) {
                 ...trozo('Qué se hace', x.hacer),
                 x.ojo && el('p', { className: 'ojo' }, el('b', { textContent: 'Ojo. ' }), x.ojo),
                 el('a', { className: 'enlace', href: buscarEnMSD(x.nombre), target: '_blank', rel: 'noopener', textContent: 'Buscarlo en el Manual MSD' })),
-            boton('Volver', () => abrir(de), 'claro')
+            boton('Volver', de, 'claro')
         );
     }
 
@@ -137,14 +138,14 @@ export function libro({ el, abrirHoja, hoja, ajustes, ponerAyuda, partida }) {
         el('p', { className: 'aviso-juego', textContent: 'Es un juego para repasar. No sirve para tratar a nadie de verdad.' })
     ];
 
-    /** Lo que se lee en la franja de encima de las pestañas, con la ayuda puesta. */
+    /** Lo que se lee en la franja de encima de las pestañas, si se tiene la libreta. */
     function resumen() {
         const e = partida();
         if (!e || !ajustes.ayuda) return null;
-        const s = sabido();
-        const l = posibles(s, opciones()).filter((x) => x.pega === 'mucho' || x.pega === 'algo').slice(0, 2);
-        return { n: s.length, texto: e.registro.length && l.length ? `Podría ser: ${l.map((x) => x.nombre.toLowerCase()).join(' o ')}.` : 'El libro va apuntando lo que descubras.' };
+        const s = descubierto(e);
+        const l = posibles(s, e.caso.diagnosticos).filter((x) => x.pega === 'mucho' || x.pega === 'algo').slice(0, 2);
+        return { n: s.length, texto: e.registro.length && l.length ? `Podría ser: ${l.map((x) => x.nombre.toLowerCase()).join(' o ')}.` : 'La libreta va apuntando lo que descubras.' };
     }
 
-    return { abrir, resumen };
+    return { abrir, libreta, resumen };
 }

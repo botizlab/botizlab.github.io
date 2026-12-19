@@ -5,7 +5,7 @@
 import * as sonido from './sonido.js';
 
 const CLAVE = 'guardia.ajustes';
-const DE_SERIE = { musica: 100, efectos: 100, vibrar: true, escenas: 'normales', letra: 'normal', calma: false, lola: true, ayuda: null };   // ayuda: null es que aún no se ha preguntado
+const DE_SERIE = { musica: 100, efectos: 100, vibrar: true, escenas: 'normales', letra: 'normal', calma: false, lola: true, ayuda: false };   // ayuda: si se tiene la libreta de la doctora
 const LETRA = { normal: 1, grande: 1.15, enorme: 1.3 };
 const VELOCIDAD = { normales: 1, rapidas: 0.5, ninguna: 0 };
 
@@ -44,7 +44,7 @@ export function cambiar(k, v) {
  * `ui` trae lo de la pantalla: el, abrirHoja, hoja, cuenta (función), pintarSonido,
  * reiniciar, abrirCuenta y salir (función que vuelve a la sala).
  */
-export function panel({ el, abrirHoja, hoja, conCuenta, pintarSonido, reiniciar, abrirCuenta, salir, alCambiar }) {
+export function panel({ el, abrirHoja, hoja, conCuenta, pintarSonido, reiniciar, abrirCuenta, salir }) {
     aplicar();
     const boton = (texto, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: texto, onclick });
     const bloque = (titulo, ...dentro) => el('fieldset', { className: 'ajustes' }, el('legend', { textContent: titulo }), ...dentro);
@@ -82,8 +82,7 @@ export function panel({ el, abrirHoja, hoja, conCuenta, pintarSonido, reiniciar,
                 interruptor('Menos movimiento', 'Quita rebotes y transiciones.', ajustes.calma, (v) => cambiar('calma', v)),
                 llena),
             bloque('Ayuda',
-                interruptor('Guía de Lola', 'Te lleva de la mano cuando hay algo nuevo. Vale desde el siguiente paciente.', ajustes.lola, (v) => cambiar('lola', v)),
-                interruptor('Ayuda del libro', 'Apunta lo que descubres del paciente y te dice qué podría ser.', !!ajustes.ayuda, (v) => { cambiar('ayuda', v); alCambiar?.(); })),
+                interruptor('Guía de Lola', 'Te lleva de la mano cuando hay algo nuevo. Vale desde el siguiente paciente.', ajustes.lola, (v) => cambiar('lola', v))),
             !enCaso && el('div', {},
                     boton(conCuenta() ? 'Tu cuenta' : 'Entrar o crear una cuenta', abrirCuenta, 'claro'),
                     boton('Reiniciar progreso', confirmar, 'claro borrar'),

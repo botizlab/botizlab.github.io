@@ -155,10 +155,10 @@ export function materialNuevo(p, caso, propios = [], equipoPropio = []) {
 
 export const conGuia = (p, caso) => !!caso.guia && !p.guiados.includes(caso.id);
 
-/** El primer paso de la guía que falta por hacer. */
-export function pasoDeGuia(guia, registro) {
-    return guia.find((g) => g.cerrar || !registro.some((r) =>
-        r.tipo === g.haz[0] && r.id === g.haz[1] && (!g.haz[2] || r.opcion === g.haz[2])));
+/** El primer paso de la guía que falta por hacer. `vistos`: lo que ya se le ha enseñado, como el libro. */
+export function pasoDeGuia(guia, registro, vistos = new Set()) {
+    return guia.find((g) => g.cerrar || (g.mira ? !vistos.has(g.mira) : !registro.some((r) =>
+        r.tipo === g.haz[0] && r.id === g.haz[1] && (!g.haz[2] || r.opcion === g.haz[2]))));
 }
 
 const dia = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };

@@ -4,9 +4,6 @@
  */
 import * as sonido from './sonido.js';
 
-/** La página para invitar a un café. Vacío, no se enseña nada. No da nada a cambio. */
-const APOYO = 'https://ko-fi.com/gymspeak';
-
 const CLAVE = 'guardia.ajustes';
 const DE_SERIE = { musica: 100, efectos: 100, vibrar: true, escenas: 'normales', letra: 'normal', mesa: 'auto', calma: false, lola: true, ayuda: false };   // ayuda: si se tiene la libreta de la doctora
 const LETRA = { normal: 1, grande: 1.15, enorme: 1.3 };
@@ -90,9 +87,9 @@ export function panel({ el, abrirHoja, hoja, conCuenta, pintarSonido, reiniciar,
                 llena),
             bloque('Ayuda',
                 interruptor('Guía de Lola', 'Te lleva de la mano cuando hay algo nuevo. Vale desde el siguiente paciente.', ajustes.lola, (v) => cambiar('lola', v))),
-            !enCaso && APOYO && bloque('Apoyar el juego',
+            !enCaso && bloque('Apoyar el juego',
                 el('p', { className: 'tiempo', textContent: 'El juego es gratis. Si te gusta, puedes invitarme a un café. Es voluntario y no cambia nada en la partida.' }),
-                el('a', { className: 'boton claro', href: APOYO, target: '_blank', rel: 'noopener', textContent: 'Invitar a un café' })),
+                el('a', { className: 'boton claro', href: document.getElementById('btnCafe').href, target: '_blank', rel: 'noopener', textContent: 'Invitar a un café' })),
             !enCaso && el('div', {},
                     boton(conCuenta() ? 'Tu cuenta' : 'Entrar o crear una cuenta', abrirCuenta, 'claro'),
                     boton('Reiniciar progreso', confirmar, 'claro borrar'),

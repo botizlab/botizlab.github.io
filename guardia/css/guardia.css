@@ -58,8 +58,11 @@ button { font: inherit; color: inherit; cursor: var(--mano), pointer; touch-acti
 .portada { background: radial-gradient(120px 30px at 13% 17%, #fff 45%, transparent), radial-gradient(70px 38px at calc(13% + 24px) calc(17% - 14px), #fff 45%, transparent), radial-gradient(110px 26px at 90% 29%, #fff 45%, transparent), radial-gradient(60px 32px at calc(90% - 16px) calc(29% - 12px), #fff 45%, transparent), linear-gradient(#58bfe9, #d6f1fb 52%, #fff 64%); align-items: center; }
 .techo { align-self: stretch; display: flex; justify-content: space-between; padding: 12px 16px 0; }
 .volver { color: var(--tinta); background: rgba(255, 255, 255, .82); border: 0; border-radius: 999px; font: 700 15px/1.3 var(--texto); padding: 9px 18px; min-height: 40px; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tuerca { width: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; }
+.tuerca { flex: none; width: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; }
 .tuerca svg { width: 26px; height: 26px; }
+.cafe { flex: none; display: flex; align-items: center; gap: 6px; margin-left: auto; padding: 9px 14px 9px 12px; text-decoration: none; }
+.cafe svg { width: 23px; height: 23px; }
+.cafe + .volver { min-width: 0; margin-left: 8px; }
 .volver:hover { background: #fff; box-shadow: 0 0 0 3px var(--cian); }
 .letrero { margin-top: clamp(4px, 2.500vh, 30px); padding: 4px 32px 7px; background: var(--brillo); border-radius: 999px; box-shadow: 0 0 0 4px var(--cian), 0 8px 22px rgba(20, 90, 125, .3); animation: aparecer .5s cubic-bezier(.3, 1.5, .6, 1) both; }
 .letrero h1 { font: 800 clamp(38px, 11.500vw, 60px)/1.25 var(--rotulo); letter-spacing: -.02em; color: #43545e; white-space: nowrap; }

@@ -79,7 +79,7 @@ test('siguiendo las pistas se cura a todo el mundo, pero la nota es un cero', ()
         }
         assert.equal(e.fin, 'cerrado', c.id);
         assert.equal(e.desenlace, null, c.id);
-        assert.ok(puntuar(e).puntos < 60, `${c.id}: ${puntuar(e).puntos}`);
+        assert.equal(puntuar(e).puntos, 0, c.id);
         assert.equal(puntuar(e).estrellas, 0, c.id);
     }
 });

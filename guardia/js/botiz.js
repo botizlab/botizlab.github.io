@@ -24,7 +24,7 @@ export function falta(e) {
             if (r.nota?.tipo !== 'bien' || !ids.has(r.nota.id)) continue;
             const opcion = r.opcion ? [].concat(r.opcion)[0] : null;
             // Solo si al hacerlo ahora contestaría esta regla y no otra
-            if (reglas.find((x) => (!x.opcion || [].concat(x.opcion).includes(opcion)) && cumple(x.si, e)) === r) return { tipo, accion, opcion };
+            if (reglas.find((x) => (!x.opcion || [].concat(x.opcion).includes(opcion)) && cumple(x.si, e)) === r) return { tipo, accion, opcion, nota: r.nota.id };
         }
     }
     return null;
@@ -41,14 +41,15 @@ export function pista(e) {
         const dx = c.diagnosticos.find((d) => d.id === c.diagnostico).nombre, adonde = CATALOGO.destinos.find((d) => d.id === destino).nombre;
         return { clave: 'cierre', cerrar: [c.diagnostico, destino], texto: `Ya lo tienes todo. Ve a «Decidir»: es ${enFrase(dx)}. Destino: ${enFrase(adonde)}.` };
     }
-    const { tipo, accion, opcion } = f;
+    const { tipo, accion, opcion, nota } = f;
     const donde = accion.opciones?.find((o) => o.id === opcion)?.nombre, haz = [tipo, accion.id, opcion];
     const que = `«${accion.nombre}»${donde ? `, en «${donde}»` : ''}`;
     const texto = tipo === 'preguntas' ? `Pregúntale: ${que}`
         : tipo === 'exploracion' ? `Ahora explora. En «${accion.grupo}», toca ${que}.`
             : tipo === 'pruebas' ? `Pide una prueba. En «${accion.grupo}», toca ${que}.`
                 : `Toca tratar. En «${accion.grupo}», elige ${que}.`;
-    return { clave: haz.filter(Boolean).join('/'), haz, texto };
+    // Por lo que se consigue y no por lo que se toca: repetir una prueba es otra pista
+    return { clave: `paso/${nota}`, haz, texto };
 }
 
 /** En mitad de una frase va en minúscula, menos las siglas. */

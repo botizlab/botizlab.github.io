@@ -42,7 +42,7 @@ function ojo(h, primero) {
     b.type = 'button';
     b.innerHTML = OJO;
     b.setAttribute('aria-label', `Ver la captura de verdad, ${h.fecha}`);
-    if (primero) b.append(nodo('span', '', 'Toca el ojo y verás el chat de verdad'));
+    b.append(nodo('span', '', primero ? 'Toca el ojo y verás el chat de verdad' : 'Ver el chat de verdad'));
     b.addEventListener('click', () => verFotos(h.fotos, h.fecha));
     return b;
 }
@@ -53,6 +53,8 @@ function charla(mensajes, caras, nombres) {
     let grupo = null, quien = null, n = 0;
     mensajes.forEach((m, i) => {
         if (m === 'hueco') return;
+        // Un salto de tiempo dentro de la misma hoja: «Dos días después»
+        if (m.pausa) { chat.append(nodo('p', 'pausa', m.pausa)); quien = null; return; }
         if (m.de !== quien) {
             quien = m.de;
             const quienes = nodo('div', `dice ${quien === 'C' ? 'yo' : 'ella'}`), cara = nodo('span', 'retrato');
@@ -63,7 +65,7 @@ function charla(mensajes, caras, nombres) {
             quienes.append(cara, grupo);
             chat.append(quienes);
         }
-        const sigue = mensajes.slice(i + 1).find((x) => x !== 'hueco'), p = nodo('p', `globo${m.grande ? ' clave' : ''}`);
+        const sigue = mensajes.slice(i + 1).find((x) => x !== 'hueco' && !x.pausa), p = nodo('p', `globo${m.grande ? ' clave' : ''}`);
         p.append(m.grande ? nodo('mark', '', m.texto) : m.texto);
         if (sigue?.de !== m.de || sigue.hora !== m.hora) p.append(nodo('time', '', m.hora));
         if (m.reaccion) p.append(nodo('span', 'reaccion', m.reaccion));
@@ -73,32 +75,176 @@ function charla(mensajes, caras, nombres) {
     return chat;
 }
 
-/** `caras` trae el dibujo de cada uno: { C, X }. */
-export function contar(historia, caras, nombres) {
-    let ano = '', primero = true;
-    return historia.flatMap((h) => {
-        const hoja = nodo('section', h.solo ? 'hoja final' : 'hoja');
-        const luces = nodo('div', 'luces');
-        luces.innerHTML = guirnalda();
-        hoja.append(luces);
-        if (h.solo) { hoja.append(...h.solo.split('\n\n').map((t) => nodo('p', 'digo', t))); return [hoja]; }
-        const fecha = nodo('header', 'fecha'), cinta = nodo('h2', 'cinta', h.fecha);
+function hojaDe(h, caras, nombres, primero) {
+    const hoja = nodo('section', h.solo ? 'hoja sola' : 'hoja'), luces = nodo('div', 'luces');
+    if (h.abrir) hoja.dataset.abrir = '1';   // la captura se abre sola al llegar
+    luces.innerHTML = guirnalda();
+    hoja.append(luces);
+    if (h.fecha) {
+        const fecha = nodo('header', 'fecha');
         fecha.innerHTML = ACEBO;
-        fecha.append(cinta, nodo('p', 'hace', h.cuando || hace(h.fecha)));
+        fecha.append(nodo('h2', 'cinta', h.fecha), nodo('p', 'hace', h.cuando || hace(h.fecha)));
         hoja.append(fecha);
-        if (h.antes) hoja.append(nodo('p', 'digo', h.antes));
-        hoja.append(charla(h.mensajes, caras, nombres));
-        if (h.fotos) { hoja.append(ojo(h, primero)); primero = false; }
-        if (h.despues) hoja.append(nodo('p', 'digo', h.despues));
-        const suyo = h.fecha.slice(-4);
-        if (suyo === ano) return [hoja];
-        ano = suyo;
-        return [nodo('p', 'ano', ano), hoja];
-    });
+    }
+    if (h.solo) { hoja.append(...h.solo.split('\n\n').map((t) => nodo('p', 'digo', t))); return hoja; }
+    if (h.antes) hoja.append(nodo('p', 'digo', h.antes));
+    hoja.append(charla(h.mensajes, caras, nombres));
+    if (h.fotos) hoja.append(ojo(h, primero));
+    if (h.despues) hoja.append(nodo('p', 'digo', h.despues));
+    return hoja;
 }
 
-/** Cada hoja entra cuando llega a la pantalla. */
-export function alAsomar(trozos) {
-    const mira = new IntersectionObserver((vistos) => { for (const v of vistos) if (v.isIntersecting) { v.target.classList.add('ya'); mira.unobserve(v.target); } }, { rootMargin: '0px 0px -15% 0px' });
-    for (const t of trozos) { t.classList.add('entra'); mira.observe(t); }
+/** Una hoja por cada trozo de la historia. `caras` trae el dibujo de cada uno: { C, X }. */
+export function contar(historia, caras, nombres) {
+    let primero = true;
+    const hojas = historia.map((h) => { const hoja = hojaDe(h, caras, nombres, primero && !!h.fotos); if (h.fotos) primero = false; return hoja; });
+    // La última, si es solo texto, es el final: sale frase a frase y la última pesa más
+    const fin = hojas.at(-1);
+    if (fin.matches('.sola')) {
+        fin.classList.add('final');
+        const frases = fin.querySelectorAll('.digo');
+        frases.forEach((f, i) => f.style.setProperty('--i', i));
+        frases[frases.length - 1].classList.add('remate');
+        fin.style.setProperty('--frases', frases.length);
+    }
+    return hojas;
+}
+
+/** El vídeo del año pasado, como una polaroid vieja: se toca y suena. */
+export function recuerdo({ video, poster, titulo, texto }) {
+    const s = nodo('section', 'recuerdo'), marco = nodo('figure', 'polaroid-video'), v = document.createElement('video');
+    Object.assign(v, { src: video, poster, playsInline: true, preload: 'auto' });
+    v.setAttribute('playsinline', '');
+    const boton = nodo('button', 'play');
+    boton.type = 'button';
+    boton.setAttribute('aria-label', 'Ver el vídeo');
+    boton.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="rgba(255,250,240,.92)"/><path d="M26 20l20 12-20 12z" fill="#a3262e"/></svg>';
+    const pie = nodo('figcaption', '', titulo);
+    marco.append(v, boton, pie);
+    s.append(nodo('p', 'antes-de-nada', texto), marco);
+    const alterna = () => (v.paused ? v.play() : v.pause());
+    boton.addEventListener('click', alterna);
+    v.addEventListener('click', alterna);
+    v.addEventListener('play', () => s.classList.add('sonando'));
+    v.addEventListener('pause', () => s.classList.remove('sonando'));
+    v.addEventListener('ended', () => { s.classList.remove('sonando'); s.classList.add('visto'); });
+    return s;
+}
+
+/** Una lluvia de confeti y estrellitas que dura un par de segundos. */
+export function confeti(desde = { x: 0.5, y: 0.35 }, cuantos = 140) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = nodo('canvas', 'confeti'), g = c.getContext('2d'), r = devicePixelRatio || 1;
+    c.width = innerWidth * r; c.height = innerHeight * r;
+    c.setAttribute('aria-hidden', 'true');
+    document.body.append(c);
+    const COL = ['#d8343f', '#2b9a57', '#f2b705', '#ffffff', '#2fb9e6', '#ffdc73'];
+    const ps = Array.from({ length: cuantos }, () => {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, v = (6 + Math.random() * 11) * r;
+        return { x: desde.x * c.width, y: desde.y * c.height, vx: Math.cos(a) * v, vy: Math.sin(a) * v, giro: Math.random() * 6, vg: (Math.random() - 0.5) * 0.4, t: (5 + Math.random() * 6) * r, col: COL[Math.floor(Math.random() * COL.length)], estrella: Math.random() < 0.25 };
+    });
+    const inicio = performance.now();
+    (function paso(ahora) {
+        const t = (ahora - inicio) / 1000;
+        g.clearRect(0, 0, c.width, c.height);
+        g.globalAlpha = Math.max(0, 1 - Math.max(0, t - 1.8) / 1.2);
+        for (const p of ps) {
+            p.vy += 0.32 * r; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy; p.giro += p.vg;
+            g.save(); g.translate(p.x, p.y); g.rotate(p.giro); g.fillStyle = p.col;
+            if (p.estrella) { g.beginPath(); for (let k = 0; k < 10; k++) { const rr = k % 2 ? p.t * 0.45 : p.t; g.lineTo(Math.cos(k * Math.PI / 5) * rr, Math.sin(k * Math.PI / 5) * rr); } g.fill(); }
+            else g.fillRect(-p.t / 2, -p.t / 4, p.t, p.t / 2);
+            g.restore();
+        }
+        if (t < 3) requestAnimationFrame(paso); else c.remove();
+    })(inicio);
+}
+
+/** El último paso: la caja se abre y sale su pase para entrar en la guardia. */
+export function paseDeGuardia({ texto, acceso, cara, nombre, caja, enlace, cuenta }) {
+    const s = nodo('section', 'pase-final'), regalo = nodo('div', 'caja');
+    // Una cuenta atrás antes de abrir la caja: «5, 4, 3, 2, 1» y lo que toque
+    if (cuenta?.length) {
+        const c = nodo('div', 'cuenta');
+        c.setAttribute('aria-hidden', 'true');
+        cuenta.forEach((t, k) => { const n = nodo('span', k === cuenta.length - 1 ? 'ultimo' : '', t); n.style.setProperty('--k', k); c.append(n); });
+        s.style.setProperty('--pasos', cuenta.length);
+        s.append(c);
+    }
+    regalo.innerHTML = caja;
+    regalo.setAttribute('aria-hidden', 'true');
+    const dentro = nodo('div', 'dentro');
+    dentro.append(nodo('h2', 'una-mas', 'Y una cosa más'), nodo('p', 'texto-juego', texto));
+    if (acceso) {
+        const tarjeta = nodo('div', 'credencial'), foto = nodo('span', 'foto');
+        foto.innerHTML = cara;
+        foto.setAttribute('aria-hidden', 'true');
+        const datos = nodo('dl');
+        for (const [k, v] of [['Usuario', acceso.usuario], ['Contraseña', acceso.clave]]) datos.append(nodo('dt', '', k), nodo('dd', '', v));
+        tarjeta.append(nodo('p', 'cabecera', 'Pase de guardia'), foto, nodo('p', 'quien', `Dra. ${nombre}`), datos);
+        dentro.append(tarjeta);
+    }
+    const boton = Object.assign(nodo('a', 'boton', 'Entrar en la guardia'), { href: enlace });
+    dentro.append(boton, nodo('p', 'felices', '¡Feliz Navidad!'));
+    s.append(regalo, dentro);
+    return s;
+}
+
+/**
+ * Como unas stories: una hoja por pantalla, se pasa deslizando de lado (o con
+ * las flechas), y arriba unas rayitas dicen por dónde vas.
+ */
+export function enStories(hojas, alCambiar = () => {}) {
+    const caja = nodo('div', 'stories'), rayas = nodo('div', 'rayas'), pista = nodo('p', 'desliza', 'Desliza');
+    const atras = nodo('button', 'flecha atras', '‹'), alante = nodo('button', 'flecha alante', '›');
+    caja.tabIndex = 0;
+    caja.setAttribute('aria-roledescription', 'historia');
+    atras.type = alante.type = 'button';
+    atras.setAttribute('aria-label', 'Anterior');
+    alante.setAttribute('aria-label', 'Siguiente');
+    rayas.setAttribute('aria-hidden', 'true');
+    pista.setAttribute('aria-hidden', 'true');
+    const pasos = hojas.map((h, i) => {
+        const p = nodo('div', 'paso');
+        p.setAttribute('role', 'group');
+        p.setAttribute('aria-label', `${i + 1} de ${hojas.length}`);
+        p.append(h);
+        rayas.append(nodo('i'));
+        return p;
+    });
+    caja.append(...pasos);
+    let ahora = -1;
+    const ir = (i) => caja.scrollTo({ left: Math.max(0, Math.min(pasos.length - 1, i)) * caja.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const mirar = () => {
+        const i = Math.round(caja.scrollLeft / caja.clientWidth);
+        if (i === ahora) return;
+        ahora = i;
+        pasos[i].classList.add('ya');
+        [...rayas.children].forEach((r, n) => r.classList.toggle('vista', n <= i));
+        atras.hidden = i === 0;
+        alante.hidden = i === pasos.length - 1;
+        if (i > 0) pista.classList.add('fuera');
+        alCambiar(i);
+    };
+    caja.addEventListener('scroll', mirar, { passive: true });
+    // Con ratón también se arrastra, como con el dedo
+    let desde = null;
+    caja.addEventListener('pointerdown', (ev) => { if (ev.pointerType === 'mouse' && !ev.target.closest('button, a')) desde = ev.clientX; });
+    addEventListener('pointerup', (ev) => {
+        if (desde === null) return;
+        const dx = ev.clientX - desde;
+        desde = null;
+        if (Math.abs(dx) > 40) ir(ahora + (dx < 0 ? 1 : -1));
+    });
+    addEventListener('resize', () => ir(ahora));
+    atras.addEventListener('click', () => ir(ahora - 1));
+    alante.addEventListener('click', () => ir(ahora + 1));
+    document.addEventListener('keydown', (ev) => {
+        if (document.querySelector('dialog[open]')) return;
+        if (ev.key === 'ArrowRight') ir(ahora + 1);
+        if (ev.key === 'ArrowLeft') ir(ahora - 1);
+    });
+    document.body.append(caja, rayas, atras, alante, pista);
+    document.body.classList.add('con-stories');
+    mirar();
+    return caja;
 }

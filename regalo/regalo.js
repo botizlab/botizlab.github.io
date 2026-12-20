@@ -9,7 +9,7 @@ import { BOTIZ } from '../guardia/js/botiz.js';
 import * as sonido from '../guardia/js/sonido.js';
 import { pintarFondo, CAJA, ALTAVOZ, nevar } from './dibujos.js';
 import { caja as cajita } from './musica.js';
-import { contar, alAsomar } from './historia.js';
+import { contar, enStories, confeti, paseDeGuardia, recuerdo } from './historia.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const ms = (n) => new Promise((r) => setTimeout(r, n));
@@ -102,21 +102,85 @@ async function abrir(carta) {
     leer([...parrafos, $('firma'), $('juego')]);
 }
 
-/** En vez de una carta, la historia del chat; el juego queda al final. */
+const CUENTA = 850;   // ms por número de la cuenta atrás (el css usa lo mismo)
+
+/** Una pizarra de clase de fondo, con dibujos de tiza. */
+function pizarra() {
+    const p = document.createElement('div');
+    p.className = 'pizarra';
+    p.setAttribute('aria-hidden', 'true');
+    p.innerHTML = `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<text x="26" y="70" transform="rotate(-8 26 70)" class="tiza">classmate</text>
+<text x="210" y="760" transform="rotate(-5 210 760)" class="tiza">5, 4, 3, 2, 1...</text>
+<path d="M330 60 l-28 44 h16 l-24 38 h18 l-26 40 h88 l-26 -40 h18 l-24 -38 h16 z M330 182 v16"/><path d="M330 44 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1z"/>
+<g transform="translate(52 560)"><ellipse cx="0" cy="0" rx="24" ry="32"/><ellipse cx="0" cy="8" rx="14" ry="20"/><circle cx="-7" cy="-14" r="1.5"/><circle cx="7" cy="-14" r="1.5"/><path d="M-5 -6 l5 5 5 -5z M-14 -26 q14 -26 30 -12 l6 -4 M-16 -24 h30"/><circle cx="23" cy="-40" r="4"/><path d="M-10 32 l-6 6 M10 32 l6 6"/></g>
+<g transform="translate(345 470)"><circle r="28"/><path d="M-28 0 q28 -14 56 0 M-8 -27 q20 22 2 54 M10 -26 q-26 14 -18 50"/></g>
+<path d="M80 300 l2 6 6 0 -5 4 2 6 -5 -4 -5 4 2 -6 -5 -4 6 0z M300 330 l1.5 4 4 0 -3 3 1 4 -3.5 -2.5 -3.5 2.5 1 -4 -3 -3 4 0z M120 690 l1.5 4 4 0 -3 3 1 4 -3.5 -2.5 -3.5 2.5 1 -4 -3 -3 4 0z"/>
+</g></svg>`;
+    return p;
+}
+
+/** Un gimnasio de noche, con mancuernas de adorno y letreros de neón. */
+function gimnasio(letreros = []) {
+    const p = document.createElement('div');
+    p.className = 'gimnasio';
+    p.setAttribute('aria-hidden', 'true');
+    const pesa = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M0 -${y} V-14" stroke="#c9b27a" stroke-width="1.5"/><rect x="-22" y="-8" width="6" height="16" rx="2" fill="#5b6b78"/><rect x="-16" y="-12" width="7" height="24" rx="2" fill="${c}"/><rect x="-9" y="-2.5" width="18" height="5" fill="#b8c2ca"/><rect x="9" y="-12" width="7" height="24" rx="2" fill="${c}"/><rect x="16" y="-8" width="6" height="16" rx="2" fill="#5b6b78"/><path d="M0 -10 l-7 -6 v8z M0 -10 l7 -6 v8z" fill="#f2b705"/></g>`;
+    p.innerHTML = `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+<defs><filter id="neon" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<path d="M-10 12 Q100 40 200 14 T410 16" fill="none" stroke="#2b9a57" stroke-width="5" stroke-linecap="round"/>
+${pesa(48, 70, '#d8343f')}${pesa(140, 104, '#2b9a57')}${pesa(262, 86, '#d8343f')}${pesa(352, 120, '#2b9a57')}
+<g filter="url(#neon)" font-family="Patrick Hand, sans-serif" font-size="44" text-anchor="middle"><text x="110" y="700" fill="#ff7ab6" transform="rotate(-6 110 700)" class="neon"></text><text x="290" y="760" fill="#6fdcff" transform="rotate(-6 290 760)" class="neon dos"></text></g>
+<g transform="translate(340 560)" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3"><circle r="26"/><path d="M0 -26 v-8 M-6 -36 h12 M0 0 l10 -12"/></g>
+<g transform="translate(46 500)" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3"><path d="M-12 -14 a12 12 0 0 1 24 0"/><path d="M-20 0 a20 18 0 1 0 40 0 a20 18 0 1 0 -40 0"/><path d="M-22 -16 q8 -26 30 -18 l2 10z" fill="rgba(216,52,63,.5)"/></g>
+</svg>`;
+    // Los letreros vienen dentro del regalo cifrado, no en el código
+    p.querySelectorAll('.neon').forEach((t, i) => { t.textContent = letreros[i] || ''; });
+    return p;
+}
+
+const FONDOS = { cuaderno: pizarra, gym: gimnasio };
+
+/** En vez de una carta, la historia del chat en stories: portada, hojas y, al final, el juego. */
 function contarla(carta) {
-    const escenas = contar(carta.historia, { C: CARA(BOTIZ), X: CARA(carta.medico) }, { C: 'Carlos', X: fuera.nombre });
-    $('abierto').classList.add('con-historia');
-    $('mensaje').replaceChildren(...(carta.mensaje || []).map((t) => Object.assign(document.createElement('p'), { textContent: t })));
-    $('carta').after(...escenas);
-    (escenas.at(-1).matches('.final') ? escenas.at(-1) : $('carta')).append($('firma'));
-    $('textoJuego').textContent = carta.juego || '';
-    $('juego').hidden = !carta.juego;
+    const portada = document.createElement('section'), titulo = $('titulo'), firma = $('firma');
+    portada.className = 'portada';
+    if (carta.tema) document.body.classList.add(`tema-${carta.tema}`);
+    if (FONDOS[carta.tema]) document.body.prepend(FONDOS[carta.tema](carta.letreros));
+    titulo.textContent = carta.titulo || `¡Feliz Navidad, ${fuera.nombre}!`;
+    firma.textContent = carta.firma || 'Carlos';
+    portada.append($('pareja'), titulo);
+    const hojas = contar(carta.historia, { C: CARA(BOTIZ), X: CARA(carta.medico) }, { C: 'Carlos', X: fuera.nombre });
+    hojas.at(-1).append(firma);
+    const pase = carta.juego ? [paseDeGuardia({ texto: carta.juego, acceso: carta.acceso, cara: CARA(carta.medico), nombre: fuera.nombre, caja: CAJA, enlace: '/guardia/', cuenta: carta.cuenta })] : [];
     $('cerrado').hidden = true;
-    $('abierto').hidden = false;
-    scrollTo(0, 0);
-    $('carta').focus({ preventScroll: true });
+    $('abierto').hidden = true;
+    const intro = carta.intro ? [recuerdo({ ...carta.intro, titulo: 'Navidad 2025', texto: 'Antes de nada… ¿te acuerdas?' })] : [];
+    const video = intro[0]?.querySelector('video');
+    video?.addEventListener('play', () => musica.bajar(true));
+    for (const e of ['pause', 'ended']) video?.addEventListener(e, () => musica.bajar(false));
+    const todo = [...intro, portada, ...hojas, ...pase];
+    const caja = enStories(todo, (i) => {
+        const aqui = todo[i];
+        if (aqui.dataset.abrir === '1') { aqui.dataset.abrir = 'ya'; setTimeout(() => aqui.querySelector('.mirar')?.click(), 1400); }
+        if (video && aqui !== intro[0]) video.pause();
+        if (aqui === intro[0] && !aqui.dataset.visto) { aqui.dataset.visto = '1'; setTimeout(() => video.play().catch(() => {}), 700); }
+        if (aqui === portada) setTimeout(() => confeti({ x: 0.5, y: 0.45 }, 90), 500);
+        if (aqui.matches('.final')) setTimeout(() => { confeti({ x: 0.5, y: 0.62 }, 160); musica.abrir(); }, 900 + 1500 * (+aqui.style.getPropertyValue('--frases') - 1));
+        if (aqui.matches('.pase-final') && !aqui.matches('.abierto, .contando')) {
+            const abre = () => {
+                aqui.classList.add('abierto');
+                aqui.querySelector('.caja').classList.add('abre');
+                setTimeout(() => { confeti({ x: 0.5, y: 0.4 }, 180); musica.abrir(); }, 2000);
+            };
+            const pasos = +aqui.style.getPropertyValue('--pasos');
+            if (!pasos || quieto) return abre();
+            aqui.classList.add('contando');
+            setTimeout(abre, CUENTA * (pasos + 1));
+        }
+    });
+    caja.focus({ preventScroll: true });
     musica.fondo();
-    alAsomar([...escenas, $('juego')]);
 }
 
 /** Sale párrafo a párrafo, con mi voz del juego. Al tocar la carta, sale entera. */

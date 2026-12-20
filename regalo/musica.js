@@ -63,6 +63,8 @@ export function caja() {
         despertar, abrir, fondo,
         no() { if (ctx) { nota(52, ctx.currentTime, 0.2, 0.3); nota(46, ctx.currentTime + 0.14, 0.2, 0.4); } },
         suena: () => activa,
+        // Se calla un rato (mientras suena el vídeo) sin cambiar el botón
+        bajar(si) { if (sale && activa) sale.gain.setTargetAtTime(si ? 0 : 0.5, ctx.currentTime, 0.25); },
         alternar() { activa = !activa; if (sale) sale.gain.setTargetAtTime(activa ? 0.5 : 0, ctx.currentTime, 0.05); return activa; },
         dormir(si) { if (ctx) si ? ctx.suspend() : ctx.resume(); }
     };

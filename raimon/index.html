@@ -10,9 +10,12 @@
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://botizlab.github.io/raimon/" />
   <meta property="og:image" content="https://botizlab.github.io/assets/raimon/portada.jpg" />
-  <meta name="theme-color" content="#09090b" />
+  <meta name="theme-color" content="#58bfe9" />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="../css/styles.css?v=15" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css?v=16" />
 
   <!-- Estilos propios de esta página. Van aquí y no en styles.css porque solo
        los usa la ficha del proyecto: la hoja compartida no tiene por qué
@@ -20,23 +23,23 @@
   <style>
     .volver {
       display: inline-flex; align-items: center; gap: 7px;
-      color: var(--faint); font-size: 13px; font-weight: 600;
+      color: var(--accent); font-size: 16px; font-weight: 600;
       text-decoration: none; margin-bottom: 18px;
     }
     .volver:hover { color: var(--accent); }
 
-    .portada { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #000; }
+    .portada { border-radius: 22px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--border); background: #000; }
     .portada img { display: block; width: 100%; height: auto; }
 
     .ficha-head h1 { font-size: 26px; letter-spacing: -.02em; margin-bottom: 4px; }
-    .ficha-head .sub { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .03em; }
+    .ficha-head .sub { color: var(--accent); font-size: 16px; font-weight: 700; letter-spacing: .03em; }
     .ficha-head p { color: var(--muted); margin-top: 12px; }
 
     /* Cada apartado del proceso es una caja: se lee de una en una y se puede
        saltar la que no interese sin perder el hilo. */
     .bloque { margin-bottom: 16px; }
     .bloque h3 { font-size: 16px; font-weight: 800; letter-spacing: -.01em; margin-bottom: 8px; }
-    .bloque p { color: var(--muted); font-size: 14.5px; margin-bottom: 10px; }
+    .bloque p { color: var(--muted); font-size: 16px; margin-bottom: 10px; }
     .bloque p:last-child { margin-bottom: 0; }
     .bloque b { color: var(--text); font-weight: 700; }
 
@@ -45,14 +48,14 @@
     .cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0 4px; }
     .cifra {
       background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 9px; padding: 11px 13px;
+      border-radius: 18px; padding: 11px 15px;
     }
     .cifra .num { display: block; font-size: 19px; font-weight: 800; color: var(--accent); letter-spacing: -.02em; }
-    .cifra .pie { display: block; font-size: 11.5px; color: var(--faint); line-height: 1.45; margin-top: 3px; }
+    .cifra .pie { display: block; font-size: 14px; color: var(--faint); line-height: 1.45; margin-top: 3px; }
 
     .lista { list-style: none; margin: 4px 0 0; }
     .lista li {
-      color: var(--muted); font-size: 14.5px; padding: 9px 0 9px 15px;
+      color: var(--muted); font-size: 16px; padding: 9px 0 9px 15px;
       border-top: 1px solid var(--border); position: relative;
     }
     .lista li:first-child { border-top: 0; padding-top: 2px; }
@@ -67,17 +70,17 @@
     .galeria figure { margin: 0; }
     .galeria img {
       display: block; width: 100%; height: auto;
-      border-radius: 9px; border: 1px solid var(--border); background: #000;
+      border-radius: 18px; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--border); background: #000;
     }
-    .galeria figcaption { color: var(--faint); font-size: 11.5px; margin-top: 6px; line-height: 1.5; }
+    .galeria figcaption { color: var(--faint); font-size: 14px; margin-top: 6px; line-height: 1.5; }
     .galeria .ancha { grid-column: 1 / -1; }
 
     .pantallas { display: grid; grid-template-columns: 1fr; gap: 14px; }
     .pantallas img {
       display: block; width: 100%; height: auto;
-      border-radius: 9px; border: 1px solid var(--border); background: #000;
+      border-radius: 18px; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--border); background: #000;
     }
-    .pantallas figcaption { color: var(--faint); font-size: 11.5px; margin-top: 6px; line-height: 1.5; }
+    .pantallas figcaption { color: var(--faint); font-size: 14px; margin-top: 6px; line-height: 1.5; }
     .pantallas figure { margin: 0; }
 
     @media (max-width: 620px) {
@@ -90,7 +93,7 @@
 
   <nav class="nav">
     <div class="wrap nav-inner">
-      <a class="mono" href="/" aria-label="Inicio">N<i>C</i>B</a>
+      <a class="mono" href="/" aria-label="Inicio">Botiz<i>Lab</i></a>
       <div class="nav-derecha">
         <div class="nav-links" id="navLinks">
           <a href="/#proyectos">Proyectos</a>
@@ -100,11 +103,6 @@
       </div>
     </div>
   </nav>
-
-  <div class="lados" aria-hidden="true">
-    <div class="lado lado-izq"><span class="cinta"></span></div>
-    <div class="lado lado-der"><span class="cinta"></span></div>
-  </div>
 
   <main class="wrap">
 
@@ -349,12 +347,12 @@
     </div>
   </footer>
 
-  <script src="../js/main.js?v=15"></script>
+  <script src="../js/main.js?v=16"></script>
   <script type="module">
     // El muñeco de la barra, para que la ficha no parezca de otra web. La
     // cuenta NO se monta aquí: arrastraría el SDK de Supabase entero por un
     // botón que en una página de lectura no hace falta.
-    import { montarCorredor } from '../js/corredor.js?v=15';
+    import { montarCorredor } from '../js/corredor.js?v=16';
     montarCorredor('.nav-inner');
   </script>
 </body>

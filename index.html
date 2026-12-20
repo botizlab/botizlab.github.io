@@ -3,23 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Proyectos — Carlos Botiz</title>
+  <title>BotizLab, los proyectos de Carlos Botiz</title>
   <meta name="description" content="Los proyectos de Carlos Botiz: una app de gimnasio publicada en Google Play, un juego que se controla con la cámara moviendo el cuerpo y un draft de fútbol con 4.726 cartas." />
   <meta property="og:title" content="Proyectos de Carlos Botiz" />
   <meta property="og:description" content="Una app en Google Play, un juego que se juega moviendo el cuerpo y un draft de fútbol con 4.726 cartas. Hechos de principio a fin." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://botizlab.github.io/" />
-  <meta name="theme-color" content="#09090b" />
+  <meta name="theme-color" content="#58bfe9" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="css/styles.css?v=15" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=16" />
 </head>
 <body>
 
   <!-- Barra: monograma, el muñeco corriendo por el borde y los enlaces -->
   <nav class="nav">
     <div class="wrap nav-inner">
-      <a class="mono" href="/" aria-label="Inicio">N<i>C</i>B</a>
-
+      <a class="mono" href="/" aria-label="Inicio">Botiz<i>Lab</i></a>
 
       <!-- El botón de cuenta va FUERA del menú plegable: en el móvil tiene que
            verse siempre, para saber de un vistazo si estás dentro o no. -->
@@ -34,22 +36,16 @@
     </div>
   </nav>
 
-  <!-- Los márgenes son la cinta del juego: travesaños que bajan al hacer scroll -->
-  <div class="lados" aria-hidden="true">
-    <div class="lado lado-izq"><span class="cinta"></span></div>
-    <div class="lado lado-der"><span class="cinta"></span></div>
-  </div>
-
   <main class="wrap">
 
     <!-- Quién soy: breve, sin titulares gigantes -->
-    <section class="card intro reveal" aria-labelledby="quien">
+    <section class="card intro" aria-labelledby="quien">
       <div class="avatar">
         <!-- Si assets/yo.jpg existe se ve la foto; si no, se queda el muñeco -->
         <img src="assets/yo.jpg" alt="Carlos Botiz" onerror="this.remove()" />
         <svg viewBox="0 0 40 46" aria-hidden="true">
-          <g stroke="#5ad67d" stroke-width="3" stroke-linecap="round" fill="none">
-            <circle cx="20" cy="11" r="7" fill="#5ad67d" stroke="none" />
+          <g stroke="#2fb9e6" stroke-width="3" stroke-linecap="round" fill="none">
+            <circle cx="20" cy="11" r="7" fill="#2fb9e6" stroke="none" />
             <line x1="20" y1="19" x2="20" y2="31" />
             <line x1="20" y1="23" x2="29" y2="28" />
             <line x1="20" y1="23" x2="11" y2="28" />
@@ -59,8 +55,10 @@
         </svg>
       </div>
       <div class="intro-text">
-        <h1 id="quien">Carlos Botiz</h1>
-        <p class="role">Desarrollo aplicaciones y juegos por mi cuenta</p>
+        <div class="intro-cab">
+          <h1 id="quien">Carlos Botiz</h1>
+          <p class="role">Desarrollo aplicaciones y juegos por mi cuenta</p>
+        </div>
         <p>
           Me ocupo del proyecto entero: interfaz, servidor, base de datos y publicación en la tienda.
           Ahora mismo mantengo una app de entrenamiento que entiende lo que le dictas, un juego que
@@ -70,114 +68,125 @@
       </div>
     </section>
 
-    <!-- Los proyectos, en bloques -->
+    <!-- Los proyectos: cada canal abre su ventana -->
     <section id="proyectos">
-      <h2 class="label reveal">Proyectos</h2>
-
-      <article class="card proyecto reveal">
-        <div class="thumb"><img src="assets/raimon-cap.jpg" alt="Proyecto Raimon" loading="lazy" /></div>
-        <div class="proyecto-info">
-          <div class="proyecto-head">
-            <img class="icono" src="assets/raimon-icon.png" alt="" />
-            <h3>Proyecto Raimon</h3>
-          </div>
-          <p>
-            Un draft de fútbol con 4.726 jugadores: te reparte cuatro cartas, te quedas una, catorce
-            veces, y no se puede volver atrás. Lo que decide la partida no es la media, es la química
-            — juntar jugadores del mismo club, universo o elemento sube las estadísticas del once
-            entero, así que un equipo bien engranado gana a uno con mejor media. El servidor decide el
-            reparto, las tiradas y los precios; el cliente solo pinta. Los perfiles viven en DataStore
-            y la tienda del día es determinista: las mismas cuatro cartas para todo el mundo, sin
-            guardar nada. El instituto y el estadio son de Droxxo; yo llevo el juego.
-          </p>
-          <ul class="datos">
-            <li>Luau</li>
-            <li>Servidor autoritativo</li>
-            <li>DataStore</li>
-            <li>9 idiomas</li>
-          </ul>
-          <div class="acciones">
-            <a class="btn btn-primary" href="https://www.roblox.com/games/106293508053428/" target="_blank" rel="noopener">Jugar</a>
-            <a class="btn btn-ghost" href="/raimon/">Cómo está hecho</a>
-          </div>
-        </div>
-      </article>
-
-      <article class="card proyecto reveal">
-        <div class="thumb"><img src="assets/guardia-cap.jpg" alt="Una consulta de De guardia, con la doctora, la paciente y el monitor" loading="lazy" /></div>
-        <div class="proyecto-info">
-          <div class="proyecto-head">
-            <h3>De guardia</h3>
-          </div>
-          <p>
-            Llega un paciente a urgencias y el médico eres tú: le preguntas, lo exploras, pides pruebas y
-            lo tratas. Si fallas, empeora, y si le haces veinte radiografías, se va con otro médico. Hay
-            24 casos escritos a partir de guías clínicas, con sus fuentes al final de cada uno, y un manual
-            con ayuda para quien no sepa de medicina. Los dibujos, los sonidos y la música salen del propio
-            código. Es un juego para repasar, no sirve para tratar a nadie.
-          </p>
-          <ul class="datos">
-            <li>JavaScript sin framework</li>
-            <li>SVG</li>
-            <li>Web Audio</li>
-            <li>Supabase</li>
-          </ul>
-          <div class="acciones">
-            <a class="btn btn-primary" href="/guardia/">Jugar</a>
-          </div>
-        </div>
-      </article>
-
-      <article class="card proyecto reveal">
-        <div class="thumb"><img src="assets/runner-cap.jpg" alt="Partida de GymSpeak Runner" loading="lazy" /></div>
-        <div class="proyecto-info">
-          <div class="proyecto-head">
-            <h3>GymSpeak Runner</h3>
-          </div>
-          <p>
-            Sigue tu cuerpo con la cámara y convierte el movimiento en control: saltas y salta, te
-            agachas y se agacha, te inclinas y cambia de carril. El esqueleto lo calcula MediaPipe
-            sobre la GPU de tu propio dispositivo, fotograma a fotograma, así que el vídeo no viaja a
-            ningún servidor. En los duelos los dos jugadores reciben la misma semilla, y con ella la
-            misma pista.
-          </p>
-          <ul class="datos">
-            <li>MediaPipe Pose</li>
-            <li>Canvas 2D</li>
-            <li>Supabase Realtime</li>
-          </ul>
-          <div class="acciones">
-            <a class="btn btn-primary" href="/juego/">Jugar</a>
-          </div>
-        </div>
-      </article>
-
-      <article class="card proyecto reveal">
-        <div class="thumb thumb-app"><img src="assets/gymspeak-cap.jpeg" alt="GymSpeak" loading="lazy" /></div>
-        <div class="proyecto-info">
-          <div class="proyecto-head">
-            <img class="icono" src="assets/gymspeak-icon.png" alt="" />
-            <h3>GymSpeak</h3>
-          </div>
-          <p>
-            Dictas la serie nada más terminarla y queda guardada ya estructurada: una función en el
-            servidor interpreta lo que has dicho y lo convierte en ejercicio, peso y repeticiones,
-            sin que toques un formulario. Encima lleva rutinas, historial, un nivel por grupo
-            muscular calculado sobre estándares de fuerza, y una proyección de tu marca a tres meses.
-          </p>
-          <ul class="datos">
-            <li>React Native</li>
-            <li>Supabase</li>
-            <li>Gemini 2.5 Flash</li>
-          </ul>
-          <div class="acciones">
-            <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.gymspeak.app" target="_blank" rel="noopener">Descargar</a>
-            <a class="btn btn-ghost" href="https://botizlab.github.io/gymspeak-web/" target="_blank" rel="noopener">Su web</a>
-          </div>
-        </div>
-      </article>
-
+      <h2 class="label">Proyectos</h2>
+      <ul class="plaza">
+        <li><a class="canal" href="/guardia/" data-abre="v-guardia"><span class="canal-caja"><img src="assets/guardia-cap.jpg?v=2" alt="" /></span>De guardia</a></li>
+        <li><a class="canal" href="https://www.roblox.com/games/106293508053428/" data-abre="v-raimon"><span class="canal-caja"><img src="assets/raimon-cap.jpg" alt="" /></span>Proyecto Raimon</a></li>
+        <li><a class="canal" href="/juego/" data-abre="v-runner"><span class="canal-caja"><img src="assets/runner-cap.jpg" alt="" /></span>GymSpeak Runner</a></li>
+        <li><a class="canal" href="https://botizlab.github.io/gymspeak-web/" data-abre="v-gymspeak"><span class="canal-caja canal-verde"><img class="canal-icono" src="assets/gymspeak-icon.png" alt="" /></span>GymSpeak</a></li>
+        <li><a class="canal" href="#contacto"><span class="canal-caja canal-azul"><svg viewBox="0 0 92 64" aria-hidden="true"><g transform="rotate(-5 46 32)"><rect x="8" y="8" width="76" height="48" rx="8" fill="#fffdf6" stroke="#8fb3c4" stroke-width="3"/><path d="M11 13L46 38L81 13" fill="none" stroke="#8fb3c4" stroke-width="3" stroke-linejoin="round"/><circle cx="46" cy="37" r="8" fill="#e5484f"/></g></svg></span>Escríbeme</a></li>
+        <li><a class="canal" href="/cuenta/"><span class="canal-caja canal-azul"><svg viewBox="0 0 92 64" aria-hidden="true"><rect x="6" y="6" width="80" height="52" rx="10" fill="#fff" stroke="#8fb3c4" stroke-width="3"/><circle cx="30" cy="27" r="9" fill="#2fb9e6"/><path d="M14 49c1-11 8-14 16-14s15 3 16 14z" fill="#2fb9e6"/><path d="M55 24H76M55 34H76M55 44H68" stroke="#b5cbd6" stroke-width="5" stroke-linecap="round"/></svg></span>Tu cuenta</a></li>
+      </ul>
     </section>
+
+    <dialog class="ventana" id="v-raimon" aria-labelledby="t-raimon">
+      <img src="assets/raimon/portada.jpg" alt="Proyecto Raimon" loading="lazy" />
+      <div class="ventana-dentro">
+      <div class="proyecto-head">
+      <img class="icono" src="assets/raimon-icon.png" alt="" />
+      <h3 id="t-raimon">Proyecto Raimon</h3>
+      </div>
+      <p>
+      Un draft de fútbol con 4.726 jugadores: te reparte cuatro cartas, te quedas una, catorce
+      veces, y no se puede volver atrás. Lo que decide la partida no es la media, es la química:
+      juntar jugadores del mismo club, universo o elemento sube las estadísticas del once
+      entero, así que un equipo bien engranado gana a uno con mejor media. El servidor decide el
+      reparto, las tiradas y los precios; el cliente solo pinta. Los perfiles viven en DataStore
+      y la tienda del día es determinista: las mismas cuatro cartas para todo el mundo, sin
+      guardar nada. El instituto y el estadio son de Droxxo; yo llevo el juego.
+      </p>
+      <ul class="datos">
+      <li>Luau</li>
+      <li>Servidor autoritativo</li>
+      <li>DataStore</li>
+      <li>9 idiomas</li>
+      </ul>
+      <div class="acciones">
+      <a class="btn btn-primary" href="https://www.roblox.com/games/106293508053428/" target="_blank" rel="noopener">Jugar</a>
+      <a class="btn btn-ghost" href="/raimon/">Cómo está hecho</a>
+      <button class="btn btn-ghost" type="button" data-cierra>Volver</button>
+      </div>
+      </div>
+    </dialog>
+
+    <dialog class="ventana" id="v-guardia" aria-labelledby="t-guardia">
+      <img src="assets/guardia-cap.jpg?v=2" alt="De guardia: tu mesa, con la hoja del primer paciente en las manos" loading="lazy" />
+      <div class="ventana-dentro">
+      <div class="proyecto-head">
+      <h3 id="t-guardia">De guardia</h3>
+      </div>
+      <p>
+      Llega un paciente a urgencias y el médico eres tú: le preguntas, lo exploras, pides pruebas y
+      lo tratas. Si fallas, empeora, y si le haces veinte radiografías, se va con otro médico. Hay
+      24 casos escritos a partir de guías clínicas, con sus fuentes al final de cada uno, y un manual
+      para quien no sepa de medicina. Con cada paciente que curas, tu clínica crece. Los dibujos, los
+      sonidos y la música salen del propio código. Es un juego para repasar, no sirve para tratar a nadie.
+      </p>
+      <ul class="datos">
+      <li>JavaScript sin framework</li>
+      <li>SVG</li>
+      <li>Web Audio</li>
+      <li>Supabase</li>
+      </ul>
+      <div class="acciones">
+      <a class="btn btn-primary" href="/guardia/">Jugar</a>
+      <button class="btn btn-ghost" type="button" data-cierra>Volver</button>
+      </div>
+      </div>
+    </dialog>
+
+    <dialog class="ventana" id="v-runner" aria-labelledby="t-runner">
+      <img src="assets/runner-cap.jpg" alt="Partida de GymSpeak Runner" loading="lazy" />
+      <div class="ventana-dentro">
+      <div class="proyecto-head">
+      <h3 id="t-runner">GymSpeak Runner</h3>
+      </div>
+      <p>
+      Sigue tu cuerpo con la cámara y convierte el movimiento en control: saltas y salta, te
+      agachas y se agacha, te inclinas y cambia de carril. El esqueleto lo calcula MediaPipe
+      sobre la GPU de tu propio dispositivo, fotograma a fotograma, así que el vídeo no viaja a
+      ningún servidor. En los duelos los dos jugadores reciben la misma semilla, y con ella la
+      misma pista.
+      </p>
+      <ul class="datos">
+      <li>MediaPipe Pose</li>
+      <li>Canvas 2D</li>
+      <li>Supabase Realtime</li>
+      </ul>
+      <div class="acciones">
+      <a class="btn btn-primary" href="/juego/">Jugar</a>
+      <button class="btn btn-ghost" type="button" data-cierra>Volver</button>
+      </div>
+      </div>
+    </dialog>
+
+    <dialog class="ventana" id="v-gymspeak" aria-labelledby="t-gymspeak">
+      <img src="assets/gymspeak-cap.jpeg" alt="GymSpeak" loading="lazy" class="alta" />
+      <div class="ventana-dentro">
+      <div class="proyecto-head">
+      <img class="icono" src="assets/gymspeak-icon.png" alt="" />
+      <h3 id="t-gymspeak">GymSpeak</h3>
+      </div>
+      <p>
+      Dictas la serie nada más terminarla y queda guardada ya estructurada: una función en el
+      servidor interpreta lo que has dicho y lo convierte en ejercicio, peso y repeticiones,
+      sin que toques un formulario. Encima lleva rutinas, historial, un nivel por grupo
+      muscular calculado sobre estándares de fuerza, y una proyección de tu marca a tres meses.
+      </p>
+      <ul class="datos">
+      <li>React Native</li>
+      <li>Supabase</li>
+      <li>Gemini 2.5 Flash</li>
+      </ul>
+      <div class="acciones">
+      <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.gymspeak.app" target="_blank" rel="noopener">Descargar</a>
+      <a class="btn btn-ghost" href="https://botizlab.github.io/gymspeak-web/" target="_blank" rel="noopener">Su web</a>
+      <button class="btn btn-ghost" type="button" data-cierra>Volver</button>
+      </div>
+      </div>
+    </dialog>
 
     <!-- Contacto -->
     <section id="contacto">
@@ -242,16 +251,17 @@
   <footer>
     <div class="wrap footer-inner">
       <span>© <span id="year"></span> Carlos Botiz</span>
+      <time class="reloj" id="reloj"></time>
       <span class="sello">BotizLab</span>
     </div>
   </footer>
 
-  <script src="js/main.js?v=15"></script>
+  <script src="js/main.js?v=16"></script>
   <script type="module">
     // La cuenta va aparte y en módulo: solo se descarga el SDK de Supabase si
     // hace falta, y la portada no espera por ello para pintarse.
-    import { montarBoton, perfil, comoTeLlamas, sesion } from './js/cuenta.js?v=15';
-    import { montarCorredor } from './js/corredor.js?v=15';
+    import { montarBoton, perfil, comoTeLlamas, sesion } from './js/cuenta.js?v=16';
+    import { montarCorredor } from './js/corredor.js?v=16';
 
     montarCorredor('.nav-inner');
 

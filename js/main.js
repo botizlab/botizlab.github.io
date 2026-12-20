@@ -1,4 +1,4 @@
-// Carlos Botiz — interacciones mínimas
+// BotizLab: las interacciones de la portada y las fichas
 
 // Año del pie
 const yearEl = document.getElementById('year');
@@ -18,6 +18,31 @@ if (toggle && links) {
       toggle.setAttribute('aria-expanded', 'false');
     })
   );
+}
+
+// El reloj de la barra de abajo, con la hora de verdad
+const reloj = document.getElementById('reloj');
+if (reloj) {
+  const poner = () => {
+    const ahora = new Date();
+    reloj.replaceChildren(
+      Object.assign(document.createElement('b'), { textContent: ahora.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }) }),
+      ahora.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }));
+  };
+  poner();
+  setInterval(poner, 5000);
+}
+
+// Los canales: cada uno abre su ventana. Sin JavaScript, el enlace lleva al proyecto
+for (const canal of document.querySelectorAll('.canal[data-abre]')) {
+  const ventana = document.getElementById(canal.dataset.abre);
+  canal.addEventListener('click', (ev) => {
+    if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    ev.preventDefault();
+    ventana.showModal();
+    ventana.scrollTop = 0;
+  });
+  ventana.addEventListener('click', (ev) => { if (ev.target === ventana || ev.target.closest('[data-cierra]')) ventana.close(); });
 }
 
 // Aparición al bajar
@@ -201,31 +226,4 @@ document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
       boton.disabled = false;
     }
   });
-})();
-
-/**
- * Los márgenes son la cinta: los travesaños bajan hacia ti según haces scroll.
- *
- * Se desplaza solo dentro de un periodo del patrón (44 px) y se repite: así el
- * número no crece sin fin y el movimiento se ve continuo igual.
- */
-(() => {
-  const cintas = document.querySelectorAll('.cinta');
-  if (!cintas.length) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  const PASO = 44;
-  let pedido = false;
-
-  const mover = () => {
-    const y = ((window.scrollY * 0.55) % PASO).toFixed(2);
-    cintas.forEach((c) => { c.style.transform = `translateY(${y}px)`; });
-    pedido = false;
-  };
-
-  window.addEventListener('scroll', () => {
-    if (pedido) return;
-    pedido = true;
-    requestAnimationFrame(mover);
-  }, { passive: true });
 })();

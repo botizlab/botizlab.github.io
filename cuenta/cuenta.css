@@ -4,37 +4,37 @@
 main.estrecho { padding-top: 56px; }
 @media (max-width: 620px) { main.estrecho { padding-top: 34px; } }
 
-.cargando { color: var(--faint); text-align: center; padding: 60px 0; font-size: 14px; }
+.cargando { color: var(--faint); text-align: center; padding: 60px 0; font-size: 16px; }
 
 /* ─── Entrar / crear cuenta ─────────────────────────────── */
 .pestanas {
   display: flex; gap: 4px; padding: 4px; margin-bottom: 18px;
-  background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
+  background: var(--bg); border: 2px solid var(--border); border-radius: 16px;
 }
 .pestanas button {
-  flex: 1; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
-  background: none; border: 0; color: var(--muted); border-radius: 8px; padding: 8px;
+  flex: 1; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+  background: none; border: 0; color: var(--muted); border-radius: 13px; padding: 10px;
   transition: background .18s, color .18s;
 }
 .pestanas button:hover { color: var(--text); }
-.pestanas button[aria-selected="true"] { background: var(--surface-2); color: var(--text); }
+.pestanas button[aria-selected="true"] { background: #07699a; color: #fff; }
 
-.explica { color: var(--muted); font-size: 13.5px; margin-bottom: 18px; }
+.explica { color: var(--muted); font-size: 16px; margin-bottom: 18px; }
 
 #formAcceso { display: flex; flex-direction: column; gap: 12px; }
 #formAcceso label { display: flex; flex-direction: column; gap: 6px; }
+#formAcceso .solo-registro { display: grid; gap: 12px; }
 /* `:not(.casilla-txt)` es la clave: sin eso, esta regla pinta el texto de la
    casilla en versalitas de 11 px, porque lleva ID y gana a cualquier clase. */
 #formAcceso label > span:not(.casilla-txt),
 #formPerfil label > span {
-  font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--faint);
+  font-size: 15px; font-weight: 700; color: var(--muted);
 }
 /* Excluir la casilla es imprescindible: con `width: 100%` medía 462 px de
    ancho y empujaba su propio texto al otro extremo de la línea. */
 #formAcceso input:not([type="checkbox"]), #formPerfil input {
-  font: inherit; font-size: 14px; color: var(--text);
-  background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+  font: inherit; font-size: 16px; color: var(--text);
+  background: var(--bg); border: 2px solid var(--border); border-radius: 16px;
   padding: 10px 12px; width: 100%; transition: border-color .18s;
 }
 #formAcceso input:not([type="checkbox"]):focus, #formPerfil input:focus { outline: none; border-color: var(--accent); }
@@ -50,7 +50,7 @@ main.estrecho { padding-top: 56px; }
 #formAcceso .envio .btn { min-width: 180px; justify-content: center; }
 
 .btn-texto {
-  font: inherit; font-size: 12.5px; background: none; border: 0; cursor: pointer;
+  font: inherit; font-size: 15px; background: none; border: 0; cursor: pointer;
   color: var(--muted); text-decoration: underline; text-underline-offset: 3px; padding: 0;
 }
 .btn-texto:hover { color: var(--accent); }
@@ -66,12 +66,12 @@ main.estrecho { padding-top: 56px; }
   cursor: pointer;
 }
 .casilla input[type="checkbox"] {
-  width: 17px; height: 17px; flex: 0 0 auto; margin: 2px 0 0;
+  width: 22px; height: 22px; flex: 0 0 auto; margin: 2px 0 0;
   accent-color: var(--accent); cursor: pointer;
 }
 .casilla-txt {
   flex: 1; min-width: 0;
-  font-size: 12.5px; line-height: 1.5; color: var(--muted);
+  font-size: 15px; line-height: 1.5; color: var(--muted);
   font-weight: 400; letter-spacing: 0; text-transform: none;
 }
 .casilla-txt a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
@@ -81,20 +81,20 @@ main.estrecho { padding-top: 56px; }
 /* ─── Cambiar de entrar a crear cuenta ──────────────────── */
 .cambiar-modo {
   margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
-  text-align: center; font-size: 12.5px; color: var(--faint);
+  text-align: center; font-size: 15px; color: var(--faint);
 }
-.cambiar-modo .btn-texto { font-size: 12.5px; margin-left: 4px; color: var(--accent); }
+.cambiar-modo .btn-texto { font-size: 15px; margin-left: 4px; color: var(--accent); }
 .cambiar-modo .btn-texto:hover { color: var(--text); }
 
 /* ─── La ficha del perfil ───────────────────────────────── */
 .ficha-cab { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .emoji-grande {
   width: 62px; height: 62px; display: grid; place-items: center; font-size: 30px;
-  background: var(--surface-2); border: 1px solid var(--border); border-radius: 15px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 50%;
   flex: 0 0 auto;
 }
-.ficha-cab h1 { font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
-.ficha-cab .usuario { font-size: 13px; color: var(--accent); }
+.ficha-cab h1 { font-size: 24px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
+.ficha-cab .usuario { font-size: 15px; color: var(--accent); }
 .ficha-cab .btn { margin-left: auto; }
 
 .datos-cuenta {
@@ -103,9 +103,9 @@ main.estrecho { padding-top: 56px; }
 }
 .datos-cuenta > div { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: baseline; }
 .datos-cuenta dt {
-  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--faint);
+  font-size: 15px; font-weight: 700; color: var(--muted);
 }
-.datos-cuenta dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.datos-cuenta dd { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
 
 #formPerfil { display: flex; flex-direction: column; gap: 14px; }
 #formPerfil label { display: flex; flex-direction: column; gap: 6px; }
@@ -113,7 +113,7 @@ main.estrecho { padding-top: 56px; }
 .emojis { display: flex; flex-wrap: wrap; gap: 7px; }
 .emoji-op {
   width: 40px; height: 40px; font-size: 19px; cursor: pointer; line-height: 1;
-  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg); border: 2px solid var(--border); border-radius: 16px;
   transition: border-color .15s, transform .15s;
 }
 .emoji-op:hover { transform: translateY(-2px); border-color: var(--muted); }
@@ -122,17 +122,17 @@ main.estrecho { padding-top: 56px; }
 /* ─── A dónde vale tu cuenta ────────────────────────────── */
 .enlaces { display: grid; gap: 10px; }
 .destino {
-  display: block; padding: 15px 17px; border-radius: 12px;
-  background: var(--surface); border: 1px solid var(--border);
+  display: block; padding: 15px 20px; border-radius: 22px;
+  background: var(--brillo); border: 3px solid var(--border);
   transition: border-color .18s, transform .18s;
 }
-.destino:hover { border-color: var(--accent); transform: translateY(-2px); }
-.destino b { display: block; font-size: 14.5px; }
-.destino span { font-size: 12.5px; color: var(--muted); }
+.destino:hover { border-color: var(--cian); transform: translateY(-2px); }
+.destino b { display: block; font-size: 16px; }
+.destino span { font-size: 15px; color: var(--muted); }
 
-.borrar { margin-top: 26px; font-size: 12.5px; color: var(--faint); text-align: center; }
+.borrar { margin-top: 26px; font-size: 15px; color: var(--faint); text-align: center; }
 .borrar a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
-.borrar a:hover { color: #e57b63; }
+.borrar a:hover { color: var(--rojo); }
 
 @media (max-width: 520px) {
   .datos-cuenta > div { grid-template-columns: 1fr; gap: 2px; }
@@ -142,14 +142,13 @@ main.estrecho { padding-top: 56px; }
 /* Salir en dos pasos: el segundo clic va en rojo, para que no se confunda
    con cualquier otro botón */
 .btn.peligro {
-  color: #e57b63; border-color: rgba(229, 123, 99, .45);
-  background: rgba(229, 123, 99, .1);
+  color: #fff; background: #b3362c;
 }
 
 /* ─── Perfil completo ───────────────────────────────────── */
 #formPerfil textarea, #formAjustes select {
-  font: inherit; font-size: 14px; color: var(--text);
-  background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+  font: inherit; font-size: 16px; color: var(--text);
+  background: var(--bg); border: 2px solid var(--border); border-radius: 16px;
   padding: 10px 12px; width: 100%; transition: border-color .18s;
 }
 #formPerfil textarea { resize: vertical; min-height: 62px; }
@@ -158,19 +157,18 @@ main.estrecho { padding-top: 56px; }
 #formAjustes { display: flex; flex-direction: column; gap: 16px; }
 #formAjustes label { display: flex; flex-direction: column; gap: 6px; }
 #formAjustes label > span {
-  font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--faint);
+  font-size: 15px; font-weight: 700; color: var(--muted);
 }
 
 #formPerfil .envio, #formAjustes .envio {
   display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 4px;
 }
 
-.contador { float: none; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--faint); font-size: 10.5px; }
+.contador { float: none; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--faint); font-size: 15px; }
 
 .nota-app {
   margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
-  font-size: 12px; color: var(--faint); line-height: 1.55;
+  font-size: 15px; color: var(--faint); line-height: 1.55;
 }
 
 /* Cada título se separa de la caja anterior mucho más de lo que se separa de

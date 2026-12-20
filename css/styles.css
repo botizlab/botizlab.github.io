@@ -1,81 +1,48 @@
 /* ============================================================
-   Carlos Botiz — los proyectos, en bloques
-   Todo en cajas, tipografía contenida (nada de titulares gigantes)
-   y el muñeco corriendo por la barra.
+   BotizLab, con aire de consola de salón: blanco, celeste y todo redondo.
+   La portada es una plaza de canales: cada proyecto es una ficha que se abre
+   al tocarla. Es el mismo estilo que el juego De guardia.
    ============================================================ */
 
-:root {
-  --bg: #09090b;
-  --surface: #141417;
-  --surface-2: #1b1b1f;
-  --border: #26262c;
-  --text: #f4f4f6;
-  --muted: #9a9aa3;
-  --faint: #6a6a73;
-  --accent: #5ad67d;
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+/* En la letra redonda los puntos suspensivos salen a media altura, a la japonesa */
+@font-face { font-family: Puntos; src: local("Segoe UI"), local("Roboto"), local("Helvetica Neue"), local("Arial"); unicode-range: U+2026; }
 
-  /* Columna estrecha: es una ficha, no un cartel */
-  --maxw: 760px;
-  --nav-h: 58px;
-  --media: 380px;   /* la mitad de --maxw, para colocar los márgenes */
+:root {
+  --bg: #f4f8fa;
+  --surface: #ffffff;
+  --surface-2: #eaf4f8;
+  --border: #c5d5dd;
+  --text: #34444e;
+  --muted: #4d606b;
+  --faint: #5d707b;
+  --accent: #07699a;
+  --cian: #2fb9e6;
+  --rojo: #b3362c;
+  --rayas: repeating-linear-gradient(#f6f9fa 0 3px, #edf2f4 3px 6px);
+  --brillo: linear-gradient(#fff 0 48%, #eaf1f4 52% 100%);
+  --font: Puntos, "M PLUS Rounded 1c", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --maxw: 940px;
+  --nav-h: 66px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
 body {
-  font-family: var(--font);
-  background: var(--bg);
+  font-family: var(--font); font-weight: 500;
+  background: var(--rayas) fixed;
   color: var(--text);
-  font-size: 15px;
-  line-height: 1.65;
+  font-size: 16px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(620px 380px at 72% -12%, rgba(90, 214, 125, .055), transparent 70%);
-}
-
-/* ─── Los márgenes son la cinta ──────────────────────────────
-   El hueco de los lados se convierte en la pista del juego: dos bandas de
-   travesaños que bajan hacia ti según haces scroll, como la cinta de correr.
-   Muy tenues a propósito: acompañan, no compiten con el contenido. */
-.lados { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-/* Ocupan el margen entero, de la columna al borde de la pantalla: si no,
-   queda otro hueco muerto por fuera de la banda. */
-.lado { position: absolute; top: 0; bottom: 0; overflow: hidden; }
-.lado-izq { left: 0; right: calc(50% + var(--media)); }
-.lado-der { left: calc(50% + var(--media)); right: 0; }
-
-/* Los raíles que encierran la banda */
-.lado::before, .lado::after {
-  content: ""; position: absolute; top: 0; bottom: 0; width: 1px;
-  background: linear-gradient(transparent, rgba(90, 214, 125, .16) 14%, rgba(90, 214, 125, .16) 86%, transparent);
-}
-.lado::before { left: 0; }
-.lado::after { right: 0; }
-
-/* Los travesaños. Se pintan de sobra por arriba y por abajo para que al
-   desplazarlos no aparezca un borde vacío. */
-.cinta {
-  position: absolute; left: 0; right: 0; top: -60px; bottom: -60px;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(244, 244, 246, .05) 0 1px,
-    transparent 1px 44px
-  );
-  will-change: transform;
-}
-
-/* Por debajo de esto el margen es demasiado fino para que se lea */
-@media (max-width: 940px) { .lados { display: none; } }
 
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; }
 .wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 22px; }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 3px solid #ffc233; outline-offset: 3px; border-radius: 8px; }
 
 /* Varios bloques son grid o flex, y eso gana al `hidden` por defecto */
 [hidden] { display: none !important; }
@@ -84,18 +51,18 @@ img { max-width: 100%; }
 /* ─── Barra ──────────────────────────────────────────────── */
 .nav {
   position: sticky; top: 0; z-index: 40;
-  background: rgba(9, 9, 11, .82); backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, .9); backdrop-filter: blur(12px);
+  border-bottom: 4px solid var(--cian);
 }
 .nav-inner { position: relative; display: flex; align-items: center; justify-content: space-between; height: var(--nav-h); }
 
 .mono {
-  font-size: 15px; font-weight: 800; letter-spacing: .06em;
-  border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px;
-  transition: border-color .18s;
+  font-size: 19px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap;
+  background: var(--brillo); border-radius: 99px; padding: 4px 18px 5px;
+  box-shadow: 0 0 0 3px var(--border); transition: box-shadow .18s;
 }
 .mono i { color: var(--accent); font-style: normal; }
-.mono:hover { border-color: var(--accent); }
+.mono:hover { box-shadow: 0 0 0 3px var(--cian); }
 
 /* `align-items: center` es lo que endereza el botón de cuenta: sin él los
    elementos se estiran y su texto queda a distinta altura que los enlaces. */
@@ -104,28 +71,35 @@ img { max-width: 100%; }
    quedan siempre a la vista. */
 .nav-derecha { display: flex; align-items: center; gap: 18px; }
 .nav-links { display: flex; gap: 24px; align-items: center; }
-.nav-links a { color: var(--muted); font-size: 13.5px; font-weight: 600; transition: color .15s; }
+.nav-links a { color: var(--muted); font-size: 16px; font-weight: 700; transition: color .15s; }
 .nav-links a:hover { color: var(--text); }
 .nav-toggle {
   display: none; background: none; border: 0; color: var(--text);
   font-size: 21px; line-height: 1; cursor: pointer; padding: 6px;
 }
 
-/* El muñeco corre por el borde inferior de la barra y salta los enlaces.
-   Va detrás de todo para no comerse ningún clic. */
-.runner { position: absolute; left: 0; bottom: 0; z-index: -1; pointer-events: none; }
+/* El muñeco que corre por la barra lo pone corredor.js, con el color del texto */
+.corredor { color: var(--cian); }
+
+/* El botón de cuenta trae sus estilos de js/cuenta.js, pensados para barras
+   oscuras; aquí solo se corrige lo que en blanco no se ve. */
+.nav .cuenta-btn { border-radius: 99px; background: var(--brillo); }
+.nav .cuenta-menu { box-shadow: 0 10px 26px rgba(30, 80, 105, .22); }
+.nav .cuenta-menu a:hover, .nav .cuenta-menu button:hover { background: var(--surface-2); }
+.nav .cuenta-menu .cuenta-salir:hover { color: var(--rojo); }
 
 /* ─── Cajas ──────────────────────────────────────────────── */
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  border: 3px solid var(--border);
+  border-radius: 28px;
   padding: 26px;
+  box-shadow: 0 5px 16px rgba(30, 80, 105, .1);
 }
 
 .label {
-  font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
-  color: var(--faint); margin: 0 0 16px 4px;
+  font-size: 22px; font-weight: 800; line-height: 1.2;
+  color: var(--accent); margin: 0 0 16px 6px;
 }
 
 /* Va con `main.wrap` y no con `main` a secas: `.wrap` pone `padding: 0 22px`
@@ -136,78 +110,71 @@ main section { margin-bottom: 46px; }
 
 
 /* ─── Quién soy ──────────────────────────────────────────── */
-.intro { display: grid; grid-template-columns: 84px 1fr; gap: 22px; align-items: start; }
+.intro { display: grid; grid-template-columns: 104px 1fr; gap: 24px; align-items: center; background: linear-gradient(#e2f5fc, #fff 70%); }
 .avatar {
-  position: relative; width: 84px; height: 84px; border-radius: 14px; overflow: hidden;
-  border: 1px solid var(--border); background: var(--surface-2);
+  position: relative; width: 104px; height: 104px; border-radius: 50%; overflow: hidden;
+  border: 4px solid #fff; box-shadow: 0 0 0 4px var(--cian); background: linear-gradient(#cdebf8, #fff);
   display: grid; place-items: center;
 }
 .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
-.avatar svg { width: 40px; height: 46px; }
-
-.intro h1 { font-size: 18px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; }
-.intro .role {
-  font-size: 12px; font-weight: 700; letter-spacing: .04em;
-  color: var(--accent); margin: 2px 0 12px;
-}
+.avatar svg { width: 52px; height: 60px; }
+.intro h1 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.intro .role { font-weight: 700; color: var(--accent); margin: 2px 0 8px; }
 .intro p { color: var(--muted); }
-.intro .intro-text > p:last-child { max-width: 56ch; }
+.intro .intro-text > p:last-child { max-width: 62ch; }
 
-/* ─── Proyectos ──────────────────────────────────────────── */
-.proyecto {
-  display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: start;
-  margin-bottom: 16px; transition: border-color .2s;
+/* ─── La plaza: los canales ──────────────────────────────── */
+.plaza { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 20px; list-style: none; }
+.canal { display: block; text-align: center; font-weight: 700; font-size: 17px; line-height: 1.25; border-radius: 26px; }
+.canal-caja {
+  display: grid; place-items: center; overflow: hidden; aspect-ratio: 16 / 10; margin-bottom: 9px;
+  background: var(--brillo); border: 4px solid #fff; border-radius: 26px;
+  box-shadow: 0 0 0 3px var(--border), 0 6px 14px rgba(30, 80, 105, .16);
+  transition: transform .16s cubic-bezier(.3, 1.6, .6, 1), box-shadow .16s;
 }
-.proyecto:hover { border-color: #34343c; }
+.canal:hover .canal-caja, .canal:focus-visible .canal-caja { transform: scale(1.04); box-shadow: 0 0 0 5px var(--cian), 0 10px 22px rgba(30, 80, 105, .24); }
+.canal:active .canal-caja { transform: scale(.98); }
+.canal img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.canal .canal-icono { width: 46%; height: auto; border-radius: 24%; object-fit: contain; box-shadow: 0 6px 14px rgba(30, 80, 105, .25); }
+.canal svg { width: 44%; height: auto; }
+.canal-azul { background: linear-gradient(#7fd3f3, #d8f2fc); }
+.canal-verde { background: linear-gradient(#12151a, #20352a); }
 
-/* La proporción se declara aquí para que la caja reserve su sitio antes de que
-   la imagen (que carga en diferido) llegue. Si no, la fila mide 2 px y pega un
-   salto al cargar. */
-.thumb {
-  border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #000;
-  transition: transform .25s ease;
-  aspect-ratio: 800 / 498;
+/* Al abrir un canal, crece desde el centro */
+.ventana {
+  width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: auto;
+  color: var(--text); background: var(--rayas); border: 5px solid #fff; border-radius: 34px;
+  box-shadow: 0 0 0 4px var(--cian), 0 24px 60px rgba(20, 70, 95, .45);
 }
-.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.proyecto:hover .thumb { transform: translateY(-3px); }
-/* La captura de la app es vertical (1076x2238): se recorta por arriba para que
-   no estire la fila hasta lo absurdo */
-.thumb-app { aspect-ratio: 180 / 150; }
-.thumb-app img { object-position: top; }
-
-.proyecto-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.proyecto-head h3 { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
-.proyecto-head .icono { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border); }
-
-.proyecto p { color: var(--muted); margin: 10px 0 0; font-size: 14.5px; }
+.ventana[open] { animation: abrir .28s cubic-bezier(.2, .9, .3, 1.1); }
+.ventana::backdrop { background: rgba(50, 110, 138, .5); }
+@keyframes abrir { from { transform: scale(.75); opacity: 0; } }
+.ventana > img { display: block; width: 100%; aspect-ratio: 16 / 8.5; object-fit: cover; border-bottom: 4px solid var(--cian); }
+.ventana > img.alta { object-position: 50% 20%; }
+.ventana-dentro { padding: 20px 26px 26px; }
+.proyecto-head { display: flex; align-items: center; gap: 12px; }
+.proyecto-head h3 { font-size: 26px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
+.proyecto-head .icono { width: 40px; height: 40px; border-radius: 12px; }
+.ventana p { color: var(--muted); margin-top: 10px; }
 
 .datos { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 .datos li {
-  font-size: 11.5px; color: var(--faint);
-  background: var(--surface-2); border: 1px solid var(--border);
-  border-radius: 6px; padding: 3px 9px;
+  font-size: 14px; font-weight: 700; color: var(--accent);
+  background: var(--surface-2); border-radius: 99px; padding: 3px 12px;
 }
 
 .acciones { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 
 /* ─── Botones ────────────────────────────────────────────── */
 .btn {
-  position: relative; overflow: hidden;
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
-  border: 1px solid transparent; cursor: pointer;
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+  padding: 10px 24px; border-radius: 99px; border: 3px solid #fff; cursor: pointer;
+  font: 800 16px/1.2 var(--font); transition: transform .12s, box-shadow .12s;
 }
-.btn-primary { background: var(--text); color: #0a0a0b; }
-.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(255, 255, 255, .14); }
-.btn-primary::after {
-  content: ""; position: absolute; top: 0; left: -130%; width: 55%; height: 100%;
-  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .5), transparent);
-  transform: skewX(-20deg); transition: left .55s ease;
-}
-.btn-primary:hover::after { left: 150%; }
-.btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
-.btn-ghost:hover { transform: translateY(-2px); border-color: var(--accent); }
+.btn-primary { color: #fff; background: linear-gradient(#1288bb, #07699a); box-shadow: 0 0 0 2px #7fb9d0, 0 4px 10px rgba(30, 80, 105, .25); }
+.btn-ghost { color: var(--text); background: var(--brillo); box-shadow: 0 0 0 2px var(--border), 0 4px 10px rgba(30, 80, 105, .14); }
+.btn:hover { transform: scale(1.03); box-shadow: 0 0 0 4px var(--cian), 0 5px 14px rgba(30, 80, 105, .25); }
+.btn:active { transform: scale(.97); }
 
 /* ─── Contacto ───────────────────────────────────────────── */
 .contacto { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
@@ -218,33 +185,32 @@ main section { margin-bottom: 46px; }
 
 .formulario label { display: flex; flex-direction: column; gap: 6px; }
 .formulario label > span {
-  font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--faint);
+  font-size: 15px; font-weight: 700; color: var(--muted);
 }
 .formulario input, .formulario textarea {
-  font: inherit; font-size: 14px; color: var(--text);
-  background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
-  padding: 10px 12px; width: 100%;
+  font: inherit; color: var(--text);
+  background: var(--bg); border: 2px solid var(--border); border-radius: 16px;
+  padding: 11px 16px; width: 100%;
   transition: border-color .18s;
 }
 .formulario textarea { resize: vertical; min-height: 96px; }
-.formulario input:hover, .formulario textarea:hover { border-color: #34343c; }
+.formulario input:hover, .formulario textarea:hover { border-color: #93adb9; }
 .formulario input:focus, .formulario textarea:focus {
-  outline: none; border-color: var(--accent);
+  outline: none; border-color: var(--cian); box-shadow: 0 0 0 3px rgba(47, 185, 230, .25);
 }
 /* El rojo lo pone el validador, no el navegador: así solo se marca lo que el
    usuario ya ha dejado atrás, y nunca mientras teclea por primera vez. */
 .formulario input.malo, .formulario textarea.malo { border-color: #d9614a; }
-.formulario input.malo:focus, .formulario textarea.malo:focus { border-color: #e57b63; }
+.formulario input.malo:focus, .formulario textarea.malo:focus { border-color: var(--rojo); }
 
-.fallo { font-size: 12px; color: #e57b63; min-height: 0; }
+.fallo { font-size: 14px; color: var(--rojo); min-height: 0; }
 .fallo:empty { display: none; }
 
 .contador {
   float: right; font-weight: 500; letter-spacing: 0; text-transform: none;
-  color: var(--faint); font-size: 10.5px;
+  color: var(--faint); font-size: 14px;
 }
-.contador.apurado { color: #e57b63; }
+.contador.apurado { color: var(--rojo); }
 
 /* El cebo tiene que ser invisible para personas pero rellenable por un robot:
    nada de display:none, que muchos ya lo detectan. */
@@ -256,24 +222,23 @@ main section { margin-bottom: 46px; }
 .envio { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 2px; }
 .envio .btn:disabled { opacity: .55; cursor: default; transform: none; box-shadow: none; }
 
-.aviso { font-size: 13px; margin: 0; min-height: 1.2em; }
+.aviso { font-size: 15px; margin: 0; min-height: 1.2em; }
 .aviso.ok { color: var(--accent); }
-.aviso.mal { color: #e57b63; }
+.aviso.mal { color: var(--rojo); }
 
-.alterna { font-size: 13px; color: var(--faint); }
-.alterna a { color: var(--muted); border-bottom: 1px solid var(--border); }
-.alterna a:hover { color: var(--accent); border-color: var(--accent); }
+.alterna { font-size: 15px; color: var(--faint); }
+.alterna a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .redes { display: flex; gap: 18px; flex-wrap: wrap; }
-.redes a { font-size: 13.5px; font-weight: 600; color: var(--muted); transition: color .15s; }
-.redes a:hover { color: var(--accent); }
+.redes a { padding: 8px 18px; font-size: 15px; font-weight: 700; background: var(--brillo); border-radius: 99px; box-shadow: 0 0 0 2px var(--border); transition: box-shadow .12s; }
+.redes a:hover { box-shadow: 0 0 0 3px var(--cian); }
 
 /* ─── Pie ────────────────────────────────────────────────── */
-footer { border-top: 1px solid var(--border); padding: 22px 0; margin-top: 20px; }
-.footer-inner {
-  display: flex; justify-content: space-between; align-items: center;
-  flex-wrap: wrap; gap: 8px; color: var(--faint); font-size: 13px;
-}
-.sello { letter-spacing: .1em; text-transform: uppercase; font-size: 11px; }
+/* La barra del reloj */
+footer { margin-top: 24px; padding: 16px 0 22px; background: #fff; border-top: 4px solid var(--cian); border-radius: 50% 50% 0 0 / 34px 34px 0 0; box-shadow: 0 -8px 22px rgba(30, 80, 105, .1); }
+.footer-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 10px; color: var(--faint); font-size: 15px; }
+.reloj { text-align: center; font-weight: 700; line-height: 1.2; }
+.reloj b { display: block; font-size: 34px; font-weight: 800; line-height: 1.1; color: #64767f; font-variant-numeric: tabular-nums; }
+.sello { grid-column: 3; text-align: right; font-weight: 700; }
 
 /* ─── Aparición al bajar ─────────────────────────────────── */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
@@ -284,15 +249,23 @@ footer { border-top: 1px solid var(--border); padding: 22px 0; margin-top: 20px;
 @media (max-width: 620px) {
   main.wrap { padding-top: 34px; }
   .campos { grid-template-columns: 1fr; }
-  .intro { grid-template-columns: 64px 1fr; gap: 16px; }
-  .avatar { width: 64px; height: 64px; }
-  .avatar svg { width: 30px; height: 35px; }
+  .card { padding: 20px 18px; border-radius: 24px; }
+  .intro { grid-template-columns: 76px 1fr; gap: 12px 18px; }
+  .avatar { width: 76px; height: 76px; }
+  .avatar svg { width: 38px; height: 44px; }
+  .intro h1 { font-size: 25px; }
+  .intro-text { display: contents; }
+  .intro-cab { align-self: center; }
+  .intro .intro-text > p:last-child { grid-column: 1 / -1; }
+  .intro .role { margin-bottom: 0; line-height: 1.3; }
 
-  .proyecto { grid-template-columns: 1fr; gap: 18px; }
-  .thumb-app { max-width: 190px; }
-
-  /* La miniatura del juego a ancho completo: en móvil es lo que vende */
-  .proyecto .thumb { max-width: none; }
+  .plaza { grid-template-columns: 1fr 1fr; gap: 18px 14px; }
+  .canal { font-size: 16px; }
+  .canal-caja { border-radius: 20px; }
+  .ventana-dentro { padding: 16px 18px 20px; }
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+  .reloj { grid-area: 1 / 1 / 2 / -1; }
+  .sello { grid-column: 2; }
 
   /* Los botones ocupan la línea: en el móvil se pulsa con el pulgar y un
      botón estrecho al lado de otro se falla */
@@ -306,12 +279,12 @@ footer { border-top: 1px solid var(--border); padding: 22px 0; margin-top: 20px;
   .nav-derecha { gap: 10px; }
   .nav-toggle { display: block; }
   .nav-links {
-    position: absolute; top: var(--nav-h); left: -22px; right: -22px;
+    position: absolute; top: var(--nav-h); left: 0; right: 0;
     flex-direction: column; gap: 0;
-    background: var(--bg); border-bottom: 1px solid var(--border);
+    background: #fff; border-bottom: 0 solid var(--cian); margin-top: 4px;
     max-height: 0; overflow: hidden; transition: max-height .3s ease;
   }
-  .nav-links.open { max-height: 240px; }
+  .nav-links.open { max-height: 240px; border-bottom-width: 4px; box-shadow: 0 12px 20px rgba(30, 80, 105, .14); }
   .nav-links a { padding: 15px 22px; width: 100%; border-top: 1px solid var(--border); }
 
   /* Nombres largos no pueden empujar al botón del menú fuera de la pantalla */

@@ -5,16 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tu cuenta — Carlos Botiz</title>
   <meta name="description" content="Tu cuenta de GymSpeak: la misma para la app, el juego y la web." />
-  <meta name="theme-color" content="#09090b" />
+  <meta name="theme-color" content="#58bfe9" />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="../css/styles.css?v=15" />
-  <link rel="stylesheet" href="cuenta.css?v=15" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css?v=16" />
+  <link rel="stylesheet" href="cuenta.css?v=16" />
 </head>
 <body>
 
   <nav class="nav">
     <div class="wrap nav-inner">
-      <a class="mono" href="/" aria-label="Inicio">N<i>C</i>B</a>
+      <a class="mono" href="/" aria-label="Inicio">Botiz<i>Lab</i></a>
       <!-- El botón de cuenta va FUERA del menú plegable: en el móvil tiene que
            verse siempre, para saber de un vistazo si estás dentro o no. -->
       <div class="nav-derecha">
@@ -186,10 +189,10 @@
     </div>
   </footer>
 
-  <script type="module" src="cuenta-pagina.js?v=15"></script>
+  <script type="module" src="cuenta-pagina.js?v=16"></script>
   <script type="module">
-    import { montarCorredor } from '../js/corredor.js?v=15';
-    import { montarBoton } from '../js/cuenta.js?v=15';
+    import { montarCorredor } from '../js/corredor.js?v=16';
+    import { montarBoton } from '../js/cuenta.js?v=16';
     montarCorredor('.nav-inner');
     montarBoton(document.getElementById('huecoCuenta'), { rutaPerfil: '/cuenta/' });
   </script>

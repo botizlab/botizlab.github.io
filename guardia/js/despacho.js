@@ -1,6 +1,6 @@
 /**
- * Tu sala: la mesa, el móvil o el ordenador con tus pacientes y tu clínica, y
- * todo lo que no es atender.
+ * Lo que se abre desde tu sala: el móvil o el ordenador, con tus pacientes y tu
+ * clínica, y tu carrera. Los dibujos de la sala están en muebles.js.
  */
 import { avatar } from './avatar.js';
 import { mesaCon } from './ajustes.js';
@@ -13,34 +13,6 @@ const T = '#34444e';
 const tr = (n) => `stroke="${T}" stroke-width="${n}" stroke-linejoin="round" stroke-linecap="round"`;
 const ESTRELLITA = (n) => [1, 2, 3].map((i) => `<i class="${i <= n ? 'si' : ''}">★</i>`).join('');
 const COMO_FUE = { cerrado: 'Caso cerrado', muerte: 'Se murió', relevo: 'Lo llevaron a otro hospital', enfado: 'Se fue con otro médico', saltado: 'No se le atendió' };
-const FRASES = ['¿Quién será el siguiente?', 'Hay alguien en la sala de espera.', 'El café, para luego.', 'A por otro.', 'La mesa puede esperar.'];
-
-const PULSO = (d) => `<path class="pulso-mesa" pathLength="1" d="${d}" fill="none" stroke="#5dff9b" stroke-width="3" stroke-linejoin="round"/>`;
-/** Lo que hay en la mesa para ver pacientes y comprar. */
-const EN_LA_MESA = {
-    pc: `<path d="M276 200L282 186H326L332 200Z" fill="#9fb2bd" ${tr(4)}/><rect x="250" y="122" width="108" height="68" rx="9" fill="#eef4f7" ${tr(5)}/><rect x="259" y="131" width="90" height="50" rx="4" fill="#14384c"/>${PULSO('M262 158H284l5 -14l7 26l6 -18h8l4 6H346')}`,
-    movil: `<path d="M268 200L278 184H322L332 200Z" fill="#9fb2bd" ${tr(4)}/><rect x="273" y="110" width="54" height="84" rx="11" fill="#eef4f7" ${tr(5)}/><rect x="280" y="119" width="40" height="64" rx="5" fill="#14384c"/><path d="M295 114.500H305" ${tr(2.5)}/>${PULSO('M282 138H290l4 -10l5 19l5 -13h4l3 4H319')}<g><rect x="285" y="157" width="12" height="12" rx="3.500" fill="#2fb9e6"/><rect x="303" y="157" width="12" height="12" rx="3.500" fill="#ffc233"/></g>`
-};
-
-/** La habitación, con la luz que haya fuera. */
-function habitacion(medico, hora, medallas) {
-    const noche = hora < 7 || hora >= 21, tarde = hora >= 18 && hora < 21;
-    const cielo = noche ? ['#142a4a', '#2c4a78'] : tarde ? ['#f59a6b', '#ffd9a0'] : ['#62c4ee', '#d9f3fd'];
-    const astro = noche ? '<circle cx="78" cy="58" r="13" fill="#fdf6d8"/><circle cx="84" cy="54" r="12" fill="#1a3356"/><g fill="#fff"><circle cx="44" cy="50" r="1.600"/><circle cx="106" cy="78" r="1.600"/><circle cx="56" cy="82" r="1.300"/></g>' : `<circle cx="80" cy="60" r="14" fill="${tarde ? '#fff0c4' : '#ffe066'}"/>`;
-    const colgadas = medallas.slice(0, 6).map((_, i) => `<g transform="translate(${252 + (i % 3) * 22} ${56 + Math.floor(i / 3) * 34})"><path d="M-5 -13L0 0L5 -13Z" fill="#dc3a40"/><circle r="8" cy="5" fill="#ffc233" ${tr(2.5)}/></g>`).join('');
-    return `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <defs><linearGradient id="cielo" x2="0" y2="1"><stop stop-color="${cielo[0]}"/><stop offset="1" stop-color="${cielo[1]}"/></linearGradient></defs>
-      <rect x="-200" y="-200" width="800" height="390" fill="${noche ? '#cfe0ea' : '#e6f5fb'}"/><rect x="-200" y="172" width="800" height="120" fill="#c9dde7"/>
-      <g><rect x="28" y="30" width="96" height="84" rx="10" fill="url(#cielo)" ${tr(5)}/>${astro}<path d="M28 100Q50 86 72 98T124 92V104Q124 114 114 114H38Q28 114 28 104Z" fill="${noche ? '#2f5a4a' : '#8fd17f'}"/><path d="M76 30V114M28 72H124" stroke="#fff" stroke-width="5"/><rect x="28" y="30" width="96" height="84" rx="10" fill="none" ${tr(5)}/></g>
-      <g transform="translate(34 0)"><rect x="232" y="30" width="84" height="76" rx="8" fill="#fff" ${tr(4)}/>${colgadas || `<text x="274" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#7b8d97">Aquí irán</text><text x="274" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#7b8d97">tus medallas</text>`}</g>
-      <g transform="translate(36 0)"><rect x="334" y="60" width="46" height="108" rx="6" fill="#d9b48a" ${tr(4)}/><path d="M334 96H380M334 132H380" ${tr(3.5)}/><g ${tr(2.5)}><rect x="340" y="70" width="7" height="24" fill="#dc3a40"/><rect x="348" y="66" width="8" height="28" fill="#2fb9e6"/><rect x="357" y="72" width="7" height="22" fill="#ffc233"/><rect x="342" y="106" width="8" height="24" fill="#2f9e83"/><rect x="351" y="110" width="7" height="20" fill="#7d63b8"/></g><circle cx="364" cy="120" r="8" fill="#8fd17f" ${tr(2.5)}/></g>
-      <g transform="translate(112 34) scale(.56)">${avatar(medico, { expresion: 'alivio' }, { suelto: true })}</g>
-      <g><path d="M-200 200H600V300H-200Z" fill="#c98d5c"/><path d="M-200 200H600" ${tr(5)}/><path d="M-200 212H600" stroke="#e2ac7b" stroke-width="6"/></g>
-      <g class="pc">${EN_LA_MESA[mesaCon()]}</g>
-      <g><path d="M58 200V184H84V200Z" fill="#fff" ${tr(4)}/><path d="M84 188Q96 188 92 196H84" fill="none" ${tr(4)}/><path class="humo" d="M66 178q-5 -8 0 -14M76 178q-5 -8 0 -14" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/></g>
-      <g><path d="M-10 194L38 188L44 200H-10Z" fill="#fff" ${tr(4)}/><path d="M2 194L30 191" ${tr(2.5)}/></g></svg>`;
-}
-
 /** El edificio crece con cada nivel, de 0 a 4. */
 function edificio(n, hora) {
     const noche = hora < 7 || hora >= 21, plantas = n + 1, ancho = 92 + n * 22, x = 160 - ancho / 2, arriba = 132 - plantas * 22;
@@ -56,23 +28,19 @@ function edificio(n, hora) {
 
 /**
  * `ui`: el, abrirHoja, hoja, medico(), progreso, casos() en orden, puedeVenir(c),
- * proximo(), atender(caso), guardar(), miPerfil(), icono(máquina) y
+ * proximo(), atender(caso), guardar(), icono(máquina) y
  * comprar(máquina), que devuelve si se ha podido.
  */
-export function despacho({ el, abrirHoja, hoja, medico, progreso, casos, proximo, atender, guardar, miPerfil, icono, comprar }) {
+export function despacho({ el, abrirHoja, hoja, progreso, casos, proximo, atender, guardar, icono, comprar }) {
     const boton = (texto, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: texto, onclick });
     const cara = (c) => el('i', { html: avatar({ ...c.avatar, edad: c.edad, sexo: c.sexo }) });
     const barra = (parte) => el('i', { className: 'progreso', style: `--v:${Math.round(parte * 100)}%` });
 
-    /** Lo de arriba: la habitación, tu rango y cómo va el día. */
-    function cabecera(nombre) {
-        const r = rango(progreso, casos()), d = hoy(progreso);
+    /** Tu rango y cómo va el día. */
+    function comoVas(r) {
+        const d = hoy(progreso);
         return [
-            el('div', { className: 'habitacion', html: habitacion(medico(), new Date().getHours(), progreso.medallas) }),
-            el('button', { type: 'button', className: 'mi-placa', 'aria-label': 'Ver tu perfil', onclick: miPerfil }, el('i', { className: 'cara', html: avatar(medico(), { expresion: 'alivio' }) }),
-                el('span', { className: 'placa-medico' },
-                    el('b', { textContent: nombre || 'Tu sala' }), el('span', { textContent: r.nombre }), barra(r.parte),
-                    el('small', { textContent: r.falta || 'No se puede subir más' }))),
+            el('div', { className: 'placa-medico' }, el('span', { textContent: r.nombre }), barra(r.parte), el('small', { textContent: r.falta || 'No se puede subir más' })),
             el('ul', { className: 'marcadores' },
                 el('li', {}, el('b', { textContent: `${Math.min(d.n, OBJETIVO)}/${OBJETIVO}` }), el('span', { textContent: d.hecho ? 'Objetivo hecho' : 'Objetivo de hoy' })),
                 el('li', {}, el('b', { textContent: progreso.racha }), el('span', { textContent: progreso.racha === 1 ? 'curado seguido' : 'curados seguidos' })),
@@ -96,12 +64,15 @@ export function despacho({ el, abrirHoja, hoja, medico, progreso, casos, proximo
     }
 
     /** Quien espera ahora. El nombre no se dice: ya se verá al abrir la puerta. */
-    function espera() {
+    function quienEs() {
         const c = proximo(), t = TRIAJE[c.triaje];
-        const vuelve = progreso.pendientes.includes(c.id), curado = progreso.resueltos.includes(c.id);
-        return el('button', { type: 'button', className: 'espera', style: `--triaje:${t.color}`, onclick: () => atender(c) },
+        return { color: t.color, texto: progreso.pendientes.includes(c.id) ? `Vuelve ${c.nombre}: la otra vez no salió bien` : progreso.resueltos.includes(c.id) ? `${c.nombre} pide otra revisión` : `Pulsera ${t.nombre.toLowerCase()}, ${t.texto.toLowerCase()}` };
+    }
+    function espera() {
+        const c = proximo(), { color, texto } = quienEs();
+        return el('button', { type: 'button', className: 'espera', style: `--triaje:${color}`, onclick: () => atender(c) },
             el('i', { className: 'chapita' }),
-            el('span', {}, el('b', { textContent: 'Siguiente paciente' }), el('small', { textContent: vuelve ? `Vuelve ${c.nombre}: la otra vez no salió bien` : curado ? `${c.nombre} pide otra revisión` : `Pulsera ${t.nombre.toLowerCase()}, ${t.texto.toLowerCase()}` })),
+            el('span', {}, el('b', { textContent: 'Siguiente paciente' }), el('small', { textContent: texto })),
             el('em', { textContent: 'Atender' }));
     }
 
@@ -202,6 +173,7 @@ export function despacho({ el, abrirHoja, hoja, medico, progreso, casos, proximo
         const r = rango(progreso, casos());
         abrirHoja(
             el('h3', { textContent: 'Tu carrera' }),
+            ...comoVas(r),
             el('ol', { className: 'rangos' }, ...RANGOS.map((x, i) => el('li', { className: i < r.n ? 'pasado' : i === r.n ? 'ahora' : '' }, el('span', { textContent: x.nombre }), el('data', { textContent: requisito(x) })))),
             el('p', { className: 'tiempo', textContent: `Cuentan como difíciles los pacientes de dificultad ${DIFICIL} o más. Repetir a alguien no suma.` }),
             el('h4', { textContent: `Medallas: ${progreso.medallas.length} de ${MEDALLAS.length}` }),
@@ -210,5 +182,5 @@ export function despacho({ el, abrirHoja, hoja, medico, progreso, casos, proximo
         );
     }
 
-    return { cabecera, puerta, atascado, ordenador, medallas, medalla, barra, frase: () => FRASES[Math.floor(Math.random() * FRASES.length)] };
+    return { quienEs, atascado, ordenador, medallas, medalla, barra };
 }

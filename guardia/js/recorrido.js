@@ -4,7 +4,8 @@
  * Van por familias: uno con guía y después dos parecidos, sin ayuda. En las
  * cuentas que traen sus propios pacientes se alternan: uno suyo, uno de todos.
  * Las máquinas se compran (tienda.js), y quien necesite una que aún no hay no
- * viene hasta que esté.
+ * viene hasta que esté. En el modo sencillo no hay compras: lo que pide cada
+ * paciente aparece cuando llega.
  */
 import { buscarAccion } from './catalogo.js';
 
@@ -13,7 +14,8 @@ export const progresoNuevo = () => ({
     mejores: {},       // id del caso → mejor puntuación
     resueltos: [],     // los que ya han salido bien
     pendientes: [],    // saltados o fallados: volverán
-    guiados: [],       // casos cuya guía ya se ha usado
+    modo: '',          // 'sencillo' o 'avanzado'. Solo lo eligen las cuentas con pacientes propios
+    guiados: [],       // casos cuya guía ya se ha usado, y lo que Lola ha enseñado de la sala
     equipo: [],        // máquinas instaladas
     aparatos: {},      // máquina → las tiritas que costó
     orden: [],         // el orden al azar de los de la cuenta
@@ -40,7 +42,7 @@ const VISITAS = 60;
 const VUELVE_TRAS = 3;
 
 /** De cero. Se quedan el médico y su ropa, que no son progreso. */
-export const reiniciado = (p, ahora = Date.now()) => ({ ...progresoNuevo(), medico: p.medico, regalos: [...new Set([...(p.regalos || []), ...(p.ropa || [])])], reinicio: Math.max(ahora, (p.reinicio || 0) + 1) });
+export const reiniciado = (p, ahora = Date.now()) => ({ ...progresoNuevo(), medico: p.medico, modo: p.modo || '', regalos: [...new Set([...(p.regalos || []), ...(p.ropa || [])])], reinicio: Math.max(ahora, (p.reinicio || 0) + 1) });
 
 export function barajar(lista, azar = Math.random) {
     const l = [...lista];
@@ -87,6 +89,7 @@ export function fundir(a, b) {
         hoy: [vieja.hoy, nueva.hoy].reduce((x, y) => (y.d > x.d || (y.d === x.d && y.n >= x.n) ? y : x)),
         orden: nueva.orden.length ? nueva.orden : vieja.orden,
         semilla: nueva.semilla || vieja.semilla,
+        modo: nueva.modo || vieja.modo,
         medico: nueva.medico || vieja.medico,
         reputacion: nueva.reputacion + suma(mejores) - suma(nueva.mejores)
     };
@@ -128,8 +131,13 @@ const leToca = (p, c, casos) => (!c.vuelve || p.resueltos.includes(c.vuelve))
 /** Los que quedan por curar y ya podrían llegar, si hubiera con qué atenderlos. */
 export const porCurar = (p, casos) => casos.filter((c) => !p.resueltos.includes(c.id) && leToca(p, c, casos));
 
+export const sencillo = (p) => p.modo === 'sencillo';
+
+/** ¿Se puede usar esta máquina? En el modo sencillo, las de los pacientes que ya han venido y las de quien se atiende. */
+export const hay = (p, m, casos, caso) => p.equipo.includes(m) || (sencillo(p) && casos.some((c) => (c === caso || p.resueltos.includes(c.id) || p.pendientes.includes(c.id)) && necesita(c).includes(m)));
+
 /** Lo que falta en la clínica para poder atenderlo. */
-export const leFalta = (p, caso) => necesita(caso).filter((m) => !p.equipo.includes(m));
+export const leFalta = (p, caso) => (sencillo(p) ? [] : necesita(caso)).filter((m) => !p.equipo.includes(m));
 
 /** Cuánta gente ha pasado desde la última vez que se vio a este paciente. */
 function desde(p, id) {

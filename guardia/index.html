@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/guardia.css?v=12" />
+  <link rel="stylesheet" href="css/guardia.css?v=13" />
   <link rel="stylesheet" href="css/escenas.css?v=7" />
 </head>
 <body>
@@ -25,56 +25,31 @@
   </defs></svg>
   <div class="app" id="app">
 
-    <!-- ── Portada ── -->
-    <main class="pantalla portada" id="portada">
+    <!-- ── Tu sala, vista desde la silla. Es también lo primero que se ve ── -->
+    <main class="pantalla cuarto" id="despacho">
       <div class="techo">
         <button class="volver tuerca" id="btnAjustes" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/><circle cx="12" cy="12" r="6.800"/></svg></button>
         <!-- La página de Ko-fi. Es voluntario y no da nada a cambio; Ajustes usa este mismo enlace -->
         <a class="volver cafe" id="btnCafe" href="https://ko-fi.com/gymspeak" target="_blank" rel="noopener" aria-label="Invitar a un café (se abre Ko-fi)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 10h1.500a2.700 2.700 0 0 1 0 5.400H17"/><path d="M10.500 16c-3.800-2.500-2.800-5 0-3.500 2.800-1.500 3.800 1 0 3.500z" fill="#ff5d77" stroke="none"/><path d="M8 2.500v2M13 2.500v2"/></svg>Un café</a>
-        <button class="volver" id="btnCuenta" type="button" disabled>Entrar</button>
+        <button class="volver" id="btnCuenta" type="button">Entrar</button>
       </div>
-      <div class="letrero">
-        <h1>De guardia</h1>
-      </div>
-      <p class="lema">Llega el paciente. Tú decides qué hacer, y lo que decidas tiene consecuencias.</p>
-      <div class="sala" id="sala" aria-hidden="true"></div>
-      <div class="mostrador">
-        <button class="boton grande" id="btnEmpezar" type="button" disabled>Empezar guardia</button>
-        <div class="pie">
-          <button class="redondo" id="btnSonidoPortada" type="button" aria-label="Sonido" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" /><path class="con" d="M16 9q3 3 0 6M18.500 6.500q6 5.500 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><path class="sin" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-          </button>
-          <div>
-            <time class="hora" id="hora"></time>
-            <p class="marca" id="marca"></p>
-          </div>
-          <a class="redondo" href="/" aria-label="Volver a los proyectos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></a>
-        </div>
-        <p class="aviso-juego">Es un juego para repasar. No sirve para tratar a nadie de verdad.</p>
-      </div>
-    </main>
-
-    <!-- ── Tu sala ── -->
-    <main class="pantalla despacho" id="despacho" hidden>
-      <div class="techo">
-        <button class="volver tuerca" id="btnCasa" type="button" aria-label="Volver a la portada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
-        <button class="monedero" id="btnTiritas" type="button"></button>
-        <button class="volver tuerca" id="btnAjustesSala" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/><circle cx="12" cy="12" r="6.800"/></svg></button>
-      </div>
-      <div class="sala-vista" id="salaVista"></div>
-      <div class="mostrador">
-        <div id="salaDatos"></div>
-        <div id="salaEspera"></div>
-        <div class="canales" id="canales">
-          <button class="canal" id="btnPacientes" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="es-pc"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M6.500 10h3l1.500-3 2 5 1.500-2h3"/></g><g class="es-movil"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M11 18.500h2M9 10h1.500l1-2.500 1.500 4 .8-1.500H15"/></g></svg><span id="nombreMesa">Ordenador</span><b class="globo" id="globoClinica" hidden>!</b></button>
-          <button class="canal" id="btnLibro" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M12 6.500v5M9.500 9h5"/></svg><span>Manual</span></button>
-          <button class="canal" id="btnCarrera" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="6"/><path d="M8.500 10L5 3h4l3 5 3-5h4l-3.500 7M12 12.500v5"/></svg><span>Carrera</span></button>
-          <button class="canal" id="btnMedico" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M4 21c0-5 3.500-7 8-7s8 2 8 7"/></svg><span>Tu médico</span></button>
-          <button class="canal" id="btnRanking" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v4M8 21h8M9 21c0-2 1-3 3-3s3 1 3 3"/></svg><span>Ranking</span></button>
-          <button class="canal" id="btnCorreo" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg><span>Correo</span><b class="globo" id="globo" hidden></b></button>
-          <button class="canal" id="btnCompaneras" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3.500"/><circle cx="17" cy="10" r="2.800"/><path d="M2 20c0-4 2.500-6 6-6s6 2 6 6M16 15c3.500-.5 6 1.500 6 5"/></svg><span id="nombreGente">Amistades</span></button>
-        </div>
-      </div>
+      <div class="cartel"><h1>De guardia</h1><button class="placa" id="btnPlaca" type="button"></button></div>
+      <div class="adorno o-ventana" id="dVentana"><time class="hora" id="hora"></time></div>
+      <button class="objeto o-armario" id="btnMedico" type="button"><i></i><span class="nombre">Armario</span></button>
+      <button class="objeto o-corcho" id="btnCarrera" type="button"><i></i><span class="nombre">Carrera</span></button>
+      <button class="objeto o-trofeo" id="btnRanking" type="button"><i></i><span class="nombre">Ranking</span></button>
+      <button class="objeto o-foto" id="btnCompaneras" type="button" hidden><i></i><span class="nombre"><span id="nombreGente">Amistades</span></span></button>
+      <div class="tablero" aria-hidden="true"></div>
+      <button class="objeto o-telefono" id="btnLlamar" type="button"><i></i><span class="nombre">Teléfono</span></button>
+      <button class="objeto o-pantalla" id="btnPacientes" type="button"><i></i><span class="nombre"><span id="nombreMesa">Ordenador</span></span><b class="globo" id="globoClinica" hidden>!</b></button>
+      <button class="objeto o-manual" id="btnLibro" type="button"><i></i><span class="nombre">Manual</span></button>
+      <button class="objeto o-correo" id="btnCorreo" type="button" hidden><i></i><span class="nombre">Correo</span><b class="globo" id="globo" hidden></b></button>
+      <div class="adorno o-taza" id="dTaza"></div>
+      <button class="boton claro o-modo" id="btnModo" type="button" hidden>Modo avanzado</button>
+      <button class="o-hoja" id="btnEmpezar" type="button" disabled>
+        <i id="dHoja"></i>
+        <span class="papel-mesa"><b id="hojaTitulo">Empezar guardia</b><small id="hojaTexto"></small><em id="hojaBoton">Atender</em><span class="aviso-juego">Es un juego para repasar. No sirve para tratar a nadie de verdad.</span></span>
+      </button>
     </main>
 
     <!-- ── Ficha de llegada ── -->
@@ -122,8 +97,8 @@
           <div class="paciente" id="paciente"></div>
           <div class="doctora" id="doctora"></div>
           <div class="animo" id="animo"><i></i><span></span></div>
-          <button class="librito" id="librito" type="button" aria-label="Abrir el manual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M12 6.500v5M9.500 9h5"/></svg></button>
-          <button class="librito telefono" id="telefono" type="button" aria-label="Llamar a la doctora Ferrer para que te ayude"><svg class="de-telefono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13c0-4 2-6 4-6h6c2 0 4 2 4 6v6H5z"/><circle cx="12" cy="13.500" r="2.800"/><path d="M3 8c0-3 4-4.500 9-4.500S21 5 21 8l-4 1-1-2H8L7 9z"/></svg><svg class="de-libreta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M8.500 2.500v3M12 2.500v3M15.500 2.500v3M8 11l1.200 1.200L11 10M13.500 11.500H16M8 16l1.200 1.200L11 15M13.500 16.500H16"/></svg><b class="globo" hidden></b></button>
+          <button class="librito" id="librito" type="button" aria-label="Abrir el manual"></button>
+          <button class="librito telefono" id="telefono" type="button" aria-label="Llamar a la doctora Ferrer para que te ayude"><b class="globo" hidden></b></button>
           <p class="clave" id="clave" aria-hidden="true" hidden></p>
           <p class="bocadillo" id="bocadillo" role="status" aria-live="polite"></p>
         </div>
@@ -151,6 +126,6 @@
   <dialog class="burbuja" id="burbuja" aria-label="Perfil"></dialog>
 
   <noscript>Este juego necesita JavaScript.</noscript>
-  <script type="module" src="js/app.js?v=14"></script>
+  <script type="module" src="js/app.js?v=15"></script>
 </body>
 </html>

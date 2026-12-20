@@ -9,7 +9,7 @@ import { CATALOGO, EQUIPO } from '../js/catalogo.js';
 import { CASOS, FAMILIAS } from '../js/casos/indice.js';
 import { SOLUCIONES } from './soluciones.mjs';
 import { nuevaPartida, hacer, cerrar, puntuar, apariencia, constantes } from '../js/motor.js';
-import { progresoNuevo, siguiente, necesita, leFalta, conGuia, pasoDeGuia, apuntar, cola, fundir, reiniciado, conSecuela, jornada } from '../js/recorrido.js';
+import { progresoNuevo, siguiente, necesita, leFalta, conGuia, pasoDeGuia, apuntar, cola, fundir, reiniciado, conSecuela, jornada, hay } from '../js/recorrido.js';
 import { avatar } from '../js/avatar.js';
 import { imagen } from '../js/imagenes.js';
 import { hayEscena } from '../js/escenas.js';
@@ -221,4 +221,29 @@ test('el que va último cierra los suyos, y quien vuelve lo hace después y solo
     assert.ok(conSecuela({ ...progresoNuevo(), mejores: { p1: 700 } }, propios[6]));
     assert.ok(!conSecuela({ ...progresoNuevo(), mejores: { p1: 900 } }, propios[6]));
     assert.ok(nuevaPartida(CASOS[0], true).hechos.has('secuela'));
+});
+
+test('en el modo sencillo vienen todos sin comprar nada y siempre hay con qué atenderlos', () => {
+    const p = { ...progresoNuevo(), modo: 'sencillo' }, propios = paquete.casos, todos = [...CASOS, ...propios];
+    const maquinas = () => Object.keys(EQUIPO).filter((m) => hay(p, m, todos));
+    assert.deepEqual(maquinas(), [], 'el primer día no hay máquinas que estorben');
+    let antes = 0;
+    for (let i = 0; i < todos.length; i++) {
+        const c = siguiente(p, CASOS, propios);
+        assert.ok(!p.resueltos.includes(c.id), `${c.id} se repite con gente por venir`);
+        for (const m of necesita(c)) assert.ok(hay(p, m, todos, c), `${c.id}: falta ${m}`);
+        apuntar(p, c, 'cerrado', 900, 3);
+        assert.ok(maquinas().length >= antes);
+        antes = maquinas().length;
+    }
+    assert.equal(p.resueltos.length, todos.length);
+    assert.deepEqual(p.equipo, [], 'nada de esto se queda comprado');
+    p.modo = 'avanzado';
+    assert.deepEqual(maquinas(), [], 'en el avanzado hay que comprarlas');
+});
+
+test('el modo se conserva al reiniciar y al juntar dos copias', () => {
+    assert.equal(reiniciado({ ...progresoNuevo(), modo: 'avanzado' }).modo, 'avanzado');
+    assert.equal(fundir({ ...progresoNuevo(), modo: 'sencillo', cambiado: 1 }, { ...progresoNuevo(), cambiado: 2 }).modo, 'sencillo');
+    assert.equal(fundir({ ...progresoNuevo(), modo: 'sencillo', cambiado: 1 }, { ...progresoNuevo(), modo: 'avanzado', cambiado: 2 }).modo, 'avanzado');
 });

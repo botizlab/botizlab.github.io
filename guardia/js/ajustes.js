@@ -44,10 +44,11 @@ export function cambiar(k, v) {
 }
 
 /**
- * `ui` trae lo de la pantalla: el, abrirHoja, hoja, cuenta (función), pintarSonido,
- * reiniciar, abrirCuenta, salir (función que vuelve a la sala) y alCambiarMesa.
+ * `ui` trae lo de la pantalla: el, abrirHoja, hoja, conCuenta (función),
+ * reiniciar, abrirCuenta, salir (función que vuelve a la sala), alCambiarMesa y
+ * modo, con puede(), avanzado() y poner(si).
  */
-export function panel({ el, abrirHoja, hoja, conCuenta, pintarSonido, reiniciar, abrirCuenta, salir, alCambiarMesa }) {
+export function panel({ el, abrirHoja, hoja, conCuenta, reiniciar, abrirCuenta, salir, alCambiarMesa, modo }) {
     aplicar();
     const boton = (texto, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: texto, onclick });
     const bloque = (titulo, ...dentro) => el('fieldset', { className: 'ajustes' }, el('legend', { textContent: titulo }), ...dentro);
@@ -75,24 +76,27 @@ export function panel({ el, abrirHoja, hoja, conCuenta, pintarSonido, reiniciar,
             el('h3', { textContent: enCaso ? 'Pausa' : 'Ajustes' }),
             enCaso && el('div', { className: 'pausa' }, boton('Seguir con el paciente', () => hoja.close()), boton('Dejarlo y volver a tu sala', () => { hoja.close(); salir(); }, 'claro')),
             bloque('Sonido',
-                interruptor('Sonido', '', sonido.suena(), () => { sonido.despertar(); sonido.alternar(); pintarSonido(); }),
+                interruptor('Sonido', '', sonido.suena(), () => { sonido.despertar(); sonido.alternar(); }),
                 barra('Música', 'musica'),
                 barra('Efectos', 'efectos', () => sonido.efecto('bien')),
                 navigator.vibrate && interruptor('Vibración', '', ajustes.vibrar, (v) => cambiar('vibrar', v))),
             bloque('Imagen',
                 elegir('Tamaño de la letra', 'letra', [['normal', 'Normal'], ['grande', 'Grande'], ['enorme', 'Muy grande']]),
                 elegir('Animaciones al actuar', 'escenas', [['normales', 'Normales'], ['rapidas', 'Rápidas'], ['ninguna', 'Ninguna']]),
-                elegir('En la mesa de tu sala', 'mesa', [['auto', 'Automático'], ['movil', 'Móvil'], ['pc', 'Ordenador']], alCambiarMesa),
+                (!modo.puede() || modo.avanzado()) && elegir('En la mesa de tu sala', 'mesa', [['auto', 'Automático'], ['movil', 'Móvil'], ['pc', 'Ordenador']], alCambiarMesa),
                 interruptor('Menos movimiento', 'Quita rebotes y transiciones.', ajustes.calma, (v) => cambiar('calma', v)),
                 llena),
             bloque('Ayuda',
                 interruptor('Guía de Lola', 'Te lleva de la mano cuando hay algo nuevo. Vale desde el siguiente paciente.', ajustes.lola, (v) => cambiar('lola', v))),
+            !enCaso && modo.puede() && bloque('Juego',
+                interruptor('Modo avanzado', 'Con ordenador, aparatos que se compran, medallas y ranking.', modo.avanzado(), (v) => modo.poner(v))),
             !enCaso && bloque('Apoyar el juego',
                 el('p', { className: 'tiempo', textContent: 'El juego es gratis. Si te gusta, puedes invitarme a un café. Es voluntario y no cambia nada en la partida.' }),
                 el('a', { className: 'boton claro', href: document.getElementById('btnCafe').href, target: '_blank', rel: 'noopener', textContent: 'Invitar a un café' })),
             !enCaso && el('div', {},
                     boton(conCuenta() ? 'Tu cuenta' : 'Entrar o crear una cuenta', abrirCuenta, 'claro'),
                     boton('Reiniciar progreso', confirmar, 'claro borrar'),
+                    el('a', { className: 'boton claro', href: '/', textContent: 'Ir a BotizLab' }),
                     boton('Volver', () => hoja.close()))
         );
     }

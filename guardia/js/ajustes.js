@@ -5,7 +5,7 @@
 import * as sonido from './sonido.js';
 
 /** La página para invitar a un café. Vacío, no se enseña nada. No da nada a cambio. */
-const APOYO = '';
+const APOYO = 'https://ko-fi.com/gymspeak';
 
 const CLAVE = 'guardia.ajustes';
 const DE_SERIE = { musica: 100, efectos: 100, vibrar: true, escenas: 'normales', letra: 'normal', mesa: 'auto', calma: false, lola: true, ayuda: false };   // ayuda: si se tiene la libreta de la doctora

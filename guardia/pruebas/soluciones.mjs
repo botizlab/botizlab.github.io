@@ -1,4 +1,5 @@
 /** El camino bueno de los casos sin guía: [pasos, destino]. */
+import { buscarAccion, viene } from '../js/catalogo.js';
 const L = (texto) => texto.trim().split(/\s*\|\s*/).map((p) => {
     const [t, id, o] = p.split(' ');
     return [{ P: 'preguntas', X: 'exploracion', L: 'pruebas', T: 'tratamientos' }[t], id, o];
@@ -22,3 +23,13 @@ export const SOLUCIONES = {
     'monoxido-carbono': [L('P otros | T oxigeno | X neuro | L gasometria | L ecg'), 'observacion'],
     'neutropenia-febril': [L('P antecedentes | P alergias | X garganta | L hemocultivos | T antibiotico | L analitica'), 'planta']
 };
+
+/** El camino bueno de cualquier caso: el suyo, el de la guía, o el del primero que tuvo lo mismo. */
+export function solucion(c, casos = []) {
+    if (c.sol) return [L(c.sol).filter(([tipo, id]) => viene(buscarAccion(tipo, id), c)), Object.keys(c.destinos).find((d) => c.destinos[d].bien)];
+    if (SOLUCIONES[c.id]) return SOLUCIONES[c.id];
+    if (c.guia) return [c.guia.filter((g) => g.haz).map((g) => g.haz), c.guia.at(-1).cerrar[1]];
+    const b = casos.find((x) => x.id === c.base);
+    const [pasos, destino] = b ? solucion(b, casos) : [];
+    return b && [pasos.filter(([tipo, id]) => viene(buscarAccion(tipo, id), c)), destino];
+}

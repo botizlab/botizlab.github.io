@@ -54,7 +54,14 @@ export const enCabeza = (a, html) => {
     const nino = a.edad < 13;
     return `<g ${nino ? encoger(a) : ''}><g ${agrandar(nino)}>${html}</g></g>`;
 };
-const encoger = (a) => `transform="translate(160 400) scale(${a.edad < 5 ? 0.72 : 0.84}) translate(-160 -400)"`;
+const encoge = (edad) => (edad < 5 ? 0.72 : 0.84);
+/** Lo alto que es alguien al lado de un hombre adulto, descontando lo que ya encoge el dibujo. */
+export function alto({ edad, sexo }) {
+    const talla = edad < 3 ? 0.58 : edad < 5 ? 0.64 : edad < 7 ? 0.7 : edad < 9 ? 0.77 : edad < 11 ? 0.83 : edad < 13 ? 0.89 : edad < 15 ? 0.93 : (sexo === 'm' ? 0.94 : 1) - (edad > 74 ? 0.03 : 0);
+    // La cabeza infantil va más agrandada: de ahí el 1,037
+    return Math.min(1, edad < 13 ? talla / (encoge(edad) * 1.037) : talla);
+}
+const encoger = (a) => `transform="translate(160 400) scale(${encoge(a.edad)}) translate(-160 -400)"`;
 /** Dónde queda el brazo por el que se pincha. */
 export const brazoX = (a) => 160 + (CUERPOS[a.complexion] || CUERPOS.medio).hombro + 18;
 
@@ -127,7 +134,17 @@ const GORROS = {
     dibujos: (L, R, c) => GORROS.quirofano(L, R, c) + `<path d="M${L - 5} 92C${L - 12} 50 ${L + 20} 35 160 35S${R + 12} 50 ${R + 5} 92C${R - 14} 78 ${R - 32} 73 160 73S${L + 14} 78 ${L - 5} 92Z" fill="url(#est-corazones)"/>`,
     cinta: (L, R) => `<path d="M${L - 5} 108C${L - 2} 58 ${L + 24} 48 160 48S${R + 2} 58 ${R + 5} 108" fill="none" stroke="#e5548a" stroke-width="10" stroke-linecap="round"/><g transform="translate(${R - 14} 56) rotate(24)">${bulto('M0 0C-8 -16 -28 -18 -28 -2S-8 14 0 0C8 -16 28 -18 28 -2S8 14 0 0Z', '#e5548a')}<circle r="6" fill="#f58bb3" ${tr(3)}/></g>`,
     navidad: (L, R) => `${bulto(`M${L - 2} 84C${L + 6} 40 ${L + 40} 20 168 18C${R - 8} 16 ${R + 22} 40 ${R + 26} 84C${R + 14} 70 ${R + 6} 62 ${R - 4} 58L${R + 2} 84Z`, '#d8343c', 'vol-ropa')}<circle cx="${R + 27}" cy="92" r="14" fill="#fff"/><circle cx="${R + 27}" cy="92" r="14" fill="url(#vol-bola)"/>${bulto(`M${L - 4} 78C${L + 20} 62 ${R - 20} 62 ${R + 4} 78C${R + 14} 84 ${R + 10} 102 ${R - 2} 100C${R - 24} 86 ${L + 24} 86 ${L + 2} 100C${L - 10} 102 ${L - 14} 84 ${L - 4} 78Z`, '#ffffff', 'vol-ropa')}`,
-    birrete: (L, R) => `${bulto(`M${L + 2} 92V62H${R - 2}V92C${R - 24} 78 ${L + 24} 78 ${L + 2} 92Z`, '#2c3a52', 'vol-ropa')}${bulto(`M160 24L${R + 22} 50L160 74L${L - 22} 50Z`, '#37496a', 'vol-ropa')}<path d="M160 49Q${R - 6} 46 ${R + 8} 58V84" fill="none" stroke="#ffc233" stroke-width="4" stroke-linecap="round"/><path d="M${R + 2} 82h12l2 20h-16z" fill="#ffc233"/>`
+    birrete: (L, R) => `${bulto(`M${L + 2} 92V62H${R - 2}V92C${R - 24} 78 ${L + 24} 78 ${L + 2} 92Z`, '#2c3a52', 'vol-ropa')}${bulto(`M160 24L${R + 22} 50L160 74L${L - 22} 50Z`, '#37496a', 'vol-ropa')}<path d="M160 49Q${R - 6} 46 ${R + 8} 58V84" fill="none" stroke="#ffc233" stroke-width="4" stroke-linecap="round"/><path d="M${R + 2} 82h12l2 20h-16z" fill="#ffc233"/>`,
+    reno: (L, R) => {
+        const cuerno = (x, d) => `<path d="M${x} 58C${x - 4 * d} 40 ${x + 10 * d} 34 ${x + 14 * d} 10M${x + 5 * d} 37C${x + 18 * d} 36 ${x + 26 * d} 30 ${x + 30 * d} 18M${x} 46C${x - 8 * d} 40 ${x - 10 * d} 32 ${x - 8 * d} 24" fill="none"`;
+        const par = (color, ancho) => [[L + 28, -1], [R - 28, 1]].map(([x, d]) => `${cuerno(x, d)} stroke="${color}" stroke-width="${ancho}" stroke-linecap="round"/>`).join('');
+        return `${par('#34444e', 13)}${par('#b07a4c', 8)}<path d="M${L - 5} 108C${L - 2} 58 ${L + 24} 48 160 48S${R + 2} 58 ${R + 5} 108" fill="none" stroke="#c9343a" stroke-width="10" stroke-linecap="round"/>`;
+    },
+    corona: (L, R) => {
+        // Hojas que suben por los dos lados y casi se tocan arriba
+        const hoja = (t, d) => { const g = Math.PI * (0.06 + t * 0.4), x = 160 + d * (R - 156) * Math.cos(g), y = 104 - 60 * Math.sin(g); return `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(d * (-20 - 62 * t)).toFixed(0)})" d="M0 9C-9 2 -8 -10 0 -17C8 -10 9 2 0 9Z" fill="#ffc233" stroke="#a87412" stroke-width="2.500" stroke-linejoin="round"/>`; };
+        return [1, -1].flatMap((d) => [0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => hoja(t, d))).join('');
+    }
 };
 const CHAPAS = {
     tirita: '<g transform="rotate(-30)"><rect x="-14" y="-6" width="28" height="12" rx="6" fill="#f3b98d" stroke="#b9774a" stroke-width="1.500"/><rect x="-5" y="-6" width="10" height="12" fill="#fde3cd"/></g>',
@@ -289,10 +306,10 @@ export function piezaDrenaje(x, y) {
 }
 
 /** Gente para la sala de espera: los datos se combinan, nadie sale repetido. */
-export function avatarAlAzar(azar = Math.random) {
+export function avatarAlAzar(azar = Math.random, fijo = {}) {
     const de = (l) => l[Math.floor(azar() * l.length)];
-    const sexo = de(['h', 'm']);
-    const edad = de([4, 8, 11, 17, 22, 29, 36, 44, 53, 64, 73, 85]);
+    const sexo = fijo.sexo || de(['h', 'm']);
+    const edad = fijo.edad ?? de([4, 8, 11, 17, 22, 29, 36, 44, 53, 64, 73, 85]);
     const canas = edad > 62;
     const nino = edad < 13;
     const estilos = sexo === 'h'

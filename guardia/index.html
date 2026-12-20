@@ -7,12 +7,18 @@
   <meta name="description" content="Un juego de urgencias. Llega el paciente, preguntas, exploras, pides pruebas y tratas. Lo que decidas tiene consecuencias." />
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#58bfe9" />
+  <!-- Añadido a la pantalla de inicio, se abre sin las barras del navegador -->
+  <link rel="manifest" href="app.webmanifest" />
+  <link rel="apple-touch-icon" href="img/icono-180.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="De guardia" />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/guardia.css?v=13" />
-  <link rel="stylesheet" href="css/escenas.css?v=7" />
+  <link rel="stylesheet" href="css/guardia.css?v=14" />
+  <link rel="stylesheet" href="css/escenas.css?v=8" />
 </head>
 <body>
   <!-- La luz de los personajes. Va con tamaño cero y no con display:none, que la apagaría -->
@@ -30,7 +36,7 @@
       <div class="techo">
         <button class="volver tuerca" id="btnAjustes" type="button" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/><circle cx="12" cy="12" r="6.800"/></svg></button>
         <!-- La página de Ko-fi. Es voluntario y no da nada a cambio; Ajustes usa este mismo enlace -->
-        <a class="volver cafe" id="btnCafe" href="https://ko-fi.com/gymspeak" target="_blank" rel="noopener" aria-label="Invitar a un café (se abre Ko-fi)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 10h1.500a2.700 2.700 0 0 1 0 5.400H17"/><path d="M10.500 16c-3.800-2.500-2.800-5 0-3.500 2.800-1.500 3.800 1 0 3.500z" fill="#ff5d77" stroke="none"/><path d="M8 2.500v2M13 2.500v2"/></svg>Un café</a>
+        <a class="volver cafe" id="btnCafe" href="https://ko-fi.com/gymspeak" target="_blank" rel="noopener" aria-label="Invitar a un café (se abre Ko-fi)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 10h1.500a2.700 2.700 0 0 1 0 5.400H17"/><path d="M10.500 16c-3.800-2.500-2.800-5 0-3.500 2.800-1.500 3.800 1 0 3.500z" fill="#ff5d77" stroke="none"/><path d="M8 2.500v2M13 2.500v2"/></svg><span>Un café</span></a>
         <button class="volver" id="btnCuenta" type="button">Entrar</button>
       </div>
       <div class="cartel"><h1>De guardia</h1><button class="placa" id="btnPlaca" type="button"></button></div>
@@ -43,7 +49,7 @@
       <button class="objeto o-telefono" id="btnLlamar" type="button"><i></i><span class="nombre">Teléfono</span></button>
       <button class="objeto o-pantalla" id="btnPacientes" type="button"><i></i><span class="nombre"><span id="nombreMesa">Ordenador</span></span><b class="globo" id="globoClinica" hidden>!</b></button>
       <button class="objeto o-manual" id="btnLibro" type="button"><i></i><span class="nombre">Manual</span></button>
-      <button class="objeto o-correo" id="btnCorreo" type="button" hidden><i></i><span class="nombre">Correo</span><b class="globo" id="globo" hidden></b></button>
+      <button class="objeto o-correo" id="btnCorreo" type="button"><i></i><span class="nombre">Correo</span><b class="globo" id="globo" hidden></b></button>
       <div class="adorno o-taza" id="dTaza"></div>
       <button class="boton claro o-modo" id="btnModo" type="button" hidden>Modo avanzado</button>
       <button class="o-hoja" id="btnEmpezar" type="button" disabled>
@@ -98,7 +104,7 @@
           <div class="doctora" id="doctora"></div>
           <div class="animo" id="animo"><i></i><span></span></div>
           <button class="librito" id="librito" type="button" aria-label="Abrir el manual"></button>
-          <button class="librito telefono" id="telefono" type="button" aria-label="Llamar a la doctora Ferrer para que te ayude"><b class="globo" hidden></b></button>
+          <button class="librito telefono" id="telefono" type="button" aria-label="Llamar al doctor Botiz para que te ayude"></button>
           <p class="clave" id="clave" aria-hidden="true" hidden></p>
           <p class="bocadillo" id="bocadillo" role="status" aria-live="polite"></p>
         </div>
@@ -110,7 +116,7 @@
           <p id="guiaTexto" role="status" aria-live="polite"></p>
           <button class="boton claro" id="guiaVale" type="button" hidden>Vale</button>
         </div>
-        <button class="tira" id="tira" type="button" hidden></button>
+        <button class="tira" id="tira" type="button" hidden><i></i><span></span></button>
         <nav class="pestanas" id="pestanas" role="tablist"></nav>
         <div class="bandeja" id="bandeja" role="tabpanel"></div>
       </section>
@@ -126,6 +132,6 @@
   <dialog class="burbuja" id="burbuja" aria-label="Perfil"></dialog>
 
   <noscript>Este juego necesita JavaScript.</noscript>
-  <script type="module" src="js/app.js?v=15"></script>
+  <script type="module" src="js/app.js?v=16"></script>
 </body>
 </html>

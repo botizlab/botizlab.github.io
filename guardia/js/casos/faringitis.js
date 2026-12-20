@@ -56,8 +56,8 @@ export default {
     guia: [
         { haz: ['preguntas', 'motivo'], texto: 'Tu primera paciente. Empieza por preguntarle qué le pasa.' },
         { haz: ['preguntas', 'otros'], texto: 'Fiebre sin tos hace pensar en una bacteria. Pregúntalo.' },
-        { mira: 'libro', texto: 'Arriba a la derecha tienes tu libro. Ábrelo y te lo enseño.' },
-        { mira: 'telefono', texto: 'Y si te atascas, llama por teléfono: la doctora Ferrer te trae su libreta y va apuntando lo que veas.' },
+        { mira: 'libro', texto: 'Arriba a la derecha tienes tu manual. Ábrelo un momento.' },
+        { mira: 'telefono', texto: 'Y si te atascas, llama por teléfono al doctor Botiz: te dirá qué haría él.' },
         { haz: ['exploracion', 'garganta'], texto: 'Ahora, explorar. Mírale la garganta con la linterna.' },
         { haz: ['exploracion', 'cuello'], texto: 'Hay placas. Busca ganglios en el cuello.' },
         { haz: ['pruebas', 'estrepto'], texto: 'Todo apunta al estreptococo. Confírmalo con el test rápido.' },
@@ -95,6 +95,7 @@ export default {
         'La penicilina y la amoxicilina son las de elección, durante 10 días. Amoxicilina con clavulánico no hace falta.'
     ],
     fuentes: [
-        { nombre: 'AEP: faringoamigdalitis aguda', url: 'https://www.aeped.es/sites/default/files/documentos/4_faringoamigdalitis_aguda.pdf' }
+        { nombre: 'Manual MSD: faringoamigdalitis', url: 'https://www.msdmanuals.com/es/professional/trastornos-otorrinolaringol%C3%B3gicos/trastornos-bucales-y-far%C3%ADngeos/faringoamigdalitis' },
+        { nombre: 'Guía NICE: dolor de garganta agudo', url: 'https://www.nice.org.uk/guidance/ng84' }
     ]
 };

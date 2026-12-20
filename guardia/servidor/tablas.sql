@@ -203,7 +203,7 @@ AS $$
     'resueltos',  CASE WHEN jsonb_typeof(g.progreso->'resueltos') = 'array' THEN jsonb_array_length(g.progreso->'resueltos') ELSE 0 END,
     'media',      CASE WHEN jsonb_typeof(g.progreso->'resueltos') = 'array' AND jsonb_typeof(g.progreso->'mejores') = 'object' THEN
                     (SELECT coalesce(round(avg(public.guardia_numero(g.progreso->'mejores'->r.id, 1000))), 0)::int
-                     FROM (SELECT x.id FROM jsonb_array_elements_text(g.progreso->'resueltos') x(id) LIMIT 100) r) ELSE 0 END,
+                     FROM (SELECT x.id FROM jsonb_array_elements_text(g.progreso->'resueltos') x(id) LIMIT 400) r) ELSE 0 END,
     'racha',      public.guardia_numero(g.progreso->'mejorRacha', 9999),
     'rango',      public.guardia_numero(g.progreso->'rango', 20),
     'medallas',   CASE WHEN jsonb_typeof(g.progreso->'medallas') = 'array' AND jsonb_array_length(g.progreso->'medallas') <= 40 THEN g.progreso->'medallas' ELSE '[]'::jsonb END,
@@ -365,7 +365,7 @@ BEGIN
   IF v_usuario IS NULL THEN
     RAISE EXCEPTION 'Hay que iniciar sesion';
   END IF;
-  IF p_progreso IS NULL OR jsonb_typeof(p_progreso) <> 'object' OR length(p_progreso::text) > 20000
+  IF p_progreso IS NULL OR jsonb_typeof(p_progreso) <> 'object' OR length(p_progreso::text) > 60000
      OR jsonb_typeof(p_progreso->'mejores') IS DISTINCT FROM 'object'
      OR jsonb_typeof(p_progreso->'reputacion') IS DISTINCT FROM 'number' THEN
     RAISE EXCEPTION 'Progreso mal formado';
@@ -373,7 +373,7 @@ BEGIN
 
   SELECT coalesce(sum(least(greatest(CASE WHEN jsonb_typeof(m.value) = 'number' THEN (m.value #>> '{}')::numeric ELSE 0 END, 0), 1000)), 0)
   INTO v_tope
-  FROM (SELECT value FROM jsonb_each(p_progreso->'mejores') LIMIT 100) m;
+  FROM (SELECT value FROM jsonb_each(p_progreso->'mejores') LIMIT 400) m;
 
   v_rep := floor(least(greatest((p_progreso->>'reputacion')::numeric, 0), v_tope));
 

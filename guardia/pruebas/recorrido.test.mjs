@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { CATALOGO, EQUIPO } from '../js/catalogo.js';
 import { CASOS, FAMILIAS } from '../js/casos/indice.js';
-import { SOLUCIONES } from './soluciones.mjs';
+import { solucion } from './soluciones.mjs';
 import { nuevaPartida, hacer, cerrar, puntuar, apariencia, constantes } from '../js/motor.js';
 import { progresoNuevo, siguiente, necesita, leFalta, conGuia, pasoDeGuia, apuntar, cola, fundir, reiniciado, conSecuela, jornada, hay } from '../js/recorrido.js';
 import { avatar } from '../js/avatar.js';
@@ -41,7 +41,7 @@ test('cada paciente se puede tratar con las máquinas que pide, y no viene antes
             p.equipo.push(m);
         }
         assert.equal(siguiente(p, CASOS).id, c.id);
-        const [pasos, destino] = c.guia ? [c.guia.filter((g) => g.haz).map((g) => g.haz), c.guia.at(-1).cerrar[1]] : SOLUCIONES[c.id];
+        const [pasos, destino] = solucion(c, CASOS);
         if (c.guia) assert.equal(c.guia.at(-1).cerrar[0], c.diagnostico, c.id);
         const { e, p: nota } = jugar(c, pasos, destino, p.equipo);
         assert.equal(nota.estrellas, 3, `${c.id}: ${JSON.stringify(nota.partes)}`);
@@ -169,7 +169,7 @@ test('nada de la carpeta privada se nombra en el código público', () => {
     const publico = ['app', 'recorrido', 'cuenta', 'acceso', 'medico', 'avatar', 'escenas', 'motor', 'catalogo'].map((f) => {
         const u = new URL(`../js/${f}.js`, import.meta.url);
         return existsSync(u) ? readFileSync(u, 'utf8') : '';
-    }).join('\n');
+    }).join('\n').replaceAll('Carlos, el doctor Botiz', ''); // quien lo ha hecho, que sí quiere salir
     for (const n of [...paquete.casos, ...Object.values(paquete.medicos)].map((x) => x.nombre)) {
         assert.ok(!new RegExp(`\\b${n}\\b`).test(publico), `aparece un nombre real: ${n}`);
     }

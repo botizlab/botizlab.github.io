@@ -4,20 +4,21 @@
  */
 
 import { CASOS } from './casos/indice.js';
-import { CATALOGO, EQUIPO, TRIAJE, buscarAccion } from './catalogo.js';
+import { CATALOGO, EQUIPO, TRIAJE, buscarAccion, viene } from './catalogo.js';
 import { nuevaPartida, hacer, constantes, oscilar, estado, humor, cerrar, saltar, puntuar, sobreDiez, apariencia, protegido } from './motor.js';
 import { siguiente, conGuia, conSecuela, pasoDeGuia, apuntar, cola, sencillo, hay } from './recorrido.js';
 import { progreso, propio, cuenta, companeras, buzon, sinLeer, verBuzon, hayPartidaSuelta, guardar, reiniciar, abrir } from './cuenta.js';
 import { acceso } from './acceso.js';
 import { correo } from './correo.js';
-import { ajustes, velocidad, panel, cambiar as ajustar, mesaCon } from './ajustes.js';
+import { ajustes, velocidad, panel, mesaCon, llenar } from './ajustes.js';
 import { ramas, frase, quienHabla } from './charla.js';
 import { MEDICO, editor } from './medico.js';
 import * as muebles from './muebles.js';
-import { tutorial, LOLA } from './tutorial.js';
+import { tutorial, NEKI } from './tutorial.js';
+import { BOTIZ, consejo } from './botiz.js';
 import { TIRITA, saldo, abierta, comprar, comprarAparato, puedeMejorar, quedarseLoPuesto, extraPor } from './tienda.js';
 import { perfil, fichaLimpia } from './perfil.js';
-import { avatar } from './avatar.js';
+import { avatar, alto } from './avatar.js';
 import { imagen } from './imagenes.js';
 import { representar } from './escenas.js';
 import { libro } from './libro.js';
@@ -79,7 +80,7 @@ const persona = () => ({ ...e.caso.avatar, edad: e.caso.edad, sexo: e.caso.sexo 
 
 let proximo = null;     // quien espera en la puerta. Se decide una vez
 const quienEspera = () => (proximo ??= siguiente(progreso, CASOS, propio.casos));
-const mesa = despacho({ el, abrirHoja, hoja, progreso, guardar, proximo: quienEspera, casos: () => cola(progreso, CASOS, propio.casos), atender: (c) => { hoja.close(); sonido.efecto('toque'); llega(c); }, icono: (m) => ICONO_EQUIPO[m], comprar: instalar });
+const mesa = despacho({ el, abrirHoja, hoja, progreso, guardar, proximo: quienEspera, casos: () => cola(progreso, CASOS, propio.casos), atender: (c) => { hoja.close(); sonido.efecto('toque'); llega(c); }, icono: (m) => ICONO_EQUIPO[m], comprar: instalar, ranking: () => cuentas.ranking() });
 
 /** Un aparato nuevo para la clínica. */
 function instalar(m) {
@@ -160,7 +161,7 @@ $('btnModo').addEventListener('click', () => {
     );
 });
 
-// ─── Lola te enseña la sala ───
+// ─── Ñeki te enseña la sala ───
 
 const tour = tutorial({ el, raiz: $('despacho'), sonido });
 const SALA = 'sala', SALA_AVANZADA = 'sala-avanzada';      // se apuntan en `guiados`, con las guías de los casos
@@ -171,12 +172,12 @@ function presentar(todo = false) {
     const facil = sencillo(progreso), vista = (id) => todo !== true && progreso.guiados.includes(id);
     const pasos = [
         ...(vista(SALA) ? [] : [
-            { texto: `Hola${cuenta?.nombre ? `, ${cuenta.nombre}` : ''}. Soy Lola, enfermera de urgencias. Esta es tu sala, y te la enseño en un momento.`, acciones: cuenta || todo === true || propio.casos.length ? [] : [['Ya tengo cuenta', () => cuentas.abrir()]] },
+            { texto: `Hola${cuenta?.nombre ? `, ${cuenta.nombre}` : ''}. Soy Ñeki, enfermera de urgencias. Esta es tu sala, y te la enseño en un momento.`, acciones: cuenta || todo === true || propio.casos.length ? [] : [['Ya tengo cuenta', () => cuentas.abrir()]] },
             { que: $('btnMedico'), texto: 'En el armario cambias tu aspecto: el pelo, la bata, los gorros. En el espejo ves cómo te queda.' },
-            { que: $('btnLlamar'), texto: 'Si te atascas con un paciente, llama por teléfono. Vendrá la doctora Ferrer a echarte una mano, y no pierdes puntos.' },
-            { que: $('btnLibro'), texto: 'En el manual tienes los síntomas, las pruebas y las medicinas. El teléfono y el manual están también en la consulta.' }]),
+            { que: $('btnLlamar'), texto: 'Si te atascas con algún paciente, llama por teléfono. Vendrá el doctor Botiz a ayudarte, para que no se te muera el paciente. ¡Aunque sé que no necesitas ayuda! :)' },
+            { que: $('btnLibro'), texto: 'Este es tu manual. Aquí tienes todos tus apuntes del año para no cagarla, aunque sé que lo harás perfecto. El teléfono y el manual estarán también en la consulta.' }]),
         ...(facil || vista(SALA_AVANZADA) ? [] : [
-            { que: $('btnPacientes'), texto: `En el ${mesaCon() === 'movil' ? 'móvil' : 'ordenador'} están tus pacientes y tu clínica. Hay gente que no puede venir hasta que compres los aparatos que necesita.` },
+            { que: $('btnPacientes'), texto: `Aquí está el ${mesaCon() === 'movil' ? 'móvil' : 'ordenador'}: todo médico cualificado necesita uno. En él verás a tus pacientes y tu clínica, y también podrás comprar el material médico que te haga falta.` },
             { que: $('btnMedico').lastElementChild, texto: 'Se compran con tiritas, que ganas curando. También valen para la ropa del armario.' },
             { que: $('btnCarrera'), texto: 'En el corcho ves tu rango, tus medallas y el objetivo de hoy.' }])
     ];
@@ -196,8 +197,8 @@ $('btnLlamar').addEventListener('click', () => {
     sonido.efecto('toque');
     abrirHoja(
         el('h3', { textContent: 'Teléfono' }),
-        el('p', { className: 'resultado', textContent: 'En la consulta, si no sabes cómo seguir, llama. La doctora Ferrer te deja su libreta, con lo que has descubierto y lo que podría ser. No quita puntos.' }),
-        el('button', { type: 'button', className: 'boton', textContent: 'Que Lola me enseñe la sala', onclick: () => { hoja.close(); presentar(true); } }),
+        el('p', { className: 'resultado', textContent: 'En la consulta, si no sabes cómo seguir, llama. Vendrá Carlos, el doctor Botiz, que es el jefe de la guardia, y te dirá qué haría él. Puedes llamarle las veces que quieras: no quita puntos.' }),
+        el('button', { type: 'button', className: 'boton', textContent: 'Que Ñeki me enseñe la sala', onclick: () => { hoja.close(); presentar(true); } }),
         el('button', { type: 'button', className: 'boton claro', textContent: 'Volver', onclick: () => hoja.close() })
     );
 });
@@ -225,8 +226,6 @@ function miPerfil() {
 
 function pintarGlobo() {
     const n = cuenta ? sinLeer() : 0;
-    // En el modo sencillo, el sobre solo está cuando trae algo
-    $('btnCorreo').hidden = !cuenta || (sencillo(progreso) && !n);
     $('globo').hidden = !n;
     $('globo').textContent = n;
     $('btnCorreo').setAttribute('aria-label', n ? `Correo, ${n} sin leer` : 'Correo');
@@ -274,7 +273,7 @@ $('btnMedico').addEventListener('click', () => { sonido.efecto('toque'); elegirM
 $('btnPacientes').addEventListener('click', () => { sonido.efecto('toque'); mesa.ordenador($('globoClinica').hidden ? 'pacientes' : 'clinica'); });
 $('btnPlaca').addEventListener('click', () => miPerfil());
 $('btnCarrera').addEventListener('click', () => { sonido.efecto('toque'); mesa.medallas(); });
-$('btnEmpezar').addEventListener('click', () => { sonido.despertar(); sonido.efecto('toque'); llega(quienEspera()); });
+$('btnEmpezar').addEventListener('click', () => { llenar(); sonido.despertar(); sonido.efecto('toque'); llega(quienEspera()); });
 
 // ═══════════════════ Llegada ═══════════════════
 
@@ -287,8 +286,7 @@ async function llega(caso) {
     tema = null;
     abiertas = {};
     guiando = ajustes.lola && conGuia(progreso, caso);
-    // Lo que Lola ya no tiene que enseñar: si la libreta está aquí, sobra hablar del teléfono
-    e.vistos = new Set(ajustes.ayuda ? ['telefono'] : []);
+    e.vistos = new Set();       // lo que Ñeki ya ha enseñado: el manual, el teléfono
     const t = TRIAJE[caso.triaje];
     const claro = caso.triaje === 3 || caso.triaje === 2;
 
@@ -310,7 +308,7 @@ async function llega(caso) {
 
 // ═══════════════════ La guía ═══════════════════
 
-$('guiaFoto').innerHTML = avatar(LOLA, { expresion: 'alivio' }, { texto: 'Lola, enfermera' });
+$('guiaFoto').innerHTML = avatar(NEKI, { expresion: 'alivio' }, { texto: 'Ñeki, enfermera' });
 
 const paso = () => (guiando && e && !e.fin ? pasoDeGuia(e.caso.guia, e.registro, e.vistos) : null);
 const toca = (tipo, id) => { const p = paso(); return !!p?.haz && p.haz[0] === tipo && p.haz[1] === id; };
@@ -326,58 +324,53 @@ function pintarGuia() {
     document.querySelector('.accion.toca')?.scrollIntoView({ block: 'nearest' });
 }
 
-const manual = libro({ el, abrirHoja, hoja, ajustes, partida: () => (e && !e.fin ? e : null), devolver: () => { ajustar('ayuda', false); pintarGuia(); decir('Vale, me la llevo. Llámame si te atascas.', 'doctora'); } });
+const manual = libro({ el, abrirHoja, hoja, historia: verHistoria, partida: () => (e && !e.fin ? e : null) });
 
-/** Lo de la esquina: el teléfono o, si ya ha venido la doctora, su libreta. Y la franja con lo que dice. */
+/** La franja de la libreta: lo que podría ser, según lo que se ha visto. */
 function pintarLibro() {
     const r = e && !e.fin ? manual.resumen() : null;
-    const b = $('telefono'), globo = b.querySelector('.globo');
-    const nuevas = r ? descubierto(e).length - (e.leidas || 0) : 0;
-    b.toggleAttribute('data-libreta', !!ajustes.ayuda);
-    b.setAttribute('aria-label', ajustes.ayuda ? 'Ver la libreta de la doctora Ferrer' : 'Llamar a la doctora Ferrer para que te ayude');
-    globo.hidden = nuevas <= 0;
-    globo.textContent = nuevas;
     $('tira').hidden = !r || !!paso();
-    if (r) $('tira').textContent = r.texto;
+    if (r) $('tira').lastElementChild.textContent = r;
 }
 function abrirLibro(donde) {
     if (ocupado || charlando) return;
     sonido.efecto('toque');
-    const explica = paso()?.mira === 'libro' ? 'Marca los síntomas que veas y mira a qué se parecen. En las otras pestañas pone cuándo pedir cada prueba y cuándo dar cada medicina.' : '';
+    const explica = paso()?.mira === 'libro' ? 'Escribe lo que buscas, o elige un apartado. En «¿Qué puede ser?» marcas lo que tiene y te dice a qué se parece.' : '';
     manual.abrir(donde, explica);
     e?.vistos.add('libro');
     if (explica) pintarBandeja();
 }
-function abrirLibreta() {
+function abrirLibreta(dice) {
     if (ocupado || charlando) return;
     sonido.efecto('toque');
-    e.leidas = descubierto(e).length;
-    manual.libreta();
-    pintarLibro();
+    manual.libreta(dice);
 }
-/** Si te atascas: viene la doctora y te deja su libreta hasta que se la devuelvas. No quita puntos. */
+/** Si te atascas: viene el doctor Botiz y dice qué haría él. No quita puntos. */
 async function llamar() {
     if (ocupado || charlando || e.fin) return;
     const partida = e;
-    await escena('telefono', 'Llamas a la doctora Ferrer');
+    // La escena, solo la primera vez con cada paciente
+    if (!e.llamadas) await escena('telefono', 'Llamas al doctor Botiz');
     if (e !== partida) return;
-    ajustar('ayuda', true);
-    e.conLibreta = true;
+    e.llamadas = (e.llamadas || 0) + 1;
     e.vistos.add('telefono');
     pintarBandeja();
-    abrirLibreta();
+    const saluda = e.llamadas === 1 ? 'Aquí estoy. ' : '';
+    abrirLibreta({ cara: avatar(BOTIZ, { expresion: 'alivio' }, { texto: BOTIZ.nombre }), nombre: `${BOTIZ.nombre}, ${BOTIZ.cargo.toLowerCase()}`, texto: saluda + consejo(e) });
 }
 $('librito').innerHTML = muebles.manual();
-$('telefono').insertAdjacentHTML('afterbegin', muebles.telefono() + muebles.libreta());
-$('librito').addEventListener('click', (ev) => { ev.stopPropagation(); abrirLibro('sintomas'); });
-$('telefono').addEventListener('click', (ev) => { ev.stopPropagation(); (ajustes.ayuda ? abrirLibreta : llamar)(); });
+$('telefono').innerHTML = muebles.telefono();
+$('tira').firstElementChild.innerHTML = muebles.libreta();
+$('librito').addEventListener('click', (ev) => { ev.stopPropagation(); abrirLibro(); });
+$('telefono').addEventListener('click', (ev) => { ev.stopPropagation(); llamar(); });
 $('guiaVale').addEventListener('click', () => { sonido.efecto('toque'); e.vistos.add('telefono'); pintarBandeja(); });
-$('tira').addEventListener('click', abrirLibreta);
-$('btnLibro').addEventListener('click', () => abrirLibro('sintomas'));
+$('tira').addEventListener('click', () => abrirLibreta());
+$('btnLibro').addEventListener('click', () => abrirLibro());
 $('monitor').addEventListener('click', () => abrirLibro('constantes'));
 $('monitor').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') abrirLibro('constantes'); });
 
 $('btnAtender').addEventListener('click', () => {
+    llenar();
     $('chapa').textContent = TRIAJE[e.caso.triaje].nombre;
     $('coNombre').textContent = `${e.caso.nombre}, ${e.caso.edad}`;
     ver('consulta');
@@ -493,6 +486,7 @@ function pintarAnimo() {
 }
 function pintarFamiliar() {
     const f = e.caso.familiar;
+    $('familiar').style.height = f ? `${alto(f.avatar) * 94}%` : '';
     $('familiar').innerHTML = f ? avatar(f.avatar, { expresion: enfadada() ? 'enfado' : 'neutro' }, { texto: f.nombre }) : '';
 }
 
@@ -500,16 +494,16 @@ function pintarPaciente(hablando = false) {
     pintarMonitor();
     $('reloj').textContent = `${e.minuto} min`;
     const textos = { estable: 'estable', grave: 'grave', critico: 'crítico', parada: 'en parada' };
+    $('paciente').style.height = `${alto(persona()) * 100}%`;
     $('paciente').innerHTML = avatar(persona(), { ...aspecto(), hablando }, { texto: `${e.caso.nombre}, ${textos[estado(e)]}` });
 }
 
 let callar = 0;
-/** Alguien dice algo: el paciente, quien le acompaña o tu médico. */
+/** Alguien dice algo: el paciente, quien le acompaña o tu médico. Al tocar, se quita. */
 function decir(texto, quien = 'paciente') {
     const b = $('bocadillo');
     b.dataset.quien = quien;
-    const nombre = quien === 'familiar' ? e.caso.familiar.nombre : quien === 'doctora' && 'Doctora Ferrer';
-    b.replaceChildren(...(nombre ? [el('b', { textContent: nombre })] : []), texto);
+    b.replaceChildren(...(quien === 'familiar' ? [el('b', { textContent: e.caso.familiar.nombre })] : []), texto, el('small', { 'aria-hidden': 'true', textContent: 'toca para continuar' }));
     b.classList.remove('nuevo');
     void b.offsetWidth;
     b.classList.add('nuevo');
@@ -522,11 +516,14 @@ function decir(texto, quien = 'paciente') {
 
 /** Tu médico está siempre en la consulta; aquí solo le cambia la cara. */
 function entraMedico(expresion = 'neutro') {
+    $('doctora').style.height = `${alto(medico()) * 92}%`;
     $('doctora').innerHTML = avatar(medico(), { expresion }, { texto: 'Tu médico' });
 }
 
 let seguirYa = null;
-$('cama').addEventListener('click', () => seguirYa?.());
+const tocarEscena = () => { if (seguirYa) seguirYa(); else $('bocadillo').textContent = ''; };
+$('cama').addEventListener('click', tocarEscena);
+addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('consulta').hidden && !hoja.open) tocarEscena(); });
 
 /** Tu médico hace la pregunta, y después le contestan. Tocando la escena se adelanta. */
 async function preguntar(id, texto) {
@@ -587,7 +584,7 @@ function pintarBandeja() {
     b.scrollTop = 0;
     pintarPestanas();
     if (pestana === 'cerrar') { pintarCierre(b); return pintarGuia(); }
-    const posibles = CATALOGO[pestana].filter((a) => !a.solo || (a.solo === e.caso.sexo && e.caso.edad > 11 && e.caso.edad < 56));
+    const posibles = CATALOGO[pestana].filter((a) => viene(a, e.caso));
     if (pestana === 'preguntas') { pintarCharla(b, posibles); return pintarGuia(); }
 
     const acciones = posibles.filter((a) => !a.equipo || hay(progreso, a.equipo, todos(), e.caso));
@@ -625,7 +622,7 @@ function pintarCharla(b, posibles) {
             el('h3', { textContent: '¿De qué quieres hablar?' }),
             el('div', { className: 'lista' }, ...r.temas.map((t) => filaRama(t.nombre, '', t.preguntas.includes(pide), () => { tema = t.id; }))));
     }
-    b.replaceChildren(el('div', { className: 'lista' },
+    b.replaceChildren(el('div', { className: 'lista charla' },
         ...acciones.map((a) => filaAccion('preguntas', a, frase(a, hechas))),
         r.cambiar && filaRama('Cambiar de tema', '', false, () => { tema = 'elegir'; })));
 }
@@ -738,7 +735,8 @@ function abrirHoja(...hijos) {
 }
 hoja.addEventListener('click', (ev) => { if (ev.target === hoja) hoja.close(); });
 
-$('btnHistoria').addEventListener('click', () => {
+$('btnHistoria').addEventListener('click', verHistoria);
+function verHistoria() {
     abrirHoja(
         el('h3', { textContent: 'Historia clínica' }),
         e.registro.length
@@ -748,7 +746,7 @@ $('btnHistoria').addEventListener('click', () => {
             : el('p', { className: 'resultado', textContent: 'Todavía no has hecho nada. Aquí irá quedando todo.' }),
         el('button', { type: 'button', className: 'boton', textContent: 'Volver', onclick: () => hoja.close() })
     );
-});
+}
 
 // ═══════════════════ Cerrar el caso ═══════════════════
 
@@ -826,7 +824,7 @@ function fichaFinal() {
     const muerto = e.fin !== 'cerrado';
     const antes = { pendiente: progreso.pendientes.includes(c.id), curado: progreso.resueltos.includes(c.id), tiritas: tiritas(), rango: rango(progreso, todos()), hoy: hoy(progreso), reputacion: progreso.reputacion };
     const sube = apuntar(progreso, c, e.fin, p.puntos, p.estrellas);
-    const nuevas = medallasNuevas(progreso, { caso: c, fin: e.fin, puntos: p.puntos, estrellas: p.estrellas, antes: antes.pendiente, ayuda: ajustes.ayuda || e.conLibreta, guiado: guiando, hora: new Date().getHours(), casos: todos() });
+    const nuevas = medallasNuevas(progreso, { caso: c, fin: e.fin, puntos: p.puntos, estrellas: p.estrellas, antes: antes.pendiente, ayuda: !!e.llamadas, guiado: guiando, hora: new Date().getHours(), casos: todos() });
     progreso.extra += extraPor({ repetido: antes.curado && e.fin === 'cerrado' && p.estrellas >= 1 && !sube, objetivo: !antes.hoy.hecho && hoy(progreso).hecho });
     progreso.rango = rango(progreso, todos()).n;
     guardar();
@@ -964,13 +962,14 @@ function recibir() {
     if (!cuenta?.alDia) return hoja.close();
     if (!cuenta.nombre) return cuentas.pedirNombre();
     if (hayPartidaSuelta()) return cuentas.ofrecerSuelta();
-    const tarjeta = buzon.cartas.find((x) => x.especial && !x.leida);
+    // A quien aún no ha visto a nadie, la carta que tenga sin leer se le abre sola
+    const tarjeta = buzon.cartas.find((x) => !x.leida && (x.especial || !progreso.resueltos.length));
     if (tarjeta) return cartas.abrir(tarjeta);
     hoja.close();
 }
 const menu = panel({
     el, abrirHoja, hoja, conCuenta: () => !!cuenta, abrirCuenta: () => cuentas.abrir(), salir: sala, alCambiarMesa: () => { if (!$('despacho').hidden) sala(); },
-    reiniciar: async () => { await reiniciar(); ajustar('ayuda', false); proximo = null; sala(); },
+    reiniciar: async () => { await reiniciar(); proximo = null; sala(); },
     modo: { puede: () => propio.casos.length > 0, avanzado: () => !sencillo(progreso), poner: (si) => { cambiarModo(si); } }
 });
 $('btnAjustes').addEventListener('click', () => { sonido.despertar(); menu.abrir(); });
@@ -978,7 +977,7 @@ $('btnPausa').addEventListener('click', () => { if (!ocupado) menu.abrir(true); 
 $('btnCuenta').addEventListener('click', () => cuentas.abrir());
 $('btnRanking').addEventListener('click', cuentas.ranking);
 $('btnCompaneras').addEventListener('click', cartas.gente);
-$('btnCorreo').addEventListener('click', cartas.buzon);
+$('btnCorreo').addEventListener('click', () => { sonido.efecto('toque'); if (cuenta) cartas.buzon(); else cuentas.abrir('Para mandar cartas hace falta una cuenta: así sabemos a quién llevárselas.'); });
 
 try {
     const aviso = await abrir();

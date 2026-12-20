@@ -70,8 +70,11 @@ export const CATALOGO = {
         { id: 'cuello', grupo: 'Cabeza y cuello', nombre: 'Explorar el cuello', min: 1, escena: 'lupa-cuello', normal: 'Sin ingurgitación yugular ni bultos. Tráquea centrada.' },
         { id: 'abdomen', grupo: 'Abdomen y espalda', nombre: 'Palpar el abdomen', min: 1, escena: 'palpar', normal: 'Blando, sin dolor a la palpación.' },
         { id: 'renal', grupo: 'Abdomen y espalda', nombre: 'Puñopercusión renal', min: 1, escena: 'percutir', normal: 'No duele en ningún lado.' },
-        { id: 'garganta', grupo: 'Cabeza y cuello', nombre: 'Boca, garganta y oídos', min: 1, escena: 'linterna', normal: 'Sin hallazgos.' },
+        { id: 'garganta', grupo: 'Cabeza y cuello', nombre: 'Boca, nariz, garganta y oídos', min: 1, escena: 'linterna', normal: 'Sin hallazgos.' },
         { id: 'neuro', grupo: 'Cabeza y cuello', nombre: 'Pupilas y exploración neurológica', min: 2, escena: 'linterna', normal: 'Consciente, orientación normal. Sin déficits.' },
+        { id: 'posicional', grupo: 'Cabeza y cuello', nombre: 'Tumbarle de golpe con la cabeza girada', min: 2, escena: null, normal: 'Ni mareo ni movimientos raros de los ojos.' },
+        { id: 'ginecologica', grupo: 'Abdomen y espalda', nombre: 'Exploración ginecológica', min: 4, escena: null, solo: 'm', desde: 18, normal: 'Sin dolor, sangrado ni flujo raro.' },
+        { id: 'testiculos', grupo: 'Abdomen y espalda', nombre: 'Explorar los testículos', min: 2, escena: null, solo: 'h', desde: 18, normal: 'Normales y sin dolor.' },
         { id: 'manos', grupo: 'Brazos y piernas', nombre: 'Explorar brazos, muñecas y manos', min: 1, escena: 'manos', normal: 'Movilidad y fuerza normales. No duele al tocar.' },
         { id: 'piernas', grupo: 'Brazos y piernas', nombre: 'Explorar piernas, tobillos y pies', min: 1, escena: 'piernas', normal: 'Sin edema ni signos de trombosis. Pulsos presentes.' },
         { id: 'piel', grupo: 'Todo el cuerpo', nombre: 'Revisar la piel', min: 1, escena: 'lupa', normal: 'Sin lesiones.' }
@@ -80,6 +83,8 @@ export const CATALOGO = {
     pruebas: [
         { id: 'estrepto', grupo: 'En el momento', nombre: 'Test rápido de estreptococo', min: 5, escena: 'hisopo', normal: 'Negativo.', imagen: { tipo: 'test', nombre: 'Estreptococo A' } },
         { id: 'glucemia', grupo: 'En el momento', nombre: 'Glucemia en el dedo', min: 1, escena: 'glucemia', normal: '92 mg/dl.', imagen: { tipo: 'glucometro', valor: 92 } },
+        { id: 'cetonas', grupo: 'En el momento', nombre: 'Cetonas en el dedo', min: 1, escena: 'glucemia', normal: '0,2 mmol/l: normales.' },
+        { id: 'gripe', grupo: 'En el momento', nombre: 'Test de gripe y covid', min: 5, escena: 'hisopo', normal: 'Negativo para las dos.', imagen: { tipo: 'test', nombre: 'Gripe y covid' } },
         { id: 'ecg', equipo: 'ecg', grupo: 'En el momento', nombre: 'Electrocardiograma', min: 3, escena: 'ecg', normal: 'Ritmo sinusal, sin alteraciones de la repolarización.', imagen: { tipo: 'ecg' } },
         { id: 'rx', equipo: 'rx', grupo: 'Imagen', nombre: 'Radiografía', min: 10, escena: 'rayos', opciones: ZONAS_RX, pide: '¿De qué zona?' },
         { id: 'eco', equipo: 'eco', grupo: 'Imagen', nombre: 'Ecografía a pie de cama', min: 2, escena: 'eco', opciones: ZONAS_ECO, pide: '¿Dónde pones la sonda?' },
@@ -88,8 +93,11 @@ export const CATALOGO = {
         { id: 'troponina', equipo: 'laboratorio', grupo: 'Sangre', nombre: 'Troponina', min: 8, escena: 'sangre', normal: 'Negativa.' },
         { id: 'dimero', equipo: 'laboratorio', grupo: 'Sangre', nombre: 'Dímero D', min: 8, escena: 'sangre', normal: 'Negativo.' },
         { id: 'gasometria', equipo: 'laboratorio', grupo: 'Sangre', nombre: 'Gasometría arterial', min: 4, escena: 'sangre', normal: 'pH 7,40, pCO₂ 40 mmHg, pO₂ 95 mmHg.' },
-        { id: 'mono', equipo: 'laboratorio', grupo: 'Sangre', nombre: 'Test de mononucleosis', min: 10, escena: 'sangre', normal: 'Anticuerpos heterófilos negativos.', imagen: { tipo: 'test', nombre: 'Mononucleosis' } },
-        { id: 'hemocultivos', equipo: 'laboratorio', grupo: 'Sangre', nombre: 'Hemocultivos', min: 5, escena: 'sangre', normal: 'Enviados. El resultado tardará.' },
+        { id: 'mono', equipo: 'laboratorio', grupo: 'Sangre, más a fondo', nombre: 'Test de mononucleosis', min: 10, escena: 'sangre', normal: 'Anticuerpos heterófilos negativos.', imagen: { tipo: 'test', nombre: 'Mononucleosis' } },
+        { id: 'vitaminas', equipo: 'laboratorio', grupo: 'Sangre, más a fondo', nombre: 'Hierro, ferritina y vitamina B12', min: 8, escena: 'sangre', normal: 'Las tres, normales.' },
+        { id: 'frotis', equipo: 'laboratorio', grupo: 'Sangre, más a fondo', nombre: 'Frotis: la sangre al microscopio', min: 8, escena: 'sangre', normal: 'Células de aspecto normal.' },
+        { id: 'malaria', equipo: 'laboratorio', grupo: 'Sangre, más a fondo', nombre: 'Gota gruesa y test de malaria', min: 10, escena: 'sangre', normal: 'No se ven parásitos.' },
+        { id: 'hemocultivos', equipo: 'laboratorio', grupo: 'Sangre, más a fondo', nombre: 'Hemocultivos', min: 5, escena: 'sangre', normal: 'Enviados. El resultado tardará.' },
         { id: 'orina', equipo: 'orina', grupo: 'Orina y líquidos', nombre: 'Análisis de orina', min: 6, escena: 'orina', normal: 'Sin hallazgos.' },
         { id: 'urocultivo', equipo: 'orina', grupo: 'Orina y líquidos', nombre: 'Urocultivo', min: 3, escena: 'orina', normal: 'Enviado. El resultado tardará.' },
         { id: 'gestacion', equipo: 'orina', grupo: 'Orina y líquidos', nombre: 'Test de embarazo', min: 4, escena: 'orina', solo: 'm', normal: 'Negativo.' },
@@ -100,15 +108,28 @@ export const CATALOGO = {
     tratamientos: [
         { id: 'paracetamolO', grupo: 'Por boca', nombre: 'Paracetamol por boca', min: 1, escena: 'pastilla', normal: 'Se lo toma. Le alivia un poco.' },
         { id: 'ibuprofeno', grupo: 'Por boca', nombre: 'Ibuprofeno', min: 1, escena: 'pastilla', normal: 'Se lo toma. Le alivia un poco.' },
-        { id: 'amoxicilina', grupo: 'Por boca', nombre: 'Amoxicilina por boca', min: 1, escena: 'pastilla', normal: 'Empieza el antibiótico. Sin cambios.' },
-        { id: 'fosfomicina', grupo: 'Por boca', nombre: 'Fosfomicina, un sobre', min: 1, escena: 'vaso', normal: 'Se bebe el sobre. Sin cambios.' },
+        { id: 'amoxicilina', grupo: 'Antibióticos', nombre: 'Amoxicilina por boca', min: 1, escena: 'pastilla', normal: 'Empieza el antibiótico. Sin cambios.' },
+        { id: 'fosfomicina', grupo: 'Antibióticos', nombre: 'Fosfomicina, un sobre', min: 1, escena: 'vaso', normal: 'Se bebe el sobre. Sin cambios.' },
         { id: 'azucar', grupo: 'Por boca', nombre: 'Zumo o glucosa por boca', min: 2, escena: 'vaso', normal: 'Se lo bebe. Sin cambios.' },
+        { id: 'azitromicina', grupo: 'Antibióticos', nombre: 'Azitromicina', min: 1, escena: 'pastilla', normal: 'Empieza el antibiótico. Sin cambios.' },
+        { id: 'cefalexina', grupo: 'Antibióticos', nombre: 'Cefalexina', min: 1, escena: 'pastilla', normal: 'Empieza el antibiótico. Sin cambios.' },
+        { id: 'suerooral', grupo: 'Por boca', nombre: 'Suero oral, a sorbitos', min: 5, escena: 'vaso', normal: 'Se lo bebe. Sin cambios.' },
         { id: 'colchicina', grupo: 'Por boca', nombre: 'Colchicina', min: 1, escena: 'pastilla', normal: 'Se la toma. Sin cambios.' },
         { id: 'antihistaminico', grupo: 'Azúcar, alergia y nervios', nombre: 'Antihistamínico', min: 1, escena: 'pastilla', normal: 'Se lo toma. Le da sueño.' },
-        { id: 'antituberculosos', grupo: 'Dolor e infección', nombre: 'Cuatro fármacos para la tuberculosis', min: 2, escena: 'pastilla', normal: 'Se los toma. Sin cambios.' },
+        { id: 'antituberculosos', grupo: 'Antibióticos', nombre: 'Cuatro fármacos para la tuberculosis', min: 2, escena: 'pastilla', normal: 'Se los toma. Sin cambios.' },
+
+        { id: 'hierro', grupo: 'Por boca', nombre: 'Hierro por boca', min: 1, escena: 'pastilla', normal: 'Se lo toma. Le sienta regular al estómago.' },
+        { id: 'b12', grupo: 'Virus, hongos y vitaminas', nombre: 'Vitamina B12 intramuscular', min: 1, escena: 'inyeccion', normal: 'Le pones la inyección. Sin cambios.' },
+        { id: 'antiviral', grupo: 'Virus, hongos y vitaminas', nombre: 'Antiviral para el herpes', min: 1, escena: 'pastilla', normal: 'Se lo toma. Sin cambios.' },
+        { id: 'antipaludico', grupo: 'Virus, hongos y vitaminas', nombre: 'Antipalúdicos', min: 2, escena: 'pastilla', normal: 'Se los toma. Sin cambios.' },
+        { id: 'gotasoido', grupo: 'Virus, hongos y vitaminas', nombre: 'Gotas antibióticas para el oído', min: 1, escena: 'crema', normal: 'Se las pones. Sin cambios.' },
+        { id: 'antifungico', grupo: 'Virus, hongos y vitaminas', nombre: 'Antifúngico local', min: 1, escena: 'crema', normal: 'Empieza el tratamiento. Sin cambios.' },
 
         // Explicar las cosas no le sobra a nadie
         { id: 'consejos', grupo: 'Cuidados', nombre: 'Explicar qué vigilar y cuándo volver', min: 2, escena: null, nuncaSobra: true, normal: 'Lo escucha con atención y toma nota.' },
+        { id: 'calma', grupo: 'Cuidados', nombre: 'Quedarte a su lado y respirar despacio', min: 4, escena: null, nuncaSobra: true, normal: 'Agradece la compañía.' },
+        { id: 'retirar', grupo: 'Cuidados', nombre: 'Quitarle un medicamento de los que toma', min: 1, escena: null, nuncaSobra: true, normal: 'No toma nada que haya que quitar.' },
+        { id: 'enfriar', grupo: 'Cuidados', nombre: 'Enfriar todo el cuerpo con agua y hielo', min: 8, escena: 'frio', normal: 'Se queda helado. No hacía falta.' },
         { id: 'tumbar', grupo: 'Cuidados', nombre: 'Tumbar y levantar las piernas', min: 1, escena: null, normal: 'Se tumba con las piernas en alto. Sin cambios.' },
         { id: 'aislar', grupo: 'Cuidados', nombre: 'Mascarilla y habitación de aislamiento', min: 3, escena: 'oxigeno', normal: 'Queda en una habitación aparte. No hacía falta.' },
         { id: 'frio', grupo: 'Vendas y ejercicio', nombre: 'Frío, compresión y elevación', min: 2, escena: 'frio', normal: 'Le pones frío. Nada que bajar.' },
@@ -129,26 +150,31 @@ export const CATALOGO = {
         { id: 'calcio', equipo: 'via', grupo: 'Vía y sueros', nombre: 'Gluconato de calcio', min: 3, escena: 'gotero', normal: 'Pasa el calcio. Sin cambios.' },
         { id: 'insulinaglucosa', equipo: 'via', grupo: 'Vía y sueros', nombre: 'Insulina con glucosa', min: 5, escena: 'gotero', normal: 'Pasa la mezcla. Sin cambios.' },
 
-        { id: 'paracetamol', equipo: 'via', grupo: 'Dolor e infección', nombre: 'Paracetamol intravenoso', min: 2, escena: 'gotero', normal: 'Le alivia un poco.' },
-        { id: 'morfina', equipo: 'via', grupo: 'Dolor e infección', nombre: 'Cloruro mórfico intravenoso', min: 2, escena: 'inyeccion', normal: 'Le entra sueño.' },
+        { id: 'paracetamol', equipo: 'via', grupo: 'Dolor e inflamación', nombre: 'Paracetamol intravenoso', min: 2, escena: 'gotero', normal: 'Le alivia un poco.' },
+        { id: 'aine', equipo: 'via', grupo: 'Dolor e inflamación', nombre: 'Dexketoprofeno intravenoso', min: 2, escena: 'gotero', normal: 'Le alivia un poco.' },
+        { id: 'antiemetico', equipo: 'via', grupo: 'Vía y sueros', nombre: 'Antiemético intravenoso', min: 2, escena: 'inyeccion', normal: 'Sin cambios.' },
+        { id: 'naloxona', equipo: 'criticos', grupo: 'Azúcar, alergia y nervios', nombre: 'Naloxona', min: 1, escena: 'inyeccion', normal: 'No pasa nada: no había opioides que frenar.' },
+        { id: 'morfina', equipo: 'via', grupo: 'Dolor e inflamación', nombre: 'Cloruro mórfico intravenoso', min: 2, escena: 'inyeccion', normal: 'Le entra sueño.' },
         { id: 'aas', grupo: 'Corazón y circulación', nombre: 'Ácido acetilsalicílico', min: 1, escena: 'pastilla', normal: 'Se toma la pastilla. Sin cambios.' },
         { id: 'nitro', equipo: 'criticos', grupo: 'Corazón y circulación', nombre: 'Nitroglicerina', min: 1, escena: 'pastilla', normal: 'Le baja algo la tensión.' },
         { id: 'heparina', equipo: 'via', grupo: 'Corazón y circulación', nombre: 'Heparina', min: 2, escena: 'inyeccion', normal: 'Queda con anticoagulación. Sin cambios.' },
         { id: 'adrenalina', equipo: 'criticos', grupo: 'Azúcar, alergia y nervios', nombre: 'Adrenalina intramuscular', min: 1, escena: 'inyeccion', normal: 'Se le acelera el pulso. Nada más.' },
         { id: 'insulina', equipo: 'via', grupo: 'Azúcar, alergia y nervios', nombre: 'Insulina rápida', min: 1, escena: 'inyeccion', normal: 'Le baja el azúcar sin necesidad.' },
         { id: 'glucagon', equipo: 'criticos', grupo: 'Azúcar, alergia y nervios', nombre: 'Glucagón intramuscular', min: 1, escena: 'inyeccion', normal: 'Le sube el azúcar sin necesidad.' },
-        { id: 'betabloqueante', equipo: 'via', grupo: 'Corazón y circulación', nombre: 'Labetalol intravenoso', min: 3, escena: 'inyeccion', normal: 'Le baja el pulso y la tensión.' },
+        { id: 'betabloqueante', equipo: 'via', grupo: 'Corazón y circulación', nombre: 'Betabloqueante intravenoso', min: 3, escena: 'inyeccion', normal: 'Le baja el pulso y la tensión.' },
         { id: 'furosemida', equipo: 'via', grupo: 'Corazón y circulación', nombre: 'Furosemida', min: 2, escena: 'inyeccion', normal: 'Orina más. Sin otros cambios.' },
-        { id: 'antibiotico', equipo: 'via', grupo: 'Dolor e infección', nombre: 'Antibiótico intravenoso', min: 3, escena: 'gotero', normal: 'Pasa la primera dosis. Sin cambios.' },
-        { id: 'corticoide', equipo: 'via', grupo: 'Dolor e infección', nombre: 'Corticoide intravenoso', min: 2, escena: 'inyeccion', normal: 'Sin cambios inmediatos.' },
+        { id: 'antibiotico', equipo: 'via', grupo: 'Antibióticos', nombre: 'Antibiótico intravenoso', min: 3, escena: 'gotero', normal: 'Pasa la primera dosis. Sin cambios.' },
+        { id: 'corticoide', equipo: 'via', grupo: 'Dolor e inflamación', nombre: 'Corticoide intravenoso', min: 2, escena: 'inyeccion', normal: 'Sin cambios inmediatos.' },
         { id: 'ansiolitico', grupo: 'Azúcar, alergia y nervios', nombre: 'Benzodiacepina', min: 1, escena: 'pastilla', normal: 'Se calma un poco.' },
-        { id: 'crema', grupo: 'Dolor e infección', nombre: 'Crema de corticoide', min: 1, escena: 'crema', normal: 'Le extiendes la crema. Sin cambios.' },
+        { id: 'crema', grupo: 'Dolor e inflamación', nombre: 'Crema de corticoide', min: 1, escena: 'crema', normal: 'Le extiendes la crema. Sin cambios.' },
 
         { id: 'aguja', equipo: 'criticos', grupo: 'Procedimientos', nombre: 'Descompresión torácica con aguja', min: 1, escena: 'aguja', opciones: PUNTOS_TORAX, pide: '¿Dónde pinchas?', mapa: true, normal: 'Pinchas y no sale aire.' },
         { id: 'drenaje', equipo: 'criticos', grupo: 'Procedimientos', nombre: 'Tubo de drenaje torácico', min: 8, escena: 'drenaje', opciones: PUNTOS_TORAX, pide: '¿Dónde lo colocas?', mapa: true, normal: 'Colocas el tubo. No drena nada.' },
+        { id: 'comprimir', grupo: 'Procedimientos', nombre: 'Apretar la nariz diez minutos', min: 10, escena: null, normal: 'Aprietas diez minutos una nariz que no sangraba.' },
+        { id: 'epley', grupo: 'Procedimientos', nombre: 'Maniobra de Epley', min: 5, escena: null, normal: 'Le giras la cabeza por pasos. Sigue igual.' },
         { id: 'puncion', equipo: 'via', grupo: 'Procedimientos', nombre: 'Drenar un absceso con aguja', min: 5, escena: 'hisopo', normal: 'No hay ningún absceso que drenar.' },
         { id: 'sonda', equipo: 'via', grupo: 'Procedimientos', nombre: 'Sonda vesical', min: 4, escena: 'gotero', normal: 'Sale orina clara.' },
-        { id: 'rcp', equipo: 'criticos', grupo: 'Procedimientos', nombre: 'Desfibrilar', min: 1, escena: 'descarga', normal: 'Le das una descarga estando consciente. Grita.' }
+        { id: 'rcp', equipo: 'criticos', grupo: 'Corazón y circulación', nombre: 'Desfibrilar', min: 1, escena: 'descarga', normal: 'Le das una descarga estando consciente. Grita.' }
     ],
 
     destinos: [
@@ -187,3 +213,7 @@ export const TRIAJE = {
     4: { nombre: 'Verde', texto: 'Poco urgente', color: '#2a9d5c' },
     5: { nombre: 'Azul', texto: 'No urgente', color: '#2f80c9' }
 };
+
+/** ¿Viene a cuento esta acción con esta persona? Por su edad y por su sexo. */
+export const viene = (a, { sexo, edad }) => (!a.solo || (a.solo === sexo && edad > 11))
+    && (!['embarazo', 'gestacion'].includes(a.id) || edad < 56) && edad >= (a.desde || 0);

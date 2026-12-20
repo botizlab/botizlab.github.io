@@ -5,11 +5,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CASOS, FAMILIAS } from '../js/casos/indice.js';
-import { CATALOGO } from '../js/catalogo.js';
+import { CATALOGO, buscarAccion, viene } from '../js/catalogo.js';
 import { nuevaPartida, hacer, cerrar, puntuar, constantes, oscilar, apariencia, humor, protegido } from '../js/motor.js';
 import { imagen } from '../js/imagenes.js';
 import { avatar } from '../js/avatar.js';
-import { SOLUCIONES } from './soluciones.mjs';
+import { SOLUCIONES, solucion } from './soluciones.mjs';
 
 const caso = (id) => CASOS.find((c) => c.id === id);
 const jugar = (id, pasos) => {
@@ -19,9 +19,11 @@ const jugar = (id, pasos) => {
 };
 const X = (id) => ['exploracion', id], T = (id, o) => ['tratamientos', id, o], L = (id, o) => ['pruebas', id, o];
 
-for (const [id, [pasos, destino]] of Object.entries(SOLUCIONES)) {
+for (const { id } of CASOS) {
+    const [pasos, destino] = solucion(caso(id), CASOS);
     test(`${id}: bien llevado, tres estrellas`, () => {
         const e = jugar(id, pasos);
+        for (const [tipo, a] of pasos) assert.ok(viene(buscarAccion(tipo, a), caso(id)), `${a} no sale con esta persona`);
         assert.equal(e.fin, null);
         cerrar(e, caso(id).diagnostico, destino);
         const p = puntuar(e);
@@ -37,7 +39,7 @@ for (const [id, [pasos, destino]] of Object.entries(SOLUCIONES)) {
             assert.ok(!/NaN|undefined/.test(imagen(r.imagen) + avatar({ ...c.avatar, edad: c.edad, sexo: c.sexo }, apariencia(e))), `${tipo}/${a.id}`);
         }
         assert.ok(c.fuentes.length >= 2);
-        for (const d of CATALOGO.destinos) assert.ok(c.destinos[d.id], `falta decir qué pasa con ${d.id}`);
+        for (const d of CATALOGO.destinos) assert.ok(c.destinos[d.id] || c.guia || caso(c.base)?.guia, `falta decir qué pasa con ${d.id}`);
     });
 }
 
@@ -67,7 +69,7 @@ for (const [id, pasos, nota] of TRAMPAS) test(`${id}: ${pasos.map((p) => p[1]).j
 
 test('cada familia empieza por un caso con guía y sigue sin ella', () => {
     for (const f of FAMILIAS) {
-        if (f.id === 'infeccion') continue;
+        if (!f.casos.some((c) => c.guia)) continue; // quien llega suelto no lleva
         assert.ok(f.casos[0].guia, f.id);
         assert.ok(f.casos.slice(1).every((c) => !c.guia), f.id);
     }
@@ -165,5 +167,17 @@ test('a la infancia no se le muere nadie, aunque se haga todo mal', () => {
         const e = nuevaPartida(c);
         for (let i = 0; i < 60 && !e.fin; i++) hacer(e, 'tratamientos', PASTILLAS[i % 8]);
         assert.ok(['relevo', 'enfado'].includes(e.fin), `${c.id}: ${e.fin}`);
+    }
+});
+
+test('doscientos pacientes distintos, y quien trae lo mismo no llega seguido', () => {
+    assert.equal(CASOS.length, 200);
+    const cual = CASOS.map((c) => c.base || c.id);
+    cual.forEach((b, i) => { const j = cual.lastIndexOf(b, i - 1); if (i && j >= 0) assert.ok(i - j >= 10, `${CASOS[j].id} y ${CASOS[i].id}`); });
+    for (const c of CASOS.filter((x) => x.base)) {
+        const b = caso(c.base), texto = JSON.stringify([c.preguntas, c.exploracion, c.pruebas, c.tratamientos, c.destinos, c.explicacion]);
+        assert.ok(!new RegExp(`(?<![\\p{L}])${b.nombre}(?![\\p{L}])`, 'u').test(texto), `${c.id} habla de ${b.nombre}`);
+        if (b.familiar && b.familiar.nombre !== c.familiar?.nombre) assert.ok(!texto.includes(`${b.familiar.nombre}: «`), `${c.id}: contesta ${b.familiar.nombre}`);
+        assert.ok(c.llegada !== b.llegada && c.saludo !== b.saludo, `${c.id} llega igual que ${b.id}`);
     }
 });

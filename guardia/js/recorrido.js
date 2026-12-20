@@ -15,7 +15,7 @@ export const progresoNuevo = () => ({
     resueltos: [],     // los que ya han salido bien
     pendientes: [],    // saltados o fallados: volverán
     modo: '',          // 'sencillo' o 'avanzado'. Solo lo eligen las cuentas con pacientes propios
-    guiados: [],       // casos cuya guía ya se ha usado, y lo que Lola ha enseñado de la sala
+    guiados: [],       // casos cuya guía ya se ha usado, y lo que Ñeki ha enseñado de la sala
     equipo: [],        // máquinas instaladas
     aparatos: {},      // máquina → las tiritas que costó
     orden: [],         // el orden al azar de los de la cuenta
@@ -200,7 +200,7 @@ export function apuntar(p, caso, fin, puntos, estrellas, ahora = Date.now()) {
     const bien = fin === 'cerrado' && estrellas >= 1;
     const quitar = (l) => l.filter((id) => id !== caso.id);
     p.pendientes = quitar(p.pendientes);
-    if (fin === 'cerrado' && !p.guiados.includes(caso.id)) p.guiados.push(caso.id);
+    if (fin === 'cerrado' && caso.guia && !p.guiados.includes(caso.id)) p.guiados.push(caso.id);
     if (bien) p.resueltos = [...quitar(p.resueltos), caso.id];
     else if (!p.resueltos.includes(caso.id)) p.pendientes.push(caso.id);
     p.visitas = [...p.visitas, [caso.id, puntos, fin, ahora]].slice(-VISITAS);

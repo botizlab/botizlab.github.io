@@ -67,7 +67,8 @@ export const PISTAS = {
 const NORMALES = {
     'exploracion.pulmon': 'pulmon-limpio', 'exploracion.renal': 'renal-ok', 'exploracion.piel': 'piel-ok', 'exploracion.piernas': 'piernas-ok', 'exploracion.cuello': 'cuello-normal cuello-blando',
     'exploracion.neuro': 'neuro-ok', 'exploracion.corazon': 'corazon-ok', 'pruebas.ecg': 'ecg-ok', 'pruebas.rx.torax': 'placa-ok', 'pruebas.estrepto': 'estrepto-no', 'pruebas.gestacion': 'no-embarazo',
-    'pruebas.troponina': 'troponina-no', 'pruebas.glucemia': 'azucar-ok', 'pruebas.orina': 'orina-ok', 'pruebas.eco.piernas': 'venas-ok'
+    'pruebas.troponina': 'troponina-no', 'pruebas.glucemia': 'azucar-ok', 'pruebas.orina': 'orina-ok', 'pruebas.eco.piernas': 'venas-ok',
+    'pruebas.gripe': 'gripe-no', 'pruebas.frotis': 'frotis-ok', 'pruebas.analitica': 'analitica-ok'
 };
 
 /** Lo que se ve en el monitor nada más llegar. En la infancia, los límites cambian. */

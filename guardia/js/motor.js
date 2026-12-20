@@ -236,7 +236,7 @@ function deMas(e, accion, texto, dosis) {
         texto: dosis ? `${accion.nombre}: más dosis de la cuenta.` : `${accion.nombre}: aquí no estaba indicado.`
     });
     molestar(e, inocuo ? 4 : 7 + n * 2);
-    const pasa = inocuo ? '' : x?.dice || REVUELTO[accion.grupo === 'Por boca' || accion.id === 'aas' ? 'boca' : 'otros'][Math.min(n, 4)];
+    const pasa = inocuo ? '' : x?.dice || REVUELTO[['pastilla', 'vaso'].includes(accion.escena) || accion.id === 'aas' ? 'boca' : 'otros'][Math.min(n, 4)];
     if (dosis) return ['Otra dosis de lo mismo.', pasa].filter(Boolean).join(' ');
     if (!pasa) return texto;
     // Si algo le pasa, ya no vale decir que todo sigue igual

@@ -91,6 +91,7 @@ export default {
         'En un adulto sano, la amoxicilina a dosis altas cubre el neumococo, la causa más frecuente.'
     ],
     fuentes: [
-        { nombre: 'PROA Zamora: neumonía adquirida en la comunidad', url: 'https://www.saludcastillayleon.es/CAZamora/en/comisiones-hospitalarias/grupo-proa-za.files/2597229-Neumon%C3%ADa_Adquirida_en_la_Comunidad_PROAZA.pdf' }
+        { nombre: 'PROA Zamora: neumonía adquirida en la comunidad', url: 'https://www.saludcastillayleon.es/CAZamora/en/comisiones-hospitalarias/grupo-proa-za.files/2597229-Neumon%C3%ADa_Adquirida_en_la_Comunidad_PROAZA.pdf' },
+        { nombre: 'Guía NICE: neumonía', url: 'https://www.nice.org.uk/guidance/ng250' }
     ]
 };

@@ -1,5 +1,5 @@
 /**
- * El correo y la gente conocida: leer cartas, escribirlas, y pedir o aceptar
+ * El correo y la gente conocida: escribir y leer cartas, y pedir o aceptar
  * amistades. Lo que se puede hacer lo decide el servidor; aquí solo se enseña.
  */
 import * as c from './cuenta.js';
@@ -42,7 +42,11 @@ export function correo({ el, abrirHoja, hoja, alCambiar, verPerfil }) {
                 ...(cartas.length || solicitudes.length ? [] : [nota('No tienes cartas todavía.')]));
         };
         pintar();
-        abrirHoja(el('h3', { textContent: 'Correo' }), caja, boton('Escribir una carta', aQuien), volver());
+        abrirHoja(el('h3', { textContent: 'Correo' }),
+            el('h4', { textContent: 'Escribir a' }),
+            el('div', { className: 'a-quien' }, ...c.companeras.map((x) => persona(x.nombre, cara(x.medico), () => escribir(x.id, x.nombre))),
+                persona('Añadir', el('i', { className: 'cara mas', textContent: '+' }), anadir)),
+            el('h4', { textContent: 'Tus cartas' }), caja, volver());
         c.verBuzon().then(() => { pintar(); alCambiar(); }).catch(() => { /* sin conexión: se queda lo último */ });
     }
 
@@ -67,16 +71,7 @@ export function correo({ el, abrirHoja, hoja, alCambiar, verPerfil }) {
         );
     }
 
-    function aQuien() {
-        abrirHoja(
-            el('h3', { textContent: '¿A quién escribes?' }),
-            c.companeras.length
-                ? el('div', { className: 'lista' }, ...c.companeras.map((x) => el('button', { type: 'button', className: 'accion sobre', onclick: () => escribir(x.id, x.nombre) }, cara(x.medico), el('span', { textContent: x.nombre }))))
-                : nota('Todavía no tienes a nadie. Añade a alguien con su usuario.'),
-            boton('Añadir a alguien', anadir, c.companeras.length ? 'claro' : ''),
-            volver(buzon)
-        );
-    }
+    const persona = (nombre, dibujo, onclick) => el('button', { type: 'button', onclick }, dibujo, el('span', { textContent: nombre }));
 
     function escribir(id, nombre) {
         const fallo = aviso();

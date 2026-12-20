@@ -71,7 +71,7 @@ button { font: inherit; color: inherit; cursor: var(--mano), pointer; touch-acti
 .volver:hover { background: #fff; box-shadow: 0 0 0 3px var(--cian); }
 .cartel { z-index: 1; left: 4cqw; top: calc(62px + 1cqh); width: 53cqw; display: grid; justify-items: start; gap: 6px; }
 .cartel h1 { padding: 0 16px 3px; background: var(--brillo); border-radius: 999px; box-shadow: 0 0 0 3px var(--cian), 0 6px 14px rgba(20, 90, 125, .25); font: 800 clamp(24px, 7.600cqw, 34px)/1.35 var(--rotulo); letter-spacing: -.02em; color: #43545e; white-space: nowrap; }
-.placa { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 32px; padding: 4px 12px; background: #0a73a0; color: #fff; border: 2px solid #fff; border-radius: 10px; font: 700 14px/1.2 var(--rotulo); text-align: left; box-shadow: 0 3px 8px rgba(30, 80, 105, .25); }
+.placa { max-width: 100%; text-wrap: balance; min-height: 32px; padding: 4px 12px; background: #0a73a0; color: #fff; border: 2px solid #fff; border-radius: 10px; font: 700 14px/1.2 var(--rotulo); text-align: left; box-shadow: 0 3px 8px rgba(30, 80, 105, .25); }
 .placa:hover, .placa:focus-visible { box-shadow: 0 0 0 3px var(--cian); outline: 0; }
 .tablero { left: 0; right: 0; top: var(--mesa); bottom: 0; background: linear-gradient(rgba(255, 255, 255, .5), transparent 26px), repeating-linear-gradient(92deg, transparent 0 46px, rgba(150, 98, 52, .12) 46px 48px, transparent 48px 90px), linear-gradient(#eccb9f, #d9ac78); border-top: 5px solid #fbe6c8; box-shadow: 0 -10px 24px rgba(90, 60, 30, .14); }
 .objeto { width: var(--w); left: var(--x); padding: 0; background: none; border: 0; display: grid; grid-template-columns: 100%; justify-items: center; transition: transform .16s cubic-bezier(.3, 1.6, .6, 1), filter .16s; }
@@ -100,8 +100,8 @@ button { font: inherit; color: inherit; cursor: var(--mano), pointer; touch-acti
 .o-telefono, .o-pantalla, .o-manual, .o-correo, .o-taza, .o-modo { z-index: 2; }
 .o-telefono { --x: 4cqw; --w: min(27cqw, 17cqh); top: calc(var(--mesa) + 2cqh); }
 .o-manual { --w: min(27cqw, 17cqh); --x: calc(96cqw - var(--w)); top: calc(var(--mesa) + 2cqh); }
-.o-pantalla { --w: min(34cqw, 20cqh); --x: calc(50cqw - var(--w) / 2); top: calc(var(--mesa) - 5cqh); }
-.con-movil { --w: min(22cqw, 12.500cqh); }
+.o-pantalla { --w: min(34cqw, 17cqh); --x: calc(50cqw - var(--w) / 2); top: calc(var(--mesa) - 9cqh); }
+.con-movil { --w: min(22cqw, 12.500cqh); top: calc(var(--mesa) - 8cqh); }
 .o-modo { left: 50%; top: calc(var(--mesa) + 6cqh); transform: translateX(-50%); min-height: 44px; padding: 7px 12px; width: 28cqw; min-width: 96px; font-size: 15px; }
 .o-modo:hover, .o-modo:focus-visible { transform: translateX(-50%) scale(1.04); }
 .o-correo { z-index: 4; --x: 2cqw; --w: 21cqw; top: calc(var(--mesa) + 18cqh); }
@@ -122,7 +122,13 @@ button { font: inherit; color: inherit; cursor: var(--mano), pointer; touch-acti
 .o-hoja:disabled { opacity: .7; }
 .papel-mesa .aviso-juego { font-size: 12px; line-height: 1.2; color: var(--apagado); }
 /* De pie no caben el trofeo y la taza */
-@container cuarto (max-aspect-ratio: 1/1) { #despacho:not(.facil) .o-taza { display: none; } }
+@container cuarto (max-aspect-ratio: 1/1) {
+  .o-taza, .o-trofeo, #despacho:not(.facil) .o-foto { display: none; }   /* el ranking está en Carrera, y la gente, en el Correo */
+  .cafe { padding-inline: 10px; } .cafe span { display: none; }
+  .cartel { width: 56cqw; }
+  .cartel h1 { font-size: clamp(22px, 6.800cqw, 34px); padding-inline: 14px; }
+  .placa { font-size: 13px; padding: 4px 10px; }
+}
 @container cuarto (max-aspect-ratio: 1/1) and (max-height: 680px) {
   .con-movil { --w: 10cqh; top: calc(var(--mesa) - 6cqh); }
   .papel-mesa b { font-size: 17px; }
@@ -167,7 +173,7 @@ button { font: inherit; color: inherit; cursor: var(--mano), pointer; touch-acti
   .nombre { font-size: 13px; }
 }
 
-/* ─── Lola enseña la sala ─── */
+/* ─── Ñeki enseña la sala ─── */
 .tutorial { inset: 0; z-index: 10; overflow: hidden; }
 .tutorial.apagada { background: rgba(14, 44, 62, .66); }
 .foco { position: absolute; border-radius: 22px; border: 4px solid var(--ambar); box-shadow: 0 0 0 200vmax rgba(14, 44, 62, .66); transition: left .3s, top .3s, width .3s, height .3s; }
@@ -216,7 +222,7 @@ button { font: inherit; color: inherit; cursor: var(--mano), pointer; touch-acti
 
 .cama { container-type: size; position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-end; overflow: hidden; }
 .cama::before { content: ""; position: absolute; left: 50%; bottom: -6px; width: min(300px, 78%); height: 76%; transform: translateX(-50%); background: linear-gradient(100deg, #dbe9f0, #fff 40%, #dfebf1); border: 3px solid #c3d5de; border-radius: 46px 46px 0 0; }
-.paciente { position: relative; height: 100%; display: flex; align-items: flex-end; }
+.paciente { position: relative; z-index: 1; height: 100%; display: flex; align-items: flex-end; }
 .paciente .avatar { height: 100%; width: auto; display: block; margin-bottom: -4px; }
 /* A un lado, quien le acompaña; al otro, tu médico. 80cqh es lo que ocupa el paciente */
 .familiar, .doctora { position: absolute; bottom: -4px; height: 84%; }
@@ -233,7 +239,8 @@ button { font: inherit; color: inherit; cursor: var(--mano), pointer; touch-acti
 .bocadillo[data-quien="medico"]::before { left: 44px; background: #dcf2fa; }
 .bocadillo[data-quien="familiar"] { margin-right: 0; }
 .bocadillo[data-quien="familiar"]::before { left: auto; right: 44px; }
-.bocadillo[data-quien="doctora"]::before { display: none; }
+.bocadillo small { display: block; margin-top: 2px; font-size: 11px; line-height: 1.2; color: var(--apagado); }
+.cama { cursor: var(--mano), pointer; }
 .bocadillo.nuevo { animation: hablar .25s cubic-bezier(.3, 1.6, .6, 1); }
 @keyframes hablar { from { transform: scale(.7); opacity: 0; } }
 
@@ -603,9 +610,6 @@ textarea.campo { resize: vertical; line-height: 1.45; }
 .librito:hover::after, .librito:focus-visible::after { box-shadow: 0 0 0 3px var(--cian); }
 .telefono { right: 78px; }
 .telefono::after { content: "Teléfono"; }
-.telefono[data-libreta]::after { content: "Libreta"; }
-.telefono:not([data-libreta]) .de-libreta, .telefono[data-libreta] .de-telefono { display: none; }
-.telefono .de-libreta { width: 78%; margin: 0 auto; }
 .librito.toca { animation: tocaYa 1.1s ease-in-out infinite alternate, sacudir 1.8s ease-in-out infinite; }
 .librito.toca::after { background: var(--ambar); }
 .guia .boton { flex: 0 0 auto; min-height: 42px; padding: 8px 16px; font-size: 16px; }
@@ -614,14 +618,40 @@ textarea.campo { resize: vertical; line-height: 1.45; }
 .clave.sale { animation: clave 2.400s both; }
 @keyframes clave { 0% { transform: translate(-50%, 40px) scale(.5); opacity: 0; } 12% { transform: translate(-50%, 0) scale(1.1); opacity: 1; } 20%, 80% { transform: translate(-50%, 0); opacity: 1; } 100% { transform: translate(-50%, -20px); opacity: 0; visibility: hidden; } }
 .calma .clave.sale { animation: none !important; }
-.tira { flex: 0 0 auto; display: block; width: 100%; padding: 7px 14px; text-align: left; background: #fff3cf; border: 0; border-bottom: 2px solid #ecd9a2; font-weight: 700; font-size: 15px; line-height: 1.3; }
+.tira { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 12px; text-align: left; background: #fff3cf; border: 0; border-bottom: 2px solid #ecd9a2; font-weight: 700; font-size: 15px; line-height: 1.3; }
 .tira:hover { background: #ffeab0; }
+.tira i { flex: none; width: 28px; }
+.tira svg { display: block; width: 100%; overflow: visible; }
+.tira span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .monitor { cursor: var(--mano), pointer; }
 .monitor dt::after { display: inline-block; margin-left: 3px; font-size: 10px; }
 .monitor [data-va="sube"] dt::after { content: "▲"; } .monitor [data-va="baja"] dt::after { content: "▼"; }
 
 /* ─── El manual ─── */
 .libro header { display: flex; justify-content: space-between; align-items: center; }
+.libro header h3 { flex: 1; }
+.cerrar-libro.atras { margin: -8px 2px -8px -12px; display: grid; place-items: center; }
+.cerrar-libro svg { width: 24px; }
+.libro .campo { width: 100%; margin: 14px 0; }
+.apartados { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.apartados button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 92px; padding: 10px; background: #fff; border: 2px solid var(--linea); border-radius: 20px; font: 700 16px/1.2 var(--rotulo); color: var(--tinta); }
+.apartados button:first-child { grid-column: 1 / -1; background: #fff8e2; border-color: #ecd9a2; }
+.apartados button:hover, .apartados button:focus-visible { border-color: var(--cian); box-shadow: 0 0 0 2px var(--cian); outline: 0; }
+.apartados svg { width: 32px; color: var(--verde); }
+.ficha.quitar::after { content: "✕"; margin-left: 8px; font-size: 12px; color: var(--apagado); }
+.libro > .lista, .libro > .posibles, .libro > .fichas { margin-top: 14px; }
+.botiz-dice { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 12px 14px; background: #dcf2fa; border: 3px solid var(--cian); border-radius: 22px; }
+.botiz-dice .guia-foto { width: 64px; height: 64px; }
+.botiz-dice p { line-height: 1.35; }
+.botiz-dice b { display: block; color: var(--verde-osc); font-size: 14px; }
+.botiz-dice + .libreta { margin-top: 0; border-top: 3px solid #e6dcc2; }
+/* A quién escribir, nada más abrir el correo */
+.a-quien { display: flex; gap: 14px; margin: 8px -20px 6px; padding: 4px 20px 8px; overflow-x: auto; scrollbar-width: none; }
+.a-quien button { flex: none; width: 74px; padding: 0; display: grid; justify-items: center; gap: 5px; background: none; border: 0; font-weight: 700; font-size: 14px; line-height: 1.2; }
+.a-quien span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.a-quien .cara { width: 64px; height: 64px; }
+.a-quien .mas { display: grid; place-items: center; border-style: dashed; font: 800 30px/1 var(--rotulo); color: var(--verde); }
+.a-quien button:hover .cara, .a-quien button:focus-visible .cara { box-shadow: 0 0 0 3px var(--cian); }
 .cerrar-libro { width: 44px; height: 44px; margin: -8px -8px -8px 0; background: none; border: 0; border-radius: 50%; font-size: 20px; }
 .cerrar-libro:hover { background: #dcf2fa; }
 .libro > p { margin: 12px 2px; }
@@ -714,10 +744,64 @@ textarea.campo { resize: vertical; line-height: 1.45; }
   .escena .lienzo { max-width: none; }
 }
 
+/* ─── En el móvil manda el paciente: todo lo demás, más pequeño ─── */
+@media (max-width: 899px) {
+  .box { flex-basis: 58%; }
+  .mando { flex-basis: 42%; }
+  .barra { padding: max(2px, env(safe-area-inset-top)) 10px 2px 14px; gap: 8px; border-bottom-width: 2px; }
+  .barra h2 { font-size: 17px; }
+  .reloj { font-size: 15px; }
+  .chapa { width: 16px; height: 16px; padding: 0; font-size: 0; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--borde); }
+  #btnHistoria { display: none; }       /* está en la libreta */
+  /* Las constantes en una línea, con la onda por detrás */
+  .monitor { position: relative; margin: 0; padding: 3px 10px 4px; border: 0; border-radius: 0; box-shadow: none; overflow: hidden; }
+  .monitor canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .28; }
+  .monitor dl { position: relative; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 4px; }
+  .monitor dt { font-size: 11px; }
+  .monitor dd { font-size: 16px; line-height: 1.1; }
+  .bocadillo { font-size: 15px; line-height: 1.28; padding: 6px 14px 5px; border-width: 2px; border-radius: 18px; bottom: 8px; max-width: 320px; }
+  .bocadillo::before { border-width: 2px; border-right: 0; border-bottom: 0; top: -8px; }
+  .bocadillo b { font-size: 13px; }
+  .animo span { display: none; }
+  .animo i { width: 32px; height: 32px; }
+  .librito { width: 44px; } .telefono { right: 72px; }
+  .familiar { right: max(-34px, calc(50% - 92cqh)); } .doctora { left: max(-34px, calc(50% - 92cqh)); }
+  .librito::after { font-size: 11px; padding: 1px 6px; }
+  .guia { padding: 5px 10px 5px 6px; gap: 8px; } .guia p { font-size: 14.500px; } .guia-foto { width: 40px; height: 40px; }
+  .tira { font-size: 14px; }
+  .pestanas { padding: 4px 4px 0; border-bottom-width: 2px; }
+  .pestanas button { min-height: 46px; padding: 5px 2px 3px; gap: 1px; font-size: 12px; } .pestanas svg { width: 21px; height: 21px; }
+  .bandeja { padding-top: 10px; }
+  .accion { min-height: 44px; padding: 7px 14px; font-size: 15px; }
+  .accion small { font-size: 13px; }
+  .bandeja .lista { gap: 7px; }
+  .charla small { display: none; }      /* preguntar es siempre un minuto */
+  .tuto-caja p { font-size: 15px; } .tuto-caja { padding: 12px 14px; border-width: 3px; }
+  .resultado { font-size: 16px; }
+}
+
 /* Móviles bajitos: se sacrifica aire, nunca texto */
 @media (max-height: 680px) and (max-width: 899px) {
-  .box { min-height: 250px; }
-  .monitor canvas { height: 24px; }
+  .box { min-height: 230px; }
+}
+
+/* El teléfono tumbado: paciente a un lado y botones al otro, con las constantes en una línea */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .app { max-width: none; }
+  .consulta { flex-direction: row; }
+  .box { flex: 1 1 56%; min-height: 0; }
+  .mando { flex: 0 0 44%; border-top: 0; border-left: 3px solid var(--cian); }
+  .barra { padding: 2px 12px; }
+  .monitor { position: relative; margin: 0; padding: 3px 10px 4px; border: 0; border-radius: 0; box-shadow: none; overflow: hidden; }
+  .monitor canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .28; }
+  .monitor dl { position: relative; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 4px; }
+  .monitor dt { font-size: 11px; }
+  .monitor dd { font-size: 16px; line-height: 1.1; }
+  .bocadillo { font-size: 14px; line-height: 1.25; padding: 5px 12px 4px; bottom: 6px; max-width: 300px; }
+  .librito { top: 10px; right: 10px; width: 44px; } .librito::after { font-size: 11px; padding: 1px 6px; } .telefono { right: 72px; }
+  .pestanas button { min-height: 42px; }
+  .bandeja { padding-top: 8px; }
+  .accion { min-height: 42px; padding: 6px 12px; font-size: 15px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -28,10 +28,10 @@ function edificio(n, hora) {
 
 /**
  * `ui`: el, abrirHoja, hoja, medico(), progreso, casos() en orden, puedeVenir(c),
- * proximo(), atender(caso), guardar(), icono(máquina) y
+ * proximo(), atender(caso), guardar(), ranking(), icono(máquina) y
  * comprar(máquina), que devuelve si se ha podido.
  */
-export function despacho({ el, abrirHoja, hoja, progreso, casos, proximo, atender, guardar, icono, comprar }) {
+export function despacho({ el, abrirHoja, hoja, progreso, casos, proximo, atender, guardar, icono, comprar, ranking }) {
     const boton = (texto, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: texto, onclick });
     const cara = (c) => el('i', { html: avatar({ ...c.avatar, edad: c.edad, sexo: c.sexo }) });
     const barra = (parte) => el('i', { className: 'progreso', style: `--v:${Math.round(parte * 100)}%` });
@@ -121,6 +121,13 @@ export function despacho({ el, abrirHoja, hoja, progreso, casos, proximo, atende
         ];
     }
 
+    /** Una lista larga enseña los primeros, y el resto si se pide. */
+    function lista(gente, linea, n = 12) {
+        const caja = el('div', { className: 'lista' }, ...gente.slice(0, n).map(linea));
+        if (gente.length > n) caja.append(boton(`Ver los ${gente.length}`, (ev) => { ev.currentTarget.remove(); caja.append(...gente.slice(n).map(linea)); }, 'claro'));
+        return caja;
+    }
+
     function fichas() {
         const todos = casos();
         const cur = progreso.resueltos, pen = todos.filter((c) => progreso.pendientes.includes(c.id));
@@ -141,7 +148,7 @@ export function despacho({ el, abrirHoja, hoja, progreso, casos, proximo, atende
                 el('div', {}, el('dt', { textContent: 'Mejor racha' }), el('dd', { textContent: progreso.mejorRacha }))),
             el('h4', { textContent: 'En la sala de espera' }), ...puerta(),
             ...(pen.filter((c) => c !== prox).length ? [el('h4', { textContent: 'Volverán' }), el('div', { className: 'lista' }, ...pen.filter((c) => c !== prox).map(linea))] : []),
-            ...(curados.length ? [el('h4', { textContent: 'Curados' }), el('div', { className: 'lista' }, ...curados.map(linea))] : [el('p', { className: 'resultado', textContent: 'Aquí irá quedando cada paciente, con su nota y lo que tenía.' })])
+            ...(curados.length ? [el('h4', { textContent: 'Curados' }), lista(curados, linea)] : [el('p', { className: 'resultado', textContent: 'Aquí irá quedando cada paciente, con su nota y lo que tenía.' })])
         ];
     }
 
@@ -178,6 +185,7 @@ export function despacho({ el, abrirHoja, hoja, progreso, casos, proximo, atende
             el('p', { className: 'tiempo', textContent: `Cuentan como difíciles los pacientes de dificultad ${DIFICIL} o más. Repetir a alguien no suma.` }),
             el('h4', { textContent: `Medallas: ${progreso.medallas.length} de ${MEDALLAS.length}` }),
             el('ul', { className: 'medallas' }, ...MEDALLAS.map((m) => medalla(m, progreso.medallas.includes(m.id)))),
+            boton('Ver el ranking', ranking),
             boton('Volver', () => hoja.close(), 'claro')
         );
     }

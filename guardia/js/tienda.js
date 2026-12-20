@@ -16,10 +16,10 @@ export const ROPA = {
     pijama: [['#2f9e83', 'Verde', 0], ['#4f8fd6', 'Azul', 0], ['#24406b', 'Marino', 0], ['#b25c8a', 'Frambuesa', 60], ['#7d63b8', 'Morado', 60], ['#d9534f', 'Rojo', 60],
         ['#3c4a54', 'Grafito', 60], ['#f2a7c3', 'Rosa chicle', 80], ['#f5b62f', 'Mostaza', 80]],
     estampado: [[null, 'Liso', 0], ['rayas', 'Rayas', 0], ['lunares', 'Lunares', 0], ['corazones', 'Corazones', 90], ['estrellas', 'Estrellas', 90], ['tiritas', 'Tiritas', 120],
-        ['huesos', 'Huesos', 120], ['copos', 'Copos de nieve', 150]],
-    bata: [['#ffffff', 'Blanca', 0], ['#dcecf7', 'Celeste', 0], ['#fbe3ec', 'Rosa', 60], ['#e3f3e6', 'Menta', 60], ['#fff2cc', 'Vainilla', 60], ['#ded6f5', 'Lila', 60], ['#46545e', 'Negra', 120]],
-    fonendo: [['#e5383b', 'Rojo', 0], ['#2f80d0', 'Azul', 0], ['#3c4a54', 'Negro', 0], ['#e77fb0', 'Rosa', 50], ['#2f9e83', 'Verde', 50], ['#7d63b8', 'Morado', 50], ['#d9a520', 'Dorado', 150]],
-    gorro: [[null, 'Sin gorro', 0], ['quirofano', 'Gorro de quirófano', 0], ['cinta', 'Diadema con lazo', 60], ['dibujos', 'Gorro con dibujos', 120], ['navidad', 'Gorro de Navidad', 150], ['birrete', 'Birrete', 250]],
+        ['huesos', 'Huesos', 120], ['copos', 'Copos de nieve', 250]],
+    bata: [['#ffffff', 'Blanca', 0], ['#dcecf7', 'Celeste', 0], ['#fbe3ec', 'Rosa', 60], ['#e3f3e6', 'Menta', 60], ['#fff2cc', 'Vainilla', 60], ['#ded6f5', 'Lila', 60], ['#46545e', 'Negra', 350]],
+    fonendo: [['#e5383b', 'Rojo', 0], ['#2f80d0', 'Azul', 0], ['#3c4a54', 'Negro', 0], ['#e77fb0', 'Rosa', 50], ['#2f9e83', 'Verde', 50], ['#7d63b8', 'Morado', 50], ['#d9a520', 'Dorado', 500]],
+    gorro: [[null, 'Sin gorro', 0], ['quirofano', 'Gorro de quirófano', 0], ['cinta', 'Diadema con lazo', 60], ['dibujos', 'Gorro con dibujos', 120], ['navidad', 'Gorro de Navidad', 150], ['reno', 'Cuernos de reno', 300], ['birrete', 'Birrete', 600], ['corona', 'Corona de laurel', 1200]],
     pin: [[null, 'Sin chapa', 0], ['tirita', 'Tirita', 0], ['corazon', 'Corazón', 0], ['estrella', 'Estrella', 60], ['huella', 'Huella', 80], ['copo', 'Copo de nieve', 80]]
 };
 

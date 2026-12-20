@@ -91,6 +91,7 @@ export default {
         'En una mujer joven y sana basta con 3 gramos de fosfomicina una vez. No hace falta urocultivo.'
     ],
     fuentes: [
-        { nombre: 'Sacyl: cistitis aguda no complicada en la mujer', url: 'https://www.saludcastillayleon.es/portalmedicamento/es/estrategias-programas/antimicrobianos/revision-guias-sacyl-pran-proa.ficheros/2044680-Infecci%C3%B3n%20urinaria.Cistitis%20aguda%20no%20complicada%20en%20mujer.pdf' }
+        { nombre: 'Sacyl: cistitis aguda no complicada en la mujer', url: 'https://www.saludcastillayleon.es/portalmedicamento/es/estrategias-programas/antimicrobianos/revision-guias-sacyl-pran-proa.ficheros/2044680-Infecci%C3%B3n%20urinaria.Cistitis%20aguda%20no%20complicada%20en%20mujer.pdf' },
+        { nombre: 'Guía NICE: infección de orina baja', url: 'https://www.nice.org.uk/guidance/ng109' }
     ]
 };

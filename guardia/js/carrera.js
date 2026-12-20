@@ -11,13 +11,15 @@ export const DIFICIL = 5;
 /** Cuántos pacientes hay que curar, y cuántos de ellos difíciles, para cada rango. */
 export const RANGOS = [
     [0, 0, 'Estudiante en prácticas'],
-    [2, 0, 'Residente de primer año'],
-    [5, 0, 'Residente de segundo año'],
-    [8, 1, 'Residente de tercer año'],
-    [12, 3, 'Residente de cuarto año'],
-    [16, 6, 'Especialista en urgencias'],
-    [20, 9, 'Jefatura de sección'],
-    [24, 12, 'Jefatura de servicio']
+    [3, 0, 'Residente de primer año'],
+    [10, 0, 'Residente de segundo año'],
+    [20, 3, 'Residente de tercer año'],
+    [35, 10, 'Residente de cuarto año'],
+    [55, 20, 'Especialista en urgencias'],
+    [80, 32, 'Jefatura de sección'],
+    [110, 45, 'Jefatura de servicio'],
+    [150, 60, 'Dirección médica'],
+    [200, 80, 'Leyenda del hospital']
 ].map(([casos, dificiles, nombre]) => ({ casos, dificiles, nombre }));
 
 const pacientes = (n) => (n === 1 ? 'un paciente' : `${n} pacientes`);
@@ -35,7 +37,7 @@ export function rango(p, casos) {
         ? `${fd === 1 ? 'Te falta un paciente difícil' : `Te faltan ${fd} pacientes difíciles`}`
         : `${fc === 1 ? 'Te falta' : 'Te faltan'} ${pacientes(fc)}${fd ? `, ${fd === 1 ? 'uno difícil' : `${fd} difíciles`}` : ''}`;
     const total = sig.casos - ahora.casos + sig.dificiles - ahora.dificiles;
-    return { n, nombre: ahora.nombre, siguiente: sig.nombre, falta: `${falta} para ${/^Jef/.test(sig.nombre) ? 'llegar a' : 'ser'} ${sig.nombre.toLowerCase()}`, parte: Math.min(1, Math.max(0, 1 - (fc + fd) / total)) };
+    return { n, nombre: ahora.nombre, siguiente: sig.nombre, falta: `${falta} para ${/^(Jef|Dir)/.test(sig.nombre) ? 'llegar a' : 'ser'} ${sig.nombre.toLowerCase()}`, parte: Math.min(1, Math.max(0, 1 - (fc + fd) / total)) };
 }
 
 export const OBJETIVO = 3;
@@ -49,8 +51,11 @@ export const MEDALLAS = [
     ['rojo', 'Sangre fría', 'Salva a alguien con pulsera roja.'],
     ['racha5', 'En racha', 'Cura a cinco seguidos.'],
     ['racha10', 'Imparable', 'Cura a diez seguidos.'],
+    ['veinticinco', 'Ya te conocen', 'Cura a veinticinco pacientes.'],
+    ['cincuenta', 'Medio centenar', 'Cura a cincuenta pacientes.'],
+    ['cien', 'Cien vidas', 'Cura a cien pacientes.'],
     ['vuelta', 'Segunda oportunidad', 'Cura a alguien que no salió bien la primera vez.'],
-    ['solo', 'Sin chuleta', 'Tres estrellas sin la libreta de la doctora.'],
+    ['solo', 'Sin chuleta', 'Tres estrellas sin llamar al doctor Botiz ni seguir la guía.'],
     ['doble', 'Doblando turno', 'Atiende a cinco en un día.'],
     ['dias3', 'Ya eres de la casa', 'Haz guardia tres días seguidos.'],
     ['noche', 'Guardia de noche', 'Cura a alguien entre las doce y las seis.'],
@@ -61,7 +66,7 @@ export const MEDALLAS = [
 /**
  * Las medallas que acaba de ganar. Se llama después de `apuntar`.
  * `c`: caso, fin, puntos, estrellas, casos (todos), antes (¿estaba pendiente?),
- * ayuda (¿la tenía puesta?) y hora.
+ * ayuda (¿ha llamado a Botiz?) y hora.
  */
 export function medallasNuevas(p, c) {
     const bien = c.fin === 'cerrado' && c.estrellas >= 1;
@@ -72,6 +77,9 @@ export function medallasNuevas(p, c) {
         rojo: bien && c.caso.triaje === 1,
         racha5: p.racha >= 5,
         racha10: p.racha >= 10,
+        veinticinco: p.resueltos.length >= 25,
+        cincuenta: p.resueltos.length >= 50,
+        cien: p.resueltos.length >= 100,
         vuelta: bien && c.antes,
         solo: c.estrellas === 3 && !c.ayuda && !c.guiado,
         doble: p.hoy.n >= 5,

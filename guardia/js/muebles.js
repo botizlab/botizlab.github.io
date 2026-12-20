@@ -36,13 +36,13 @@ export function armario(medico) {
       <rect x="17" y="30" width="80" height="206" rx="12" fill="none" stroke="#2fb9e6" stroke-width="4"/><circle cx="92" cy="262" r="5" fill="#9fb6c1"/>`);
 }
 
-/** Un teléfono de los de siempre, para llamar a la doctora. */
+/** Un teléfono de los de siempre, para llamar al doctor Botiz. */
 export const telefono = () => svg('0 0 120 96', `${sombra(60, 88, 54)}<path d="M96 70q22 4 14 -12t8 -14" fill="none" stroke="#a3252c" stroke-width="4" stroke-linecap="round"/>
   ${bulto('M28 42C30 34 36 32 42 32H78C84 32 90 34 92 42L104 76C106 84 102 88 94 88H26C18 88 14 84 16 76Z', '#e5484f', 'vol-ropa')}
   <circle cx="60" cy="60" r="19" fill="#fff"/><circle cx="60" cy="60" r="19" fill="url(#vol-bola)"/><g fill="#a3252c">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<circle cx="${(60 + 12.5 * Math.cos(i * 0.785)).toFixed(1)}" cy="${(60 + 12.5 * Math.sin(i * 0.785)).toFixed(1)}" r="2.800"/>`).join('')}</g><circle cx="60" cy="60" r="5" fill="#e5484f"/>
   ${bulto('M12 34C8 14 30 6 60 6S112 14 108 34C107 40 90 41 88 34C87 28 84 24 76 24H44C36 24 33 28 32 34C30 41 13 40 12 34Z', '#d6353d', 'vol-ropa')}`, 'class="de-telefono"');
 
-/** La libreta de la doctora, cuando te la deja. */
+/** La libreta, que va apuntando sola. */
 export const libreta = () => svg('0 0 96 96', `${sombra(50, 89, 40)}<g transform="rotate(-5 48 48)">${caja(16, 14, 66, 74, 7, '#2b9a57')}<rect x="22" y="18" width="58" height="66" rx="4" fill="#fffdf2"/><path d="M30 36H72M30 48H72M30 60H72M30 72H56" stroke="#bcd9e6" stroke-width="3"/><path d="M30 34l4 5 8 -10M30 58l4 5 8 -10" fill="none" stroke="#2b9a57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke="#7b8d97" stroke-width="4" stroke-linecap="round"><path d="M30 8V20M42 8V20M54 8V20M66 8V20"/></g></g>`, 'class="de-libreta"');
 
 /** El manual, gordo y con marcapáginas. */

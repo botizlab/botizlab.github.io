@@ -216,15 +216,16 @@ const OTRAS = {
       <path d="M134 206C150 196 182 196 200 204C206 222 204 240 194 250H138C128 238 128 220 134 206Z"/></g>
       <path d="M166 -10V150" stroke="#8c989e" stroke-width="18" opacity=".45" filter="url(#rt)"/><path d="M54 92L94 112" stroke="#ffd34d" stroke-width="2.500"/><text x="14" y="86" font-family="monospace" font-size="13" font-weight="700" fill="#ffd34d">FRACTURA</text><text x="292" y="32" text-anchor="end" fill="#fff" font-family="monospace" font-size="18" font-weight="700">D</text></svg>`,
 
-    'rx-mano': () => {
+    'rx-mano': ({ rota } = {}) => {
         const h = (x1, y1, x2, y2, g) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke-width="${g}"/>`;
         // Metacarpo y falanges de cada dedo, del pulgar al meñique
         const dedos = [[118, 158, -34, -38, 0.8], [138, 146, -17, -52, 1], [156, 142, -2, -56, 1.06], [174, 146, 13, -51, 0.98], [190, 154, 26, -42, 0.8]];
-        return `<svg viewBox="0 0 320 290" class="img-placa" role="img" aria-label="Radiografía de mano y muñeca"><defs><filter id="rm"><feGaussianBlur stdDeviation="1"/></filter><filter id="rn"><feGaussianBlur stdDeviation="5"/></filter></defs><rect width="320" height="290" fill="#07090b"/>
+        return `<svg viewBox="0 0 320 290" class="img-placa" role="img" aria-label="Radiografía de mano y muñeca${rota ? ', con el radio roto cerca de la muñeca' : ''}"><defs><filter id="rm"><feGaussianBlur stdDeviation="1"/></filter><filter id="rn"><feGaussianBlur stdDeviation="5"/></filter></defs><rect width="320" height="290" fill="#07090b"/>
           <g stroke="#39454c" stroke-linecap="round" fill="none" filter="url(#rn)"><path d="M158 290V206" stroke-width="80"/><path d="M156 186L158 152" stroke-width="92"/>${dedos.map(([x, y, dx, dy]) => h(x, y, x + dx * 2.35, y + dy * 2.35, 25)).join('')}</g>
           <g stroke="#dfe7ea" stroke-linecap="round" fill="none" filter="url(#rm)">${h(146, 292, 142, 212, 19)}${h(178, 292, 182, 216, 12)}
           ${dedos.map(([x, y, dx, dy, k], i) => [[0, 0.95, 10], [1.1, 1.62, 9], ...(i ? [[1.74, 2.06, 7.5]] : []), [i ? 2.17 : 1.75, i ? 2.36 : 2.02, 6]].map(([a, b, g]) => h(x + dx * a, y + dy * a, x + dx * b, y + dy * b, g * k)).join('')).join('')}</g>
           <g fill="#c9d4d9" stroke="#07090b" stroke-width="2" filter="url(#rm)"><ellipse cx="134" cy="192" rx="11" ry="15" transform="rotate(24 134 192)"/><ellipse cx="156" cy="196" rx="11" ry="10"/><ellipse cx="177" cy="196" rx="10" ry="11"/><ellipse cx="126" cy="170" rx="10" ry="8"/><ellipse cx="143" cy="166" rx="8" ry="9"/><ellipse cx="160" cy="172" rx="10" ry="14"/><ellipse cx="180" cy="174" rx="11" ry="12"/></g>
+          ${rota ? '<path d="M130 236L154 226L152 231L156 233L131 242Z" fill="#07090b"/><path d="M128 228L156 219" stroke="#f4f8f9" stroke-width="3.5" filter="url(#rm)"/><path d="M100 250L122 238" stroke="#ffd34d" stroke-width="3" fill="none"/><path d="M122 238l-9 1 5 7z" fill="#ffd34d"/>' : ''}
           <text x="22" y="32" fill="#fff" font-family="monospace" font-size="18" font-weight="700">D</text></svg>`;
     },
 

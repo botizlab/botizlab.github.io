@@ -7,11 +7,11 @@ import { alLlegar, descubierto, posibles, enfermedad, hallazgosDe } from '../js/
 import { CATALOGO } from '../js/catalogo.js';
 import { CASOS } from '../js/casos/indice.js';
 import { nuevaPartida, hacer } from '../js/motor.js';
-import { SOLUCIONES } from './soluciones.mjs';
+import { solucion } from './soluciones.mjs';
 
 const leer = (n) => { const u = new URL(`../privado/${n}`, import.meta.url); return existsSync(u) ? JSON.parse(readFileSync(u, 'utf8')) : null; };
 const TODOS = [...CASOS, ...(leer('paquete.json')?.casos || [])];
-const camino = (c) => c.guia?.filter((g) => g.haz).map((g) => g.haz) || SOLUCIONES[c.id]?.[0] || leer('soluciones.json')?.[c.id];
+const camino = (c) => solucion(c, CASOS)?.[0] || leer('soluciones.json')?.[c.id];
 
 test('todo lo que se menciona existe', () => {
     assert.equal(Object.keys(NOMBRE).length, HALLAZGOS.flatMap((g) => g.lista).length, 'un hallazgo repetido');

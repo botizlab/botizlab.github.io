@@ -7,6 +7,7 @@
  */
 
 import { avatar, colores, tr, bulto, brazoX, enCabeza, piezaMascarilla, piezaAguja, piezaDrenaje } from './avatar.js';
+import { BOTIZ } from './botiz.js';
 
 const T = '#33505f';
 const BORDE = '#8fb0bf';
@@ -106,16 +107,13 @@ function tumbado(a, tapado = false) {
 
 const carro = (a, tapado) => `<g>${tumbado(a, tapado)}<rect x="-4" y="52" width="238" height="12" rx="5" fill="#8fa3ad" ${trazo}/><path d="M30 64L60 104M200 64L170 104M30 104H200" ${trazo} fill="none"/><g class="rueda"><circle cx="40" cy="114" r="10" fill="#3c4a54" ${trazo}/><circle cx="190" cy="114" r="10" fill="#3c4a54" ${trazo}/></g></g>`;
 
-/** La doctora a la que se llama cuando uno se atasca. */
-const FERRER = { sexo: 'm', edad: 46, complexion: 'medio', piel: 3, pelo: { estilo: 'melena', color: '#2b1a14' }, gafas: true, ojos: '#4b3222', medico: { pijama: '#24406b', bata: '#ffffff', fonendo: '#f2b705' } };
-
-/** Suena el teléfono y entra ella, libreta en mano. */
+/** Suena el teléfono y entra el doctor Botiz, libreta en mano. */
 const llamada = () => {
-    const mano = colores(FERRER).piel;
+    const mano = colores(BOTIZ).piel;
     const anillas = [0, 1, 2, 3, 4].map((i) => `<path d="M${122 + i * 19} 262v-18" ${tr(4)}/>`).join('');
     const renglones = [0, 1, 2].map((i) => `<path d="M134 ${292 + i * 18}H${186 - i * 12}" stroke="#2fb9e6" stroke-width="5" stroke-linecap="round"/><path d="M118 ${291 + i * 18}l3 4l6-8" fill="none" stroke="#2b9a57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
     return `<svg class="lienzo" viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice">
-      <g class="m-entra-ferrer">${avatar(FERRER, { expresion: 'alivio' }, { suelto: true })}
+      <g class="m-entra-botiz">${avatar(BOTIZ, { expresion: 'alivio' }, { suelto: true })}
         <g class="m-libreta"><rect x="106" y="252" width="108" height="104" rx="9" fill="#fffdf2" ${trazo}/><path d="M106 270V261Q106 252 115 252H205Q214 252 214 261V270Z" fill="#f2b705" ${trazo}/>${anillas}${renglones}<circle cx="104" cy="316" r="13" fill="${mano}" ${trazo}/><circle cx="216" cy="316" r="13" fill="${mano}" ${trazo}/></g></g>
       <g class="m-telefono" transform="translate(160 205)"><g class="m-timbre"><path d="M-70 62C-70 14 -48 -6 -30 -10H30C48 -6 70 14 70 62Z" fill="#e5383b" ${tr(6)}/><circle cy="30" r="26" fill="#fff" ${tr(5)}/><circle cy="30" r="9" fill="#e5383b" ${tr(4)}/></g>
         <path class="m-auricular" d="M-88 -8C-92 -52 -50 -62 0 -62S92 -52 88 -8C86 2 52 2 50 -8C50 -24 30 -26 0 -26S-50 -24 -50 -8C-52 2 -86 2 -88 -8Z" fill="#c32a30" ${tr(6)}/>

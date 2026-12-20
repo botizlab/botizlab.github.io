@@ -1,11 +1,11 @@
 /**
- * Lola te enseña tu sala: se apaga la luz, se alumbra una cosa y cuenta qué es.
+ * Ñeki te enseña tu sala: se apaga la luz, se alumbra una cosa y cuenta qué es.
  * No sabe nada del juego; le dan los pasos hechos.
  */
 import { avatar } from './avatar.js';
 
-/** Lola lleva veinte años en urgencias y acompaña la primera vez que se usa algo. */
-export const LOLA = { sexo: 'm', edad: 52, complexion: 'medio', piel: 2, pelo: { estilo: 'mono', color: '#7d7f86' }, gafas: true, ropa: { color: '#f2b705' } };
+/** Ñeki lleva veinte años en urgencias y acompaña la primera vez que se usa algo. */
+export const NEKI = { sexo: 'm', edad: 52, complexion: 'medio', piel: 2, pelo: { estilo: 'mono', color: '#7d7f86' }, gafas: true, ropa: { color: '#f2b705' } };
 
 /** `ui`: el, raiz (donde se pinta) y sonido. */
 export function tutorial({ el, raiz, sonido }) {
@@ -22,7 +22,7 @@ export function tutorial({ el, raiz, sonido }) {
         let n = 0;
         const foco = el('i', { className: 'foco' });
         const texto = el('p', { id: 'tuto-texto', 'aria-live': 'polite' }), cuenta = el('span', { className: 'tuto-cuenta', 'aria-hidden': 'true' }), botones = el('div', { className: 'tuto-botones' });
-        const caja = el('div', { className: 'tuto-caja' }, el('i', { className: 'guia-foto', html: avatar(LOLA, { expresion: 'alivio' }, { texto: 'Lola, enfermera' }) }), el('div', {}, texto, cuenta), botones);
+        const caja = el('div', { className: 'tuto-caja' }, el('i', { className: 'guia-foto', html: avatar(NEKI, { expresion: 'alivio' }, { texto: 'Ñeki, enfermera' }) }), el('div', {}, texto, cuenta), botones);
         const capa = el('div', { className: 'tutorial', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tuto-texto' }, foco, caja);
         const boton = (t, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: t, onclick: (ev) => { ev.stopPropagation(); sonido.efecto('toque'); onclick(); } });
 
@@ -39,7 +39,7 @@ export function tutorial({ el, raiz, sonido }) {
             foco.hidden = !q;
             if (q) Object.assign(foco.style, { left: `${q.left - marco.left - 8}px`, top: `${q.top - marco.top - 8}px`, width: `${q.width + 16}px`, height: `${Math.min(q.height, marco.bottom - q.top) + 16}px` });
             capa.classList.toggle('apagada', !q);
-            // Lola habla donde no tapa lo que enseña
+            // Ñeki habla donde no tapa lo que enseña
             const medio = q ? (q.top + Math.min(q.bottom, marco.bottom)) / 2 - marco.top : 0;
             caja.style.top = caja.style.bottom = '';
             if (!q) caja.style.top = `${Math.round((marco.height - caja.offsetHeight) / 2)}px`;

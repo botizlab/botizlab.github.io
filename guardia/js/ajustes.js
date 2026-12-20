@@ -5,7 +5,7 @@
 import * as sonido from './sonido.js';
 
 const CLAVE = 'guardia.ajustes';
-const DE_SERIE = { musica: 100, efectos: 100, vibrar: true, escenas: 'normales', letra: 'normal', mesa: 'auto', calma: false, lola: true, ayuda: false };   // ayuda: si se tiene la libreta de la doctora
+const DE_SERIE = { musica: 100, efectos: 100, vibrar: true, escenas: 'normales', letra: 'normal', mesa: 'auto', calma: false, lola: true, completa: true };   // lola: la guía de Ñeki, que antes se llamaba así
 const LETRA = { normal: 1, grande: 1.15, enorme: 1.3 };
 const VELOCIDAD = { normales: 1, rapidas: 0.5, ninguna: 0 };
 
@@ -13,7 +13,7 @@ const VELOCIDAD = { normales: 1, rapidas: 0.5, ninguna: 0 };
 export function limpios(a) {
     const b = { ...DE_SERIE };
     for (const k of ['musica', 'efectos']) if (Number.isFinite(a?.[k])) b[k] = Math.min(100, Math.max(0, a[k]));
-    for (const k of ['vibrar', 'calma', 'lola', 'ayuda']) if (typeof a?.[k] === 'boolean') b[k] = a[k];
+    for (const k of ['vibrar', 'calma', 'lola', 'completa']) if (typeof a?.[k] === 'boolean') b[k] = a[k];
     if (Object.hasOwn(LETRA, a?.letra ?? '')) b.letra = a.letra;
     if (Object.hasOwn(VELOCIDAD, a?.escenas ?? '')) b.escenas = a.escenas;
     if (['movil', 'pc'].includes(a?.mesa)) b.mesa = a.mesa;
@@ -28,6 +28,24 @@ export const ajustes = leer();
 /** Lo que hay en la mesa de tu sala: 'movil' a quien juega con el dedo y 'pc' a quien tiene ratón, salvo que elija. */
 export const mesaCon = () => (ajustes.mesa !== 'auto' ? ajustes.mesa : matchMedia('(pointer: coarse), (max-width: 599px)').matches ? 'movil' : 'pc');
 export const velocidad = () => VELOCIDAD[ajustes.escenas];
+
+// ─── Pantalla completa ───
+
+const raizPagina = globalThis.document?.documentElement;
+const conDedo = () => matchMedia('(pointer: coarse)').matches;
+let salio = false;          // quien se sale a propósito no quiere que se lo vuelvan a hacer
+let cerrando = false;
+globalThis.document?.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && !cerrando) salio = true;
+    cerrando = false;
+});
+const abrirPantalla = () => raizPagina.requestFullscreen({ navigationUI: 'hide' }).catch(() => { /* el navegador no quiere */ });
+/** En el móvil, al ponerse a jugar, fuera las barras del navegador. Tiene que salir de un toque. */
+export function llenar() {
+    if (ajustes.completa && !salio && conDedo() && document.fullscreenEnabled && !document.fullscreenElement) abrirPantalla();
+}
+/** El iPhone no deja a una página ponerse a pantalla completa: hay que añadirla al inicio. */
+const esIPhone = () => /iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone;
 
 function aplicar() {
     const raiz = document.documentElement;
@@ -70,8 +88,15 @@ export function panel({ el, abrirHoja, hoja, conCuenta, reiniciar, abrirCuenta, 
 
     /** `enCaso`: se ha abierto a mitad de un paciente. */
     function abrir(enCaso = false) {
-        const llena = document.fullscreenEnabled && interruptor('Pantalla completa', '', !!document.fullscreenElement,
-            (si) => (si ? document.documentElement.requestFullscreen() : document.exitFullscreen()).catch(() => { /* el navegador no quiere */ }));
+        const llena = document.fullscreenEnabled
+            ? interruptor('Pantalla completa', conDedo() ? 'Al ponerte a jugar, se quitan las barras del navegador.' : '', conDedo() ? ajustes.completa && !salio : !!document.fullscreenElement, (si) => {
+                cambiar('completa', si || !conDedo());
+                salio = false;
+                if (si) return abrirPantalla();
+                cerrando = !!document.fullscreenElement;
+                if (cerrando) document.exitFullscreen();
+            })
+            : esIPhone() && el('p', { className: 'tiempo', textContent: 'Para jugar a pantalla completa en el iPhone: toca Compartir y «Añadir a pantalla de inicio», y ábrelo desde ahí.' });
         abrirHoja(
             el('h3', { textContent: enCaso ? 'Pausa' : 'Ajustes' }),
             enCaso && el('div', { className: 'pausa' }, boton('Seguir con el paciente', () => hoja.close()), boton('Dejarlo y volver a tu sala', () => { hoja.close(); salir(); }, 'claro')),
@@ -87,7 +112,7 @@ export function panel({ el, abrirHoja, hoja, conCuenta, reiniciar, abrirCuenta, 
                 interruptor('Menos movimiento', 'Quita rebotes y transiciones.', ajustes.calma, (v) => cambiar('calma', v)),
                 llena),
             bloque('Ayuda',
-                interruptor('Guía de Lola', 'Te lleva de la mano cuando hay algo nuevo. Vale desde el siguiente paciente.', ajustes.lola, (v) => cambiar('lola', v))),
+                interruptor('Guía de Ñeki', 'Te lleva de la mano cuando hay algo nuevo. Vale desde el siguiente paciente.', ajustes.lola, (v) => cambiar('lola', v))),
             !enCaso && modo.puede() && bloque('Juego',
                 interruptor('Modo avanzado', 'Con ordenador, aparatos que se compran, medallas y ranking.', modo.avanzado(), (v) => modo.poner(v))),
             !enCaso && bloque('Apoyar el juego',

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Tienes un regalo</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#10264a" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="regalo.css?v=1" />
+</head>
+<body>
+  <div class="fondo" id="fondo" aria-hidden="true"></div>
+  <canvas class="nieve" id="nieve" aria-hidden="true"></canvas>
+  <button class="musica" id="musica" type="button" aria-pressed="true" aria-label="Música" hidden></button>
+
+  <main id="cerrado" class="cerrado">
+    <h1 id="hola">Un momento…</h1>
+    <p id="sub" role="status"></p>
+    <div class="caja" id="caja" aria-hidden="true"></div>
+    <form id="form" hidden>
+      <label for="clave">La contraseña</label>
+      <div class="fila"><input id="clave" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" /><button type="submit" id="abrir">Abrir</button></div>
+      <p class="fallo" id="fallo" role="alert"></p>
+      <button class="pista" id="pista" type="button" hidden>Dame una pista</button>
+    </form>
+  </main>
+
+  <main id="abierto" class="abierto" hidden>
+    <div class="pareja" id="pareja" aria-hidden="true"></div>
+    <article class="carta" id="carta" tabindex="-1">
+      <h1 id="titulo"></h1>
+      <div id="mensaje"></div>
+      <p class="firma" id="firma"></p>
+    </article>
+    <section class="juego" id="juego" hidden>
+      <h2>Y este es tu regalo</h2>
+      <p id="textoJuego"></p>
+      <a class="boton" href="/guardia/">Entrar en la guardia</a>
+    </section>
+  </main>
+
+  <noscript>Esta página necesita JavaScript.</noscript>
+  <script type="module" src="regalo.js?v=1"></script>
+</body>
+</html>

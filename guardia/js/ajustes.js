@@ -62,11 +62,11 @@ export function cambiar(k, v) {
 }
 
 /**
- * `ui` trae lo de la pantalla: el, abrirHoja, hoja, conCuenta (función),
+ * `ui` trae lo de la pantalla: el, abrirHoja, hoja, conCuenta y jugando (funciones),
  * reiniciar, abrirCuenta, salir (función que vuelve a la sala), alCambiarMesa y
  * modo, con puede(), avanzado() y poner(si).
  */
-export function panel({ el, abrirHoja, hoja, conCuenta, reiniciar, abrirCuenta, salir, alCambiarMesa, modo }) {
+export function panel({ el, abrirHoja, hoja, conCuenta, jugando, reiniciar, abrirCuenta, salir, alCambiarMesa, modo }) {
     aplicar();
     const boton = (texto, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: texto, onclick });
     const bloque = (titulo, ...dentro) => el('fieldset', { className: 'ajustes' }, el('legend', { textContent: titulo }), ...dentro);
@@ -120,8 +120,8 @@ export function panel({ el, abrirHoja, hoja, conCuenta, reiniciar, abrirCuenta, 
                 el('p', { className: 'tiempo', textContent: 'El juego es gratis. Si te gusta, puedes invitarme a un café. Es voluntario y no cambia nada en la partida.' }),
                 el('a', { className: 'boton claro', href: document.getElementById('btnCafe').href, target: '_blank', rel: 'noopener', textContent: 'Invitar a un café' })),
             !enCaso && el('div', {},
-                    boton(conCuenta() ? 'Tu cuenta' : 'Entrar o crear una cuenta', abrirCuenta, 'claro'),
-                    boton('Reiniciar progreso', confirmar, 'claro borrar'),
+                    boton(conCuenta() ? 'Tu cuenta' : jugando() ? 'Partida de prueba' : 'Entrar o crear una cuenta', abrirCuenta, 'claro'),
+                    jugando() && boton('Reiniciar progreso', confirmar, 'claro borrar'),
                     el('a', { className: 'boton claro', href: '/', textContent: 'Ir a BotizLab' }),
                     boton('Volver', () => hoja.close()))
         );

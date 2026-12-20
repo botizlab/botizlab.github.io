@@ -8,7 +8,7 @@ import { CATALOGO, EQUIPO, TRIAJE, buscarAccion, viene } from './catalogo.js';
 import { nuevaPartida, hacer, constantes, oscilar, estado, humor, cerrar, saltar, puntuar, quedaNota, sobreDiez, apariencia, protegido } from './motor.js';
 import { ZONAS, zonaBuena } from './consecuencias.js';
 import { siguiente, conGuia, conSecuela, pasoDeGuia, apuntar, cola, sencillo, hay } from './recorrido.js';
-import { progreso, propio, cuenta, companeras, buzon, sinLeer, verBuzon, hayPartidaSuelta, guardar, reiniciar, abrir } from './cuenta.js';
+import { progreso, propio, cuenta, muestra, puedeJugar, companeras, buzon, sinLeer, verBuzon, hayPartidaSuelta, guardar, reiniciar, abrir } from './cuenta.js';
 import { acceso } from './acceso.js';
 import { correo } from './correo.js';
 import { ajustes, velocidad, panel, mesaCon, llenar } from './ajustes.js';
@@ -106,7 +106,7 @@ function sala() {
     ponerRango();
     const facil = sencillo(progreso), movil = mesaCon() === 'movil', d = hoy(progreso), yo = medico();
 
-    $('btnCuenta').textContent = cuenta ? cuenta.nombre || 'Tu cuenta' : 'Entrar';
+    $('btnCuenta').textContent = muestra ? `Prueba: ${muestra}` : cuenta ? cuenta.nombre || 'Tu cuenta' : 'Entrar';
     $('btnPlaca').textContent = rango(progreso, todos()).nombre;
     $('btnPlaca').hidden = facil;
     const ventana = $('dVentana').querySelector('svg');
@@ -170,11 +170,11 @@ const SALA = 'sala', SALA_AVANZADA = 'sala-avanzada';      // se apuntan en `gui
 
 /** Solo lo que aún no se ha visto: quien pasa al modo avanzado no repite lo de antes. */
 function presentar(todo = false) {
-    if ($('despacho').hidden || hoja.open || $('burbuja').open || tour.abierto()) return;
+    if (!puedeJugar() || $('despacho').hidden || hoja.open || $('burbuja').open || tour.abierto()) return;
     const facil = sencillo(progreso), vista = (id) => todo !== true && progreso.guiados.includes(id);
     const pasos = [
         ...(vista(SALA) ? [] : [
-            { texto: `Hola${cuenta?.nombre ? `, ${cuenta.nombre}` : ''}. Soy Ñeki, enfermera de urgencias. Esta es tu sala, y te la enseño en un momento.`, acciones: cuenta || todo === true || propio.casos.length ? [] : [['Ya tengo cuenta', () => cuentas.abrir()]] },
+            { texto: `Hola${cuenta?.nombre || muestra ? `, ${cuenta?.nombre || muestra}` : ''}. Soy Ñeki, enfermera de urgencias. Esta es tu sala, y te la enseño en un momento.` },
             { que: $('btnMedico'), texto: 'En el armario cambias tu aspecto: el pelo, la bata, los gorros. En el espejo ves cómo te queda.' },
             { que: $('btnLlamar'), texto: 'Si te atascas con algún paciente, llama por teléfono. Vendrá el doctor Botiz a ayudarte, para que no se te muera el paciente. ¡Aunque sé que no necesitas ayuda! :)' },
             { que: $('btnLibro'), texto: 'Este es tu manual. Aquí tienes todos tus apuntes del año para no cagarla, aunque sé que lo harás perfecto. El teléfono y el manual estarán también en la consulta.' }]),
@@ -280,6 +280,7 @@ $('btnEmpezar').addEventListener('click', () => { llenar(); sonido.despertar(); 
 // ═══════════════════ Llegada ═══════════════════
 
 async function llega(caso) {
+    if (!puedeJugar()) return cuentas.abrir();
     sonido.musica(false);
     const secuela = conSecuela(progreso, caso);
     e = nuevaPartida(caso, secuela, Math.random);
@@ -1023,6 +1024,7 @@ const cuentas = acceso({ el, abrirHoja, hoja, alCambiar: () => { sala(); recibir
 
 /** Lo que espera a quien acaba de entrar, de una en una cosa. */
 function recibir() {
+    if (!puedeJugar()) return cuentas.abrir();
     if (!cuenta?.alDia) return hoja.close();
     if (!cuenta.nombre) return cuentas.pedirNombre();
     if (hayPartidaSuelta()) return cuentas.ofrecerSuelta();
@@ -1032,21 +1034,37 @@ function recibir() {
     hoja.close();
 }
 const menu = panel({
-    el, abrirHoja, hoja, conCuenta: () => !!cuenta, abrirCuenta: () => cuentas.abrir(), salir: sala, alCambiarMesa: () => { if (!$('despacho').hidden) sala(); },
+    el, abrirHoja, hoja, conCuenta: () => !!cuenta, jugando: puedeJugar, abrirCuenta: () => (muestra ? laPrueba() : cuentas.abrir()), salir: sala, alCambiarMesa: () => { if (!$('despacho').hidden) sala(); },
     reiniciar: async () => { await reiniciar(); proximo = null; sala(); },
     modo: { puede: () => propio.casos.length > 0, avanzado: () => !sencillo(progreso), poner: (si) => { cambiarModo(si); } }
 });
 $('btnAjustes').addEventListener('click', () => { sonido.despertar(); menu.abrir(); });
 $('btnPausa').addEventListener('click', () => { if (!ocupado) menu.abrir(true); });
-$('btnCuenta').addEventListener('click', () => cuentas.abrir());
+$('btnCuenta').addEventListener('click', () => (muestra ? laPrueba() : cuentas.abrir()));
+/** Sin cuenta, la sala se ve pero no se toca: todo lleva a entrar. */
+$('despacho').addEventListener('click', (ev) => {
+    if (puedeJugar() || !ev.target.closest('button') || ev.target.closest('#btnAjustes, #btnCuenta')) return;
+    ev.stopPropagation();
+    sonido.despertar();
+    sonido.efecto('toque');
+    cuentas.abrir();
+}, true);
+function laPrueba(texto = 'Nada de lo que hagas aquí se guarda en su cuenta ni sale en el ranking.') {
+    abrirHoja(
+        el('h3', { textContent: `Partida de prueba de ${muestra}` }),
+        el('p', { className: 'resultado', textContent: texto }),
+        el('a', { className: 'boton', href: `prueba/#${JSON.parse(localStorage.getItem('guardia.muestra')).llave}`, textContent: 'Empezar de cero o cambiar de persona' }),
+        el('button', { type: 'button', className: 'boton claro', textContent: 'Seguir', onclick: () => hoja.close() })
+    );
+}
 $('btnRanking').addEventListener('click', cuentas.ranking);
 $('btnCompaneras').addEventListener('click', cartas.gente);
-$('btnCorreo').addEventListener('click', () => { sonido.efecto('toque'); if (cuenta) cartas.buzon(); else cuentas.abrir('Para mandar cartas hace falta una cuenta: así sabemos a quién llevárselas.'); });
+$('btnCorreo').addEventListener('click', () => { sonido.efecto('toque'); if (cuenta) cartas.buzon(); else if (muestra) laPrueba('Aquí verá tus cartas y las de sus amistades. En la prueba no hay correo, porque no hay cuenta.'); else cuentas.abrir('Para mandar cartas hace falta una cuenta: así sabemos a quién llevárselas.'); });
 
 try {
     const aviso = await abrir();
     sala();
-    if (aviso && !cuenta) cuentas.abrir(aviso);
+    if (aviso && !puedeJugar()) cuentas.abrir(aviso);
     else recibir();
 } catch (err) {
     sala();

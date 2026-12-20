@@ -57,8 +57,8 @@ export function acceso({ el, abrirHoja, hoja, alCambiar, verPerfil, miPerfil }) 
         const confirmado = mensaje === 'confirmado';
         fallo.textContent = typeof mensaje === 'string' && !confirmado ? mensaje : '';
         abrirHoja(
-            el('h3', { textContent: 'Entrar' }),
-            el('p', { className: 'resultado', textContent: confirmado ? 'Correo confirmado. Ya puedes entrar con tu usuario y tu contraseña.' : 'Guarda tu progreso y sal en el ranking. Vale la cuenta de GymSpeak.' }),
+            el('h3', { textContent: 'Entra para jugar' }),
+            el('p', { className: 'resultado', textContent: confirmado ? 'Correo confirmado. Ya puedes entrar con tu usuario y tu contraseña.' : 'Hace falta una cuenta. Es gratis, y así tu progreso te sigue a cualquier móvil. Vale la de GymSpeak.' }),
             conGoogle(fallo), fallo,
             formulario([
                 campo('Usuario o correo', { name: 'usuario', autocomplete: 'username' }),
@@ -138,7 +138,7 @@ export function acceso({ el, abrirHoja, hoja, alCambiar, verPerfil, miPerfil }) 
         const lista = el('ol', { className: 'ranking' }, el('li', { textContent: 'Un momento…' }));
         abrirHoja(
             el('h3', { textContent: 'Ranking' }), lista,
-            !c.cuenta && boton('Entrar para salir aquí', entrar),
+            !c.puedeJugar() && boton('Entrar para salir aquí', entrar),
             boton('Volver', () => hoja.close(), 'claro')
         );
         let filas;

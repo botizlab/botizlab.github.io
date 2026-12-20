@@ -1,23 +1,28 @@
 /**
  * Lo que es de cada cuenta: su progreso, su médico y, si los tiene, sus casos.
  *
- * Todo se guarda primero en el navegador, y si hay sesión, también en la base
- * de datos. Así se puede jugar sin cuenta y sin conexión, y lo que falte por
- * subir sube la próxima vez. Las funciones del servidor están en
+ * Para jugar hace falta una cuenta. Todo se guarda primero en el navegador y
+ * después en la base de datos: si se va la conexión se sigue jugando, y lo que
+ * falte por subir sube la próxima vez. Las funciones del servidor están en
  * servidor/tablas.sql.
  *
  * Los casos propios de una cuenta no están en este repositorio, que es
  * público: vienen de la base de datos. Para probarlos en local sin sesión se
  * leen de guardia/privado/, que git ignora, entrando con ?cuenta=nombre.
+ * La partida de prueba (guardia/prueba/) los trae cifrados, con la llave en el
+ * enlace, y no toca ninguna cuenta.
  */
 import { progresoNuevo, fundir, reiniciado } from './recorrido.js';
 import { limpio } from './medico.js';
 import { fichaLimpia } from './perfil.js';
+import { abrirCofre } from './cofre.js';
 
 const ANONIMA = 'guardia.partida';
 const SESION = 'sb-datuqilcshjvapujdool-auth-token';   // donde la guarda Supabase
 const enLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
 const dePrueba = enLocal ? new URLSearchParams(location.search).get('cuenta') : null;
+const MUESTRA = 'guardia.muestra';       // { llave, id } de la partida de prueba abierta
+const enMuestra = new URLSearchParams(location.search).has('prueba');
 
 const leer = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const escribir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* modo privado */ } };
@@ -33,6 +38,11 @@ export const buzon = { cartas: [], solicitudes: [] };
 export const sinLeer = () => buzon.cartas.filter((x) => !x.leida).length + buzon.solicitudes.length;
 /** null sin sesión. `alDia` dice si ya se ha hablado con el servidor. */
 export let cuenta = null;
+
+/** En una partida de prueba, el nombre con que se juega. */
+export let muestra = null;
+/** Sin cuenta solo se juega en las pruebas. */
+export const puedeJugar = () => !!(cuenta || muestra || dePrueba);
 
 let clave = ANONIMA;
 let estrena = false;
@@ -65,14 +75,33 @@ export async function abrir() {
         } catch { /* sin carpeta privada no hay casos propios */ }
         return;
     }
+    if (enMuestra) {
+        const { llave, id } = leer(MUESTRA) || {}, m = llave && await abrirMuestra(llave), medico = m?.medicos[id];
+        if (!medico) { location.replace('prueba/'); return new Promise(() => {}); }
+        clave = `${ANONIMA}.muestra`;
+        poner(leer(clave));
+        ponerPropio({ casos: m.casos, medico });
+        muestra = medico.nombre;
+        return;
+    }
     poner(leer(ANONIMA));
     const vuelveDeGoogle = /access_token=|error=/.test(location.hash + location.search);
     const aviso = vuelveDeGoogle ? await (await web()).recogerGoogle() : null;
     if (!leer(SESION)) return aviso;
-    try {
-        const s = await (await web()).sesion();
-        if (s) await conectar(s);
-    } catch { /* sin conexión: se juega sin cuenta */ }
+    let s;
+    try { s = await (await web()).sesion(); }
+    catch { s = leer(SESION); }      // sin conexión, se sigue con lo guardado aquí
+    if (s?.user?.id) await conectar(s);
+}
+
+/** Los médicos y los pacientes de la partida de prueba, o null si la llave no es. */
+export async function abrirMuestra(llave) {
+    const r = llave && await fetch(new URL('../prueba/datos.bin', import.meta.url));
+    return r?.ok ? abrirCofre(await r.arrayBuffer(), llave) : null;
+}
+export function estrenarMuestra(llave, id) {
+    escribir(MUESTRA, { llave, id });
+    olvidar(`${ANONIMA}.muestra`);
 }
 
 async function conectar(s) {

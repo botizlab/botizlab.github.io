@@ -10,6 +10,7 @@
  */
 
 import { buscarAccion } from './catalogo.js';
+import { trasActuar, trasDecidir } from './consecuencias.js';
 
 const limitar = (n, min, max) => Math.min(max, Math.max(min, n));
 
@@ -42,10 +43,16 @@ export function apariencia(e) {
 /** A los niños y a la gente protegida no se les muere nadie: llega un relevo. */
 export const protegido = (caso) => caso.edad < 16 || !!caso.protegido;
 
-/** `secuela`: vuelve otro día y la primera vez no quedó bien del todo. */
-export function nuevaPartida(caso, secuela = false) {
+/**
+ * `secuela`: vuelve otro día y la primera vez no quedó bien del todo.
+ * `azar` decide si un error grave acaba mal. De serie hay siempre suerte, para
+ * que las pruebas den lo mismo todas las veces; la pantalla pasa Math.random.
+ */
+export function nuevaPartida(caso, secuela = false, azar = () => 1) {
     return {
         caso,
+        azar,
+        desenlace: null,       // { tipo, motivo, fin } si un error ha acabado con la partida
         minuto: 0,
         vida: caso.vida,
         hechos: new Set(secuela ? ['secuela'] : []), // lo que ya ha pasado: 'oxigeno', 'drenaje'…
@@ -55,6 +62,7 @@ export function nuevaPartida(caso, secuela = false) {
         hechas: new Map(),     // cuántas veces se ha aplicado cada regla
         sobran: { preguntas: 0, exploracion: 0, pruebas: 0, tratamientos: 0 },
         rayos: 0,              // radiografías y TC de más
+        pistas: new Set(),     // los pasos que ha dicho el doctor Botiz por teléfono
         efectos: [],           // lo que hacen en las constantes los fármacos que sobran
         fin: null              // null | 'muerte' | 'relevo' | 'enfado' | 'cerrado' | 'saltado'
     };
@@ -219,8 +227,22 @@ export function hacer(e, tipo, id, opcion = null) {
 
     if (e.vida <= 0) e.fin = protegido(e.caso) ? 'relevo' : 'muerte';
     else if (e.paciencia <= 0) e.fin = 'enfado';
+    if (!e.fin && ['tratamientos', 'pruebas'].includes(tipo)) {
+        const suyo = regla && !repite;
+        if (!suyo || r.nota?.tipo === 'mal') acabar(e, trasActuar(e, accion, suyo
+            ? { nota: r.nota, vida: r.vida || 0, dice: r.nota.texto.replace(/^[^:.]+: ./, (t) => t.slice(-1).toUpperCase()) }
+            : { dano: tipo === 'tratamientos' ? DE_MAS[id]?.dano || 0 : 0, dice: DE_MAS[id]?.dice }));
+    }
     salida.muerte = !!e.fin;
     return salida;
+}
+
+/** Un error de los que no tienen vuelta atrás. */
+function acabar(e, d) {
+    if (!d) return;
+    e.desenlace = d;
+    e.fin = d.fin;
+    e.vida = Math.min(e.vida, d.fin === 'muerte' ? 0 : 15);
 }
 
 /** Un tratamiento que no tocaba, o una dosis repetida. Cada uno sienta peor que el anterior. */
@@ -286,8 +308,8 @@ function porDefecto(tipo, accion, opcion) {
     return { texto: suyo?.normal || accion.normal, imagen: accion.imagen };
 }
 
-/** Último paso: diagnóstico y destino. */
-export function cerrar(e, diagnostico, destino) {
+/** Último paso: diagnóstico y destino. Si va a quirófano, `zona` es lo que se le opera. */
+export function cerrar(e, diagnostico, destino, zona = null) {
     if (e.fin) return;
     e.fin = 'cerrado';
     e.diagnostico = diagnostico;
@@ -296,10 +318,21 @@ export function cerrar(e, diagnostico, destino) {
     // Mandar a casa a quien todavía está inestable es peor que no acertar
     e.destinoBien = !!regla?.bien && cumple(regla.si, e);
     e.destinoTexto = e.destinoBien ? regla.texto : (regla?.mal || 'No era el destino adecuado para este paciente.');
+    if (!e.destinoBien) acabar(e, trasDecidir(e, destino, zona));
+    else if (zona) { acabar(e, trasDecidir(e, destino, zona)); if (e.desenlace) e.destinoBien = false; }
 }
 
 export function saltar(e) {
     e.fin = 'saltado';
+}
+
+/**
+ * Qué parte de la nota queda después de pedir `n` pistas. La primera cuesta
+ * poco y cada una pesa más: con todos los pasos dichos, el trabajo no es tuyo.
+ */
+export function quedaNota(e, n = e.pistas.size) {
+    const todas = e.caso.claves.length + 1;      // lo importante, y la decisión final
+    return Math.max(0, 1 - Math.min(1, n / todas) ** 1.3);
 }
 
 /**
@@ -329,14 +362,17 @@ export function puntuar(e) {
 
     let puntos = Math.max(0, actuacion + diagnostico + destino + rapidez + salud + errores);
     if (e.fin === 'muerte' || e.fin === 'relevo' || e.fin === 'enfado') puntos = Math.round(Math.max(0, actuacion + errores) * 0.3);
-    if (e.fin === 'saltado') puntos = 0;
+    if (e.fin === 'saltado' || e.desenlace) puntos = 0;
+    const sinAyuda = puntos;
+    puntos = Math.round(puntos * quedaNota(e));
 
     const estrellas = !vivo ? 0 : puntos >= 850 && e.destinoBien ? 3 : puntos >= 600 && e.destinoBien ? 2 : puntos >= 350 ? 1 : 0;
     return {
         puntos, estrellas, bien, faltan, errores: malas,
         regulares: notas.filter((n) => n.tipo === 'regular'),
         sobra: Object.values(e.sobran).reduce((a, b) => a + b, 0),
-        partes: { actuacion, diagnostico, destino, rapidez, salud, errores }
+        pistas: e.pistas.size,
+        partes: { actuacion, diagnostico, destino, rapidez, salud, errores, ayuda: puntos - sinAyuda }
     };
 }
 

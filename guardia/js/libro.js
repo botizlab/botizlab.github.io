@@ -139,14 +139,12 @@ export function libro({ el, abrirHoja, hoja, historia, partida }) {
 
     // ─── La libreta ───
 
-    /** `dice`: lo que aconseja el doctor Botiz, si se le ha llamado. */
-    function libreta(dice = null) {
+    function libreta() {
         const e = partida(), s = descubierto(e);
         const l = s.length ? posibles(s, e.caso.diagnosticos) : [];
         const duda = siguientePista(l, s);
         camino = [libreta];
         abrirHoja(
-            dice && el('div', { className: 'botiz-dice' }, el('i', { className: 'guia-foto', html: dice.cara }), el('p', {}, el('b', { textContent: dice.nombre }), dice.texto)),
             el('div', { className: 'libro libreta' },
                 cabeza(`${e.caso.nombre}, ${e.caso.edad} ${e.caso.edad === 1 ? 'año' : 'años'}`),
                 el('h4', { textContent: 'Lo que has visto' }),

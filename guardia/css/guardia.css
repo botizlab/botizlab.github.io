@@ -99,7 +99,7 @@ button { font: inherit; color: inherit; cursor: var(--mano), pointer; touch-acti
 /* En la mesa */
 .o-telefono, .o-pantalla, .o-manual, .o-correo, .o-taza, .o-modo { z-index: 2; }
 .o-telefono { --x: 4cqw; --w: min(27cqw, 17cqh); top: calc(var(--mesa) + 2cqh); }
-.o-manual { --w: min(27cqw, 17cqh); --x: calc(96cqw - var(--w)); top: calc(var(--mesa) + 2cqh); }
+.o-manual { --w: min(21cqw, 13cqh); --x: calc(96cqw - var(--w)); top: calc(var(--mesa) + 2cqh); }
 .o-pantalla { --w: min(34cqw, 17cqh); --x: calc(50cqw - var(--w) / 2); top: calc(var(--mesa) - 9cqh); }
 .con-movil { --w: min(22cqw, 12.500cqh); top: calc(var(--mesa) - 8cqh); }
 .o-modo { left: 50%; top: calc(var(--mesa) + 6cqh); transform: translateX(-50%); min-height: 44px; padding: 7px 12px; width: 28cqw; min-width: 96px; font-size: 15px; }
@@ -150,7 +150,7 @@ button { font: inherit; color: inherit; cursor: var(--mano), pointer; touch-acti
   .o-telefono { --x: 4cqw; --w: min(13cqw, 24cqh); top: 60cqh; }
   .o-pantalla { --x: 18cqw; --w: min(18cqw, 34cqh); top: 46cqh; }
   .con-movil { --x: 21cqw; --w: min(11cqw, 20cqh); }
-  .o-manual { --w: min(13cqw, 24cqh); --x: calc(94cqw - var(--w)); top: 64cqh; }
+  .o-manual { --w: min(10cqw, 19cqh); --x: calc(94cqw - var(--w)); top: 68cqh; }
   .o-modo { left: 25cqw; top: 64cqh; width: auto; font-size: 16px; }
   .o-correo { --x: 5cqw; --w: min(10cqw, 18cqh); top: 84cqh; }
   .o-taza { --x: 73cqw; --w: min(6cqw, 11cqh); top: 60cqh; }
@@ -608,7 +608,9 @@ textarea.campo { resize: vertical; line-height: 1.45; }
 .librito::after { content: "Manual"; display: block; width: fit-content; margin: -5px auto 0; position: relative; padding: 2px 8px; background: #fff; border-radius: 99px; box-shadow: 0 0 0 2px var(--borde); font: 700 13px/1.3 var(--rotulo); }
 .librito:hover, .librito:focus-visible { transform: scale(1.1) rotate(-3deg); outline: 0; }
 .librito:hover::after, .librito:focus-visible::after { box-shadow: 0 0 0 3px var(--cian); }
-.telefono { right: 78px; }
+/* El teléfono manda, en la esquina. El manual queda al lado, pequeño, por si alguien lo quiere */
+.librito:not(.telefono) { right: 82px; width: 34px; padding: 7px 0; opacity: .85; }
+.librito:not(.telefono)::after { content: none; }
 .telefono::after { content: "Teléfono"; }
 .librito.toca { animation: tocaYa 1.1s ease-in-out infinite alternate, sacudir 1.8s ease-in-out infinite; }
 .librito.toca::after { background: var(--ambar); }
@@ -644,7 +646,9 @@ textarea.campo { resize: vertical; line-height: 1.45; }
 .botiz-dice .guia-foto { width: 64px; height: 64px; }
 .botiz-dice p { line-height: 1.35; }
 .botiz-dice b { display: block; color: var(--verde-osc); font-size: 14px; }
-.botiz-dice + .libreta { margin-top: 0; border-top: 3px solid #e6dcc2; }
+.precio-pista { font: 700 20px/1.3 var(--rotulo); text-align: center; }
+.precio-pista s { margin: 0 8px; color: var(--apagado); font-weight: 600; }
+.precio-pista b { color: var(--rojo); font-size: 28px; }
 /* A quién escribir, nada más abrir el correo */
 .a-quien { display: flex; gap: 14px; margin: 8px -20px 6px; padding: 4px 20px 8px; overflow-x: auto; scrollbar-width: none; }
 .a-quien button { flex: none; width: 74px; padding: 0; display: grid; justify-items: center; gap: 5px; background: none; border: 0; font-weight: 700; font-size: 14px; line-height: 1.2; }
@@ -734,7 +738,7 @@ textarea.campo { resize: vertical; line-height: 1.45; }
   .llegada { align-items: center; }
   .pulsera { width: 460px; }
   .hoja { margin: auto; border-bottom: 4px solid var(--cian); border-radius: 32px; }
-  .animo { top: 16px; left: 20px; } .librito { top: 18px; right: 22px; width: 84px; } .librito::after { font-size: 15px; } .telefono { right: 124px; }
+  .animo { top: 16px; left: 20px; } .librito { top: 18px; right: 22px; width: 84px; } .librito::after { font-size: 15px; } .librito:not(.telefono) { right: 122px; width: 44px; }
   .perdido h2 { font-size: 24px; }
   .final-cab .final-medico { display: block; flex: 0 0 auto; padding: 0; align-self: flex-end; }
   .final { align-items: center; }
@@ -764,7 +768,7 @@ textarea.campo { resize: vertical; line-height: 1.45; }
   .bocadillo b { font-size: 13px; }
   .animo span { display: none; }
   .animo i { width: 32px; height: 32px; }
-  .librito { width: 44px; } .telefono { right: 72px; }
+  .librito { width: 50px; } .librito:not(.telefono) { right: 70px; width: 32px; }
   .familiar { right: max(-34px, calc(50% - 92cqh)); } .doctora { left: max(-34px, calc(50% - 92cqh)); }
   .librito::after { font-size: 11px; padding: 1px 6px; }
   .guia { padding: 5px 10px 5px 6px; gap: 8px; } .guia p { font-size: 14.500px; } .guia-foto { width: 40px; height: 40px; }
@@ -798,7 +802,7 @@ textarea.campo { resize: vertical; line-height: 1.45; }
   .monitor dt { font-size: 11px; }
   .monitor dd { font-size: 16px; line-height: 1.1; }
   .bocadillo { font-size: 14px; line-height: 1.25; padding: 5px 12px 4px; bottom: 6px; max-width: 300px; }
-  .librito { top: 10px; right: 10px; width: 44px; } .librito::after { font-size: 11px; padding: 1px 6px; } .telefono { right: 72px; }
+  .librito { top: 10px; right: 10px; width: 50px; } .librito::after { font-size: 11px; padding: 1px 6px; } .librito:not(.telefono) { right: 70px; width: 32px; }
   .pestanas button { min-height: 42px; }
   .bandeja { padding-top: 8px; }
   .accion { min-height: 42px; padding: 6px 12px; font-size: 15px; }

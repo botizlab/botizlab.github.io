@@ -5,7 +5,8 @@
 
 import { CASOS } from './casos/indice.js';
 import { CATALOGO, EQUIPO, TRIAJE, buscarAccion, viene } from './catalogo.js';
-import { nuevaPartida, hacer, constantes, oscilar, estado, humor, cerrar, saltar, puntuar, sobreDiez, apariencia, protegido } from './motor.js';
+import { nuevaPartida, hacer, constantes, oscilar, estado, humor, cerrar, saltar, puntuar, quedaNota, sobreDiez, apariencia, protegido } from './motor.js';
+import { ZONAS, zonaBuena } from './consecuencias.js';
 import { siguiente, conGuia, conSecuela, pasoDeGuia, apuntar, cola, sencillo, hay } from './recorrido.js';
 import { progreso, propio, cuenta, companeras, buzon, sinLeer, verBuzon, hayPartidaSuelta, guardar, reiniciar, abrir } from './cuenta.js';
 import { acceso } from './acceso.js';
@@ -15,7 +16,7 @@ import { ramas, frase, quienHabla } from './charla.js';
 import { MEDICO, editor } from './medico.js';
 import * as muebles from './muebles.js';
 import { tutorial, NEKI } from './tutorial.js';
-import { BOTIZ, consejo } from './botiz.js';
+import { BOTIZ, pista } from './botiz.js';
 import { TIRITA, saldo, abierta, comprar, comprarAparato, puedeMejorar, quedarseLoPuesto, extraPor } from './tienda.js';
 import { perfil, fichaLimpia } from './perfil.js';
 import { avatar, alto } from './avatar.js';
@@ -47,6 +48,7 @@ const tiritas = () => saldo(progreso, todos());
 
 const PANTALLAS = ['despacho', 'llegada', 'consulta', 'final'];
 function ver(id) {
+    sonido.callar();
     for (const p of PANTALLAS) $(p).hidden = p !== id;
     $(id).scrollTop = 0;
 }
@@ -73,7 +75,7 @@ function aspecto() {
     return a;
 }
 const ritmo = () => Math.max(1.1, 60 / Math.max(constantes(e).fr, 8)).toFixed(2);
-const contexto = (extra = {}) => ({ a: persona(), medico: medico(), est: aspecto(), zona: e.caso.zona, ...extra });
+const contexto = (extra = {}) => ({ a: persona(), medico: medico(), est: aspecto(), zona: e.caso.zona, familiar: e.caso.familiar?.avatar, ...extra });
 const persona = () => ({ ...e.caso.avatar, edad: e.caso.edad, sexo: e.caso.sexo });
 
 // ═══════════════════ Tu sala ═══════════════════
@@ -197,7 +199,7 @@ $('btnLlamar').addEventListener('click', () => {
     sonido.efecto('toque');
     abrirHoja(
         el('h3', { textContent: 'Teléfono' }),
-        el('p', { className: 'resultado', textContent: 'En la consulta, si no sabes cómo seguir, llama. Vendrá Carlos, el doctor Botiz, que es el jefe de la guardia, y te dirá qué haría él. Puedes llamarle las veces que quieras: no quita puntos.' }),
+        el('p', { className: 'resultado', textContent: 'En la consulta, si no sabes cómo seguir, llama. Vendrá Carlos, el doctor Botiz, que es el jefe de la guardia, y te dirá cuál es el siguiente paso. Eso sí, cada pista baja la nota: con una casi no se nota, y si te lo dice todo, te quedas con un cero.' }),
         el('button', { type: 'button', className: 'boton', textContent: 'Que Ñeki me enseñe la sala', onclick: () => { hoja.close(); presentar(true); } }),
         el('button', { type: 'button', className: 'boton claro', textContent: 'Volver', onclick: () => hoja.close() })
     );
@@ -280,7 +282,7 @@ $('btnEmpezar').addEventListener('click', () => { llenar(); sonido.despertar(); 
 async function llega(caso) {
     sonido.musica(false);
     const secuela = conSecuela(progreso, caso);
-    e = nuevaPartida(caso, secuela);
+    e = nuevaPartida(caso, secuela, Math.random);
     elegido = { diagnostico: null, destino: null };
     pestana = 'preguntas';
     tema = null;
@@ -311,7 +313,9 @@ async function llega(caso) {
 $('guiaFoto').innerHTML = avatar(NEKI, { expresion: 'alivio' }, { texto: 'Ñeki, enfermera' });
 
 const paso = () => (guiando && e && !e.fin ? pasoDeGuia(e.caso.guia, e.registro, e.vistos) : null);
-const toca = (tipo, id) => { const p = paso(); return !!p?.haz && p.haz[0] === tipo && p.haz[1] === id; };
+/** Lo que hay que señalar en pantalla: lo que dice Ñeki o, si se ha llamado, lo que ha dicho el doctor Botiz. */
+const senal = () => paso() || (e && !e.fin ? e.pista : null);
+const toca = (tipo, id) => { const p = senal(); return !!p?.haz && p.haz[0] === tipo && p.haz[1] === id; };
 
 function pintarGuia() {
     const p = paso();
@@ -319,7 +323,6 @@ function pintarGuia() {
     $('guia').hidden = !p;
     if (p) $('guiaTexto').textContent = p.texto;
     $('guiaVale').hidden = p?.mira !== 'telefono';
-    $('librito').classList.toggle('toca', p?.mira === 'libro');
     $('telefono').classList.toggle('toca', p?.mira === 'telefono');
     document.querySelector('.accion.toca')?.scrollIntoView({ block: 'nearest' });
 }
@@ -335,28 +338,47 @@ function pintarLibro() {
 function abrirLibro(donde) {
     if (ocupado || charlando) return;
     sonido.efecto('toque');
-    const explica = paso()?.mira === 'libro' ? 'Escribe lo que buscas, o elige un apartado. En «¿Qué puede ser?» marcas lo que tiene y te dice a qué se parece.' : '';
-    manual.abrir(donde, explica);
-    e?.vistos.add('libro');
-    if (explica) pintarBandeja();
+    manual.abrir(donde);
 }
-function abrirLibreta(dice) {
+function abrirLibreta() {
     if (ocupado || charlando) return;
     sonido.efecto('toque');
-    manual.libreta(dice);
+    manual.libreta();
 }
-/** Si te atascas: viene el doctor Botiz y dice qué haría él. No quita puntos. */
-async function llamar() {
+/** Si te atascas: el doctor Botiz dice cuál es el siguiente paso, y cada pista baja la nota. */
+function llamar() {
     if (ocupado || charlando || e.fin) return;
-    const partida = e;
+    sonido.efecto('toque');
+    // Con Ñeki al lado no cuesta nada, y repetir lo que ya ha dicho, tampoco
+    const p = pista(e);
+    if (paso() || e.pistas.has(p.clave)) return dicePista(p);
+    const queda = sobreDiez(quedaNota(e, e.pistas.size + 1) * 1000);
+    abrirHoja(
+        el('h3', { textContent: '¿Llamar al doctor Botiz?' }),
+        el('p', { className: 'resultado', textContent: 'Te dirá justo lo que toca hacer ahora, pero te baja la nota.' }),
+        el('p', { className: 'precio-pista' }, 'Nota máxima: ', el('s', { textContent: sobreDiez(quedaNota(e) * 1000) }), el('b', { textContent: queda })),
+        el('button', { type: 'button', className: 'boton', textContent: 'Llamar', autofocus: true, onclick: () => { hoja.close(); dicePista(p); } }),
+        el('button', { type: 'button', className: 'boton claro', textContent: 'Seguir sin ayuda', onclick: () => hoja.close() })
+    );
+}
+async function dicePista(p) {
+    const partida = e, gratis = !!paso();
     // La escena, solo la primera vez con cada paciente
     if (!e.llamadas) await escena('telefono', 'Llamas al doctor Botiz');
-    if (e !== partida) return;
-    e.llamadas = (e.llamadas || 0) + 1;
+    if (e !== partida || e.fin) return;
+    if (!gratis) { e.llamadas = (e.llamadas || 0) + 1; e.pistas.add(p.clave); e.pista = p; }
     e.vistos.add('telefono');
+    // Se abre la pestaña que toca, con lo que hay que tocar iluminado
+    const donde = p.cerrar ? 'cerrar' : p.haz[0];
+    if (!gratis) { pestana = donde; if (p.haz && donde !== 'preguntas') abiertas[donde] = buscarAccion(donde, p.haz[1]).grupo; }
     pintarBandeja();
-    const saluda = e.llamadas === 1 ? 'Aquí estoy. ' : '';
-    abrirLibreta({ cara: avatar(BOTIZ, { expresion: 'alivio' }, { texto: BOTIZ.nombre }), nombre: `${BOTIZ.nombre}, ${BOTIZ.cargo.toLowerCase()}`, texto: saluda + consejo(e) });
+    abrirHoja(
+        el('div', { className: 'botiz-dice' }, el('i', { className: 'guia-foto', html: avatar(BOTIZ, { expresion: 'alivio' }, { texto: BOTIZ.nombre }) }),
+            el('p', {}, el('b', { textContent: `${BOTIZ.nombre}, ${BOTIZ.cargo.toLowerCase()}` }), p.texto)),
+        !gratis && el('p', { className: 'tiempo', textContent: `Pistas: ${e.pistas.size}. Nota máxima: ${sobreDiez(quedaNota(e) * 1000)}.` }),
+        el('button', { type: 'button', className: 'boton', textContent: 'Entendido', autofocus: true, onclick: () => hoja.close() })
+    );
+    sonido.voz(p.texto, { ...BOTIZ, nombre: BOTIZ.nombre });
 }
 $('librito').innerHTML = muebles.manual();
 $('telefono').innerHTML = muebles.telefono();
@@ -510,8 +532,11 @@ function decir(texto, quien = 'paciente') {
     pintarPaciente(quien === 'paciente');
     const otros = { familiar: $('familiar'), medico: $('doctora') };
     for (const [k, caja] of Object.entries(otros)) caja.firstElementChild?.classList.toggle('hablando', k === quien);
+    const voces = { paciente: { ...e.caso }, familiar: e.caso.familiar && { ...e.caso.familiar.avatar, nombre: e.caso.familiar.nombre }, medico: { ...medico(), nombre: 'medico' } };
+    const animo = quien === 'medico' ? '' : enfadada() ? 'enfado' : quien === 'paciente' && ['grave', 'dormido'].includes(apariencia(e).expresion) ? 'flojo' : '';
+    const dura = sonido.voz(texto, voces[quien], animo);
     clearTimeout(callar);
-    callar = setTimeout(() => document.querySelectorAll('.cama .hablando').forEach((n) => n.classList.remove('hablando')), 700 + texto.length * 45);
+    callar = setTimeout(() => document.querySelectorAll('.cama .hablando').forEach((n) => n.classList.remove('hablando')), dura * 1000 + 150);
 }
 
 /** Tu médico está siempre en la consulta; aquí solo le cambia la cara. */
@@ -521,7 +546,7 @@ function entraMedico(expresion = 'neutro') {
 }
 
 let seguirYa = null;
-const tocarEscena = () => { if (seguirYa) seguirYa(); else $('bocadillo').textContent = ''; };
+const tocarEscena = () => { sonido.callar(); if (seguirYa) seguirYa(); else $('bocadillo').textContent = ''; };
 $('cama').addEventListener('click', tocarEscena);
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('consulta').hidden && !hoja.open) tocarEscena(); });
 
@@ -532,7 +557,7 @@ async function preguntar(id, texto) {
     $('consulta').classList.add('esperando');
     entraMedico();
     decir(texto, 'medico');
-    await new Promise((listo) => { seguirYa = listo; setTimeout(listo, 600 + texto.length * 16); });
+    await new Promise((listo) => { seguirYa = listo; setTimeout(listo, 700 + texto.length * 28); });
     seguirYa = null;
     charlando = false;
     $('consulta').classList.remove('esperando');
@@ -561,7 +586,7 @@ const PESTANAS = [
 ];
 
 function pintarPestanas() {
-    const p = paso(), aqui = p && (p.cerrar ? 'cerrar' : p.haz?.[0]);
+    const p = senal(), aqui = p && (p.cerrar ? 'cerrar' : p.haz?.[0]);
     $('pestanas').replaceChildren(...PESTANAS.map(([id, nombre, svg]) =>
         el('button', {
             type: 'button', role: 'tab', 'aria-selected': String(id === pestana), className: id === aqui ? 'toca' : '',
@@ -609,7 +634,7 @@ function pintarBandeja() {
 /** Las preguntas no salen en lista: cada respuesta abre las que vienen después. */
 function pintarCharla(b, posibles) {
     const hechas = e.registro.filter((r) => r.tipo === 'preguntas').map((r) => r.id);
-    const haz = paso()?.haz;
+    const haz = senal()?.haz;
     const pide = haz?.[0] === 'preguntas' ? haz[1] : null;
     const r = ramas({ hechas, posibles: posibles.map((a) => a.id), tema: tema === 'elegir' ? null : tema, pide, repetir: Array.isArray(e.caso.preguntas.motivo) });
     const acciones = r.preguntas.map((id) => posibles.find((a) => a.id === id));
@@ -642,7 +667,7 @@ async function pulsar(tipo, a, nombre) {
         el('p', { className: 'tiempo', textContent: `${a.nombre}, ${a.min} min` }),
         mapa,
         el('div', { className: 'lista' }, ...a.opciones.map((o, i) =>
-            el('button', { type: 'button', className: 'accion' + (toca(tipo, a.id) && paso().haz[2] === o.id ? ' toca' : ''), onclick: () => { hoja.close(); ejecutar(tipo, a.id, o.id); } },
+            el('button', { type: 'button', className: 'accion' + (toca(tipo, a.id) && senal().haz[2] === o.id ? ' toca' : ''), onclick: () => { hoja.close(); ejecutar(tipo, a.id, o.id); } },
                 a.mapa ? el('span', { className: 'letra', textContent: letras[i] }) : null,
                 el('span', { textContent: o.nombre })))),
         el('button', { type: 'button', className: 'boton claro', textContent: 'Cancelar', onclick: () => hoja.close() })
@@ -655,6 +680,7 @@ async function ejecutar(tipo, id, opcion = null) {
     const vidaAntes = e.vida, clavesAntes = claves();
     const r = hacer(e, tipo, id, opcion);
     const dato = claves() > clavesAntes;
+    if (e.pista?.haz?.[0] === tipo && e.pista.haz[1] === id) e.pista = null;
     pintarAnimo();
 
     if (tipo === 'preguntas') {
@@ -719,7 +745,7 @@ function quejarse(texto) {
 async function escena(tipo, titulo, ctx = contexto()) {
     ocupado = true;
     // Lo que pasa en la cama se ve en la cama; las idas y venidas, a toda pantalla
-    const enBox = !$('consulta').hidden && !['morgue', 'traslado', 'alta', 'ingreso'].includes(tipo);
+    const enBox = !$('consulta').hidden && !['morgue', 'traslado', 'alta', 'ingreso', 'llegada', 'desplome', 'ataud', 'operado', 'seLoLleva'].includes(tipo);
     const b = document.querySelector('.box');
     capa.style.cssText = enBox ? `right:auto;bottom:auto;width:${b.offsetWidth}px;height:${b.offsetHeight}px` : '';
     $('consulta').classList.toggle('esperando', enBox);
@@ -751,7 +777,7 @@ function verHistoria() {
 // ═══════════════════ Cerrar el caso ═══════════════════
 
 function pintarCierre(b) {
-    const buenas = paso()?.cerrar || [];
+    const buenas = senal()?.cerrar || [];
     const grupo = (nombre, lista) => el('div', { className: 'lista' }, ...lista.map((o) =>
         el('label', { className: 'accion opcion' + (buenas.includes(o.id) ? ' toca' : '') },
             el('input', { type: 'radio', name: nombre, value: o.id, checked: elegido[nombre] === o.id,
@@ -759,7 +785,7 @@ function pintarCierre(b) {
             el('span', { textContent: o.nombre }))));
     // Por orden alfabético: en el fichero del caso el bueno va el primero
     const diagnosticos = [...e.caso.diagnosticos].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-    const boton = el('button', { type: 'button', className: 'boton', textContent: 'Cerrar el caso', disabled: !(elegido.diagnostico && elegido.destino), onclick: cerrarCaso });
+    const boton = el('button', { type: 'button', className: 'boton', textContent: 'Cerrar el caso', disabled: !(elegido.diagnostico && elegido.destino), onclick: () => cerrarCaso() });
     b.replaceChildren(
         el('h3', { textContent: '¿Qué tiene?' }), grupo('diagnostico', diagnosticos),
         el('h3', { textContent: '¿Adónde va?' }), grupo('destino', CATALOGO.destinos),
@@ -768,12 +794,28 @@ function pintarCierre(b) {
     );
 }
 
-async function cerrarCaso() {
+/** A quirófano no se manda a nadie sin decir qué hay que operar. */
+function pedirZona() {
+    const puesta = senal()?.cerrar ? zonaBuena(e.caso) : null;
+    abrirHoja(
+        el('h3', { textContent: '¿Qué le operan?' }),
+        el('p', { className: 'resultado', textContent: 'Piénsalo bien: una operación no se deshace.' }),
+        el('div', { className: 'lista' }, ...ZONAS.map((z) => el('button', { type: 'button', className: 'accion' + (z.id === puesta ? ' toca' : ''), onclick: () => { hoja.close(); cerrarCaso(z.id); } }, el('span', { textContent: z.nombre })))),
+        el('button', { type: 'button', className: 'boton claro', textContent: 'Cancelar', onclick: () => hoja.close() })
+    );
+}
+
+async function cerrarCaso(zona = null) {
     if (ocupado) return;
+    if (elegido.destino === 'quirofano' && !zona) return pedirZona();
     const d = buscarAccion('destinos', elegido.destino);
     const ctx = contexto({ letrero: { planta: 'PLANTA', uci: 'UCI', observacion: 'OBSERV.', quirofano: 'QUIRÓFANO', hemodinamica: 'HEMODIN.' }[d.id] });
-    cerrar(e, elegido.diagnostico, elegido.destino);
+    cerrar(e, elegido.diagnostico, elegido.destino, zona);
     parar();
+    if (e.desenlace) {
+        await escena(d.escena, d.nombre, ctx);
+        return muere();
+    }
     await escena(d.escena, d.nombre, ctx);
     fichaFinal();
 }
@@ -801,10 +843,28 @@ function pedirSaltar() {
     );
 }
 
+/** Lo que grita quien acompaña, o lo que se ve si ha venido solo. */
+const SE_DICE = {
+    desplome: ['¡¿Pero qué le has dado?!', 'se desploma'],
+    ataud: ['¡Ay, ay, ay! ¡¿Qué has hecho?!', 'se queda en el sitio'],
+    operado: ['¡¿Quién os ha dicho que le operaseis de eso?!', 'se despierta con una cicatriz que no necesitaba'],
+    seLoLleva: ['¡Eso a los niños no se les da! ¡Nos vamos!', 'se va'],
+    vuelve: ['', 'vuelve en ambulancia unas horas después']
+};
+async function desenlace() {
+    const { tipo, zona } = e.desenlace, [grita, pasa] = SE_DICE[tipo], f = e.caso.familiar, partida = e;
+    const titulo = f && grita ? `${f.nombre}: «${grita}»` : `${e.caso.nombre} ${pasa}`;
+    // El grito llega cuando asoma, no antes
+    if (velocidad() && grita) setTimeout(() => { if (e === partida && ocupado) sonido.voz(grita, f ? { ...f.avatar, nombre: f.nombre } : e.caso, tipo === 'ataud' ? 'susto' : 'enfado'); }, (tipo === 'operado' ? 4400 : tipo === 'seLoLleva' ? 300 : 1900) * velocidad());
+    await escena(tipo === 'vuelve' ? 'llegada' : tipo, titulo, contexto({ zona }));
+    sonido.callar();
+}
+
 async function muere() {
     pintarPaciente();
     parar();
-    if (e.fin === 'enfado') {
+    if (e.desenlace) await desenlace();
+    else if (e.fin === 'enfado') {
         const quien = e.caso.familiar ? e.caso.familiar.nombre : e.caso.nombre;
         await escena(estado(e) === 'estable' ? 'alta' : 'traslado', `${quien} ha pedido otro médico`, contexto());
     } else if (e.fin === 'relevo') await escena('traslado', 'Se lo llevan a otro hospital', contexto());
@@ -831,7 +891,8 @@ function fichaFinal() {
     proximo = null;
     const nombreDe = (id) => c.diagnosticos.find((d) => d.id === id)?.nombre;
     const acierta = e.diagnostico === c.diagnostico;
-    const titulo = e.fin === 'enfado' ? `${c.nombre} se va con otro médico` : e.fin === 'muerte' ? `${c.nombre} ha muerto` : muerto ? `Otro hospital se encarga de ${c.nombre}` : !e.destinoBien ? `${c.nombre} sigue en peligro` : p.estrellas === 3 ? `${c.nombre} se recupera` : `${c.nombre} sale adelante`;
+    const TITULOS = { desplome: 'acaba en críticos por tu culpa', ataud: 'no ha salido de esta', operado: 'tiene una cicatriz que no necesitaba', seLoLleva: 'se va a otro hospital', vuelve: 'ha vuelto mucho peor' };
+    const titulo = e.desenlace ? `${c.nombre} ${TITULOS[e.desenlace.tipo]}` : e.fin === 'enfado' ? `${c.nombre} se va con otro médico` : e.fin === 'muerte' ? `${c.nombre} ha muerto` : muerto ? `Otro hospital se encarga de ${c.nombre}` : !e.destinoBien ? `${c.nombre} sigue en peligro` : p.estrellas === 3 ? `${c.nombre} se recupera` : `${c.nombre} sale adelante`;
     const lista = (svg, textos) => el('ul', { className: 'puntosLista' }, ...textos.map((t) =>
         el('li', {}, el('span', { html: svg }), el('span', { textContent: t }))));
     const veces = (n) => (n.veces > 1 ? `${n.texto} (${n.veces} veces)` : n.texto);
@@ -854,7 +915,8 @@ function fichaFinal() {
         ...(muerto ? [boton('Reintentar', () => llega(c)), boton(...sigue, 'claro')]
             : [boton(...sigue), boton('Repetir este paciente', () => llega(c), 'claro')]),
         boton('Volver a tu sala', sala, 'claro'));
-    const porque = { muerte: `Se paró a los ${e.minuto} minutos.`, relevo: 'Empeoró tanto que hubo que pedir ayuda.', enfado: 'Se cansó de pruebas, medicinas y preguntas que no hacían falta. Pierdes 50 puntos de reputación.' }[e.fin];
+    const SALVADO = { desplome: 'En críticos le salvan.', vuelve: 'Esta vez sí que ingresa.', seLoLleva: 'Pierdes 50 puntos de reputación.' };
+    const porque = e.desenlace ? [e.desenlace.motivo, SALVADO[e.desenlace.tipo]].filter(Boolean).join(' ') : { muerte: `Se paró a los ${e.minuto} minutos.`, relevo: 'Empeoró tanto que hubo que pedir ayuda.', enfado: 'Se cansó de pruebas, medicinas y preguntas que no hacían falta. Pierdes 50 puntos de reputación.' }[e.fin];
 
     $('final').replaceChildren(
         el('header', { className: 'final-cab' + (muerto ? ' perdido' : '') },
@@ -878,7 +940,9 @@ function fichaFinal() {
                 el('h3', { textContent: 'Puntos' }),
                 el('dl', { className: 'partes' }, ...Object.keys(MAX).map((k) =>
                     el('div', {}, el('dt', { textContent: NOMBRE[k] }), el('i', { style: `--v:${p.partes[k] / MAX[k] * 100}%` }), el('dd', { textContent: `${p.partes[k]}/${MAX[k]}` }))),
-                    p.partes.errores < 0 && el('div', { className: 'resta' }, el('dt', { textContent: 'Errores' }), el('i', { style: `--v:${Math.min(100, -p.partes.errores / 5)}%` }), el('dd', { textContent: `−${-p.partes.errores}` }))),
+                    p.partes.errores < 0 && el('div', { className: 'resta' }, el('dt', { textContent: 'Errores' }), el('i', { style: `--v:${Math.min(100, -p.partes.errores / 5)}%` }), el('dd', { textContent: `−${-p.partes.errores}` })),
+                    p.partes.ayuda < 0 && el('div', { className: 'resta' }, el('dt', { textContent: 'Pistas' }), el('i', { style: `--v:${Math.min(100, -p.partes.ayuda / 10)}%` }), el('dd', { textContent: `−${-p.partes.ayuda}` }))),
+                p.pistas > 0 && el('p', { className: 'nota-baja', textContent: p.pistas > c.claves.length ? 'El doctor Botiz te ha dicho todos los pasos: la nota es suya.' : `Has pedido ${p.pistas === 1 ? 'una pista' : `${p.pistas} pistas`} al doctor Botiz.` }),
                 !acierta && el('p', { className: 'nota-baja', textContent: 'Sin acertar lo que tenía, la actuación cuenta la mitad.' })].filter(Boolean)),
             el('h3', { textContent: 'Para repasar' }),
             el('div', { className: 'fuentes' }, ...c.fuentes.map((f) => el('div', {}, el('a', { href: f.url, target: '_blank', rel: 'noopener', textContent: f.nombre })))),

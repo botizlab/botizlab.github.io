@@ -28,6 +28,7 @@ export function tutorial({ el, raiz, sonido }) {
 
         const acabar = (hacer) => {
             cerrar = null;
+            sonido.callar();
             capa.remove();
             removeEventListener('resize', colocar);
             for (const x of fuera) x.inert = false;
@@ -49,6 +50,7 @@ export function tutorial({ el, raiz, sonido }) {
         function pintar() {
             const ultimo = n === pasos.length - 1;
             texto.textContent = pasos[n].texto;
+            sonido.voz(pasos[n].texto, { ...NEKI, nombre: 'Ñeki' });
             cuenta.textContent = `${n + 1} de ${pasos.length}`;
             const seguir = boton(ultimo ? 'Entendido' : 'Siguiente', () => { if (ultimo) return acabar(); n++; pintar(); });
             botones.replaceChildren(...[seguir, ...(pasos[n].acciones || []).map(([t, hacer]) => boton(t, () => acabar(hacer), 'claro')), !ultimo && el('button', { type: 'button', className: 'saltar', textContent: 'Saltar', onclick: () => acabar() })].filter(Boolean));

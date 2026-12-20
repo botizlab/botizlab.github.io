@@ -182,6 +182,17 @@ function cara(expr, c, a) {
         grave: ceja('M127 111Q138 107 149 103', 'M171 103Q182 107 193 111') + ojos
             + `<path d="M127 125Q128 112 138 112T149 125ZM171 125Q172 112 182 112T193 125Z" fill="${c.sombra}"/>`
             + `<ellipse class="boca" cx="160" cy="165" rx="10" ry="9" fill="#6b2a38"/>`,
+        // Los ojos se van cerrando
+        sueno: ceja('M127 110Q138 106 149 106', 'M171 106Q182 106 193 110') + ojos
+            + `<path d="M126 130Q127 112 138 112T150 130ZM170 130Q171 112 182 112T194 130Z" fill="${c.piel}"/>` + linea('#241d1c', 4, 'M127 130H149M171 130H193')
+            + `<ellipse class="boca" cx="160" cy="166" rx="7" ry="6" fill="#6b2a38"/>`,
+        equis: ceja('M127 103Q138 98 148 102', 'M172 102Q182 98 193 103') + linea('#241d1c', 6, 'M129 116L147 134M147 116L129 134M173 116L191 134M191 116L173 134')
+            + `<path class="boca" d="M144 160H176" stroke="${BOCA}" stroke-width="4.500" stroke-linecap="round"/><path d="M160 161H173V171Q173 178 166.500 178T160 171Z" fill="#f08a94" stroke="${BOCA}" stroke-width="2.500"/>`,
+        // Quien acompaña, al ver lo que ha pasado
+        panico: ceja('M127 109Q138 98 149 95', 'M171 95Q182 98 193 109') + `<g fill="#fff" stroke="#241d1c" stroke-width="3"><circle cx="138" cy="125" r="12"/><circle cx="182" cy="125" r="12"/></g><circle cx="138" cy="125" r="4" fill="#241d1c"/><circle cx="182" cy="125" r="4" fill="#241d1c"/>`
+            + `<g class="lagrimas" fill="#6fcdf2" stroke="#fff" stroke-width="1.500"><path d="M130 140q-8 13 0 18q8-5 0-18Z"/><path d="M190 140q-8 13 0 18q8-5 0-18Z"/></g><path class="boca" d="M146 178Q146 154 160 154T174 178Z" fill="#6b2a38"/>`,
+        furia: ceja('M125 97Q138 103 151 113', 'M169 113Q182 103 195 97') + ojos
+            + `<path class="boca" d="M143 174Q144 157 160 157T177 174Z" fill="#6b2a38"/><path d="M147 163Q160 159 173 163" stroke="#fff" stroke-width="4.500" stroke-linecap="round" fill="none"/><g stroke="#e5383b" stroke-width="5" stroke-linecap="round"><path d="M204 70l10 8M218 62l-3 12M214 86l10-4"/></g>`,
         dormido: ceja('M127 108Q138 104 148 107', 'M172 107Q182 104 193 108') + linea('#241d1c', 5, 'M128 125Q138 133 148 125M172 125Q182 133 192 125')
             + curva('M151 163Q160 167 169 163')
     };

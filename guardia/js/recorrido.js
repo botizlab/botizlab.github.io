@@ -206,7 +206,8 @@ export function apuntar(p, caso, fin, puntos, estrellas, ahora = Date.now()) {
     p.visitas = [...p.visitas, [caso.id, puntos, fin, ahora]].slice(-VISITAS);
     p.racha = bien ? p.racha + 1 : 0;
     p.mejorRacha = Math.max(p.mejorRacha, p.racha);
-    if (fin !== 'saltado') {
+    // Solo cuenta quien se atiende hasta el final: perder a tres en un minuto no es una guardia
+    if (fin === 'cerrado') {
         const j = jornada(p, ahora);
         p.hoy = { d: j.d, n: j.n + 1, dias: j.n ? j.dias : j.dias + 1 };
     }

@@ -127,6 +127,22 @@ const pasillo = (letrero, color) => `<rect x="-400" width="1200" height="300" fi
 
 // ═══════════════════ Las escenas ═══════════════════
 
+/** Quien acompaña, asomando por un lado de la cama. */
+const testigo = (f, expresion) => (f ? `<svg class="testigo" viewBox="30 30 260 350" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${avatar(f, { expresion }, { suelto: true })}</svg>` : '');
+
+const ATAUD = `<path d="M8 34L44 8H214L238 34L214 66H44Z" fill="#a9794c" ${trazo}/><path d="M8 34L44 8H214L238 34L214 66H44Z" fill="url(#vol-ropa)"/><path d="M26 34L52 17H206L222 34L206 56H52Z" fill="none" stroke="#f2c879" stroke-width="4"/>
+  <path d="M128 48C104 34 112 20 120 22Q126 23 128 29Q130 23 136 22C144 20 152 34 128 48Z" fill="#ee7f9b" ${tr(3)}/><path d="M30 66V82M220 66V82" ${trazo}/><circle cx="46" cy="84" r="10" fill="#3c4a54" ${trazo}/><circle cx="206" cy="84" r="10" fill="#3c4a54" ${trazo}/>
+  <g transform="translate(64 2)"><circle r="8" fill="#fff" ${tr(3)}/><circle r="3" fill="#f2b705"/></g><g transform="translate(192 2)"><circle r="8" fill="#fff" ${tr(3)}/><circle r="3" fill="#f2b705"/></g>`;
+
+/** Lo que queda de una operación: una venda o unos puntos, sin sangre. */
+function marcaDe(zona) {
+    const puntos = (x, y, n, g = 0) => `<g transform="translate(${x} ${y}) rotate(${g})" stroke="#b4485a" stroke-width="5" stroke-linecap="round" fill="none"><path d="M0 0H${n * 14}"/>${Array.from({ length: n }, (_, i) => `<path d="M${7 + i * 14} -8V8"/>`).join('')}</g>`;
+    if (zona === 'cabeza') return `<path d="M98 108C98 62 126 46 160 46S222 62 222 108Q160 84 98 108Z" fill="#fff" ${tr(4)}/><path d="M102 88Q160 62 218 88M112 68Q160 46 208 68" fill="none" stroke="#cfdde4" stroke-width="4"/><rect x="186" y="64" width="24" height="13" rx="3" fill="#f2d3a8" ${tr(3)} transform="rotate(24 198 70)"/>`;
+    if (zona === 'pierna') return `<g transform="translate(226 300)"><rect x="-18" y="-46" width="36" height="84" rx="14" fill="#fff" ${tr(4)}/><path d="M-16 -22H16M-16 0H16M-16 20H16" stroke="#cfdde4" stroke-width="4"/></g>`;
+    const [x, y, n, g] = { pecho: [160, 226, 6, 90], barriga: [124, 320, 5, 0], ingle: [128, 372, 5, 0] }[zona] || [124, 320, 5, 0];
+    return puntos(x, y, n, g);
+}
+
 const PUNTO = { d2: [126, 226], d5: [107, 276], i2: [194, 226], i5: [213, 276] };
 
 const ESCENAS = {
@@ -241,6 +257,29 @@ const ESCENAS = {
         <svg class="lienzo siesta" viewBox="40 40 300 320"><g transform="translate(${brazoX(a) - 6} 290) rotate(48)"><g class="m-pinchar meter">${jeringa('#b79be0')}<text x="0" y="-62" transform="rotate(-90 0 -62)" text-anchor="middle" font-size="15" font-weight="800" fill="${T}" dy="5">SIESTA</text></g></g></svg></div>
       <div class="t2"><svg class="lienzo" viewBox="0 0 400 300">${pasillo('MORGUE', '#6d7f92')}<g class="m-carro"><g transform="translate(0 112)">${carro(a, true)}</g></g></svg></div></div>` }),
 
+    // ─── Cuando un error gordo acaba mal ───
+
+    /** Se le cierran los ojos, quien le acompaña se enfada y se lo llevan corriendo, con luces rojas. */
+    desplome: ({ a, est, familiar }) => ({ dur: 7400, sonido: 'desplome', html: `<div class="dos-tiempos grave"><div class="t1">
+        ${['grave', 'sueno', 'dormido'].map((x, i) => `<div class="ojos o${i}">${enCama(a, { ...est, expresion: x, sudor: i < 2, palidez: 1 }, '', '10 30 300 330')}</div>`).join('')}
+        ${testigo(familiar, 'furia')}</div>
+      <div class="t2"><svg class="lienzo" viewBox="0 0 400 300">${pasillo('CRÍTICOS', '#e08387')}<g class="m-carro"><g transform="translate(0 112)">${carro(a)}</g></g></svg></div><i class="alarma-roja"></i></div>` }),
+
+    /** De dibujos animados: ojos en cruz, y al cielo con su aureola mientras pasa el ataúd dando botes. */
+    ataud: ({ a, est, familiar }) => ({ dur: 8200, sonido: 'ataud', html: `<div class="dos-tiempos comico"><div class="t1">
+        <div class="ojos o0">${enCama(a, { ...est, expresion: 'grave', palidez: 1 }, '', '10 30 300 330')}</div><div class="ojos o1">${enCama(a, { ...est, expresion: 'equis', sudor: false, palidez: 1 }, '', '10 30 300 330')}</div>
+        ${testigo(familiar, 'panico')}</div>
+      <div class="t2"><svg class="lienzo" viewBox="0 0 400 300">${pasillo('HASTA LUEGO', '#b9a7d6')}<g class="m-ataud"><g class="botes" transform="translate(20 150)">${ATAUD}</g></g>
+        <g class="m-cielo"><g transform="translate(40 60) scale(.3)"><g fill="#fff" ${tr(4)}><path d="M110 270C40 130 -50 150 -60 190C-62 214 -44 222 -34 222C-40 246 -18 258 -2 254C2 280 40 296 110 290Z"/><path d="M210 270C280 130 370 150 380 190C382 214 364 222 354 222C360 246 338 258 322 254C318 280 280 296 210 290Z"/></g>${avatar(a, { expresion: 'alivio' }, { suelto: true })}<ellipse cx="160" cy="26" rx="46" ry="12" fill="none" stroke="#f2b705" stroke-width="9"/></g></g></svg></div></div>` }),
+
+    /** La puerta del quirófano, y después, el despertar. */
+    operado: ({ a, est, familiar, zona }) => ({ dur: 6800, sonido: 'operado', html: `<div class="dos-tiempos quiro"><div class="t1"><svg class="lienzo" viewBox="0 0 400 300">${pasillo('QUIRÓFANO', '#7fc4b4')}<g class="operando"><rect x="238" y="66" width="120" height="30" rx="8" fill="#e5383b" ${trazo}/><text x="298" y="87" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="inherit">OPERANDO</text></g>
+        <g class="golpes-puerta" fill="#f2b705" ${tr(3)}>${[[170, 120], [140, 190], [190, 236]].map(([x, y]) => `<path transform="translate(${x} ${y})" d="M0 -20L6 -6L20 -6L9 4L13 18L0 10L-13 18L-9 4L-20 -6L-6 -6Z"/>`).join('')}</g></svg></div>
+      <div class="t2">${enCama(a, { ...est, expresion: 'furia', sudor: false }, marcaDe(zona), '10 30 300 330')}${testigo(familiar, 'furia')}</div></div>` }),
+
+    /** Quien acompaña se lo lleva de la mano. */
+    seLoLleva: ({ a, familiar }) => ({ dur: 4200, sonido: 'seLoLleva', html: `<svg class="lienzo" viewBox="0 0 400 300">${pasillo('SALIDA', '#7cc6a0')}<g class="m-carro"><g transform="translate(0 78)">${familiar ? `<g transform="translate(34 -57) scale(.52)">${dePie(familiar, 'furia')}</g>` : ''}<g transform="translate(-44 -57) scale(.52)">${dePie(a, 'miedo')}</g></g></g></svg>` }),
+
     parada: ({ a, est }) => ({ dur: 4200, sonido: 'plano', html: enCama(a, { ...est, expresion: 'dormido', sudor: false, palidez: 1 }, '', '20 40 280 340') + `<div class="plano"><svg viewBox="0 0 320 70" preserveAspectRatio="none"><path pathLength="1" d="M0 40H40l6 -26l8 44l6 -18H96l5 -14l7 24l5 -10H320" fill="none" stroke="#5dff9b" stroke-width="3"/></svg></div>` })
 };
 
@@ -250,12 +289,12 @@ function gotero(a, est, color) {
 }
 
 /** De cuerpo entero: el mismo dibujo de la consulta, con piernas. Pisa en y = 440. */
-function dePie(a) {
+function dePie(a, expresion = 'alivio') {
     const c = colores(a), m = a.medico;
     const tela = m ? m.pijama : c.piel, zapato = m ? '#f4f8fa' : '#7fb4cf';
     const pierna = (x) => `<path d="M${x} 392V520" stroke="${tela}" stroke-width="${m ? 42 : 30}" stroke-linecap="round"/><path d="M${x - 8} 392V516" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".25"/>
         <path d="M${x - 24} 542C${x - 26} 518 ${x + 26} 518 ${x + 28} 542Z" fill="${zapato}" ${tr(3)}/>`;
-    return `<g class="andar"><g transform="translate(-36 -21) scale(.85)">${pierna(137)}${pierna(183)}${avatar(a, { expresion: 'alivio' }, { suelto: true })}</g></g>`;
+    return `<g class="andar"><g transform="translate(-36 -21) scale(.85)">${pierna(137)}${pierna(183)}${avatar(a, { expresion }, { suelto: true })}</g></g>`;
 }
 
 function traslado(a, letrero, color, enCarro, medico) {

@@ -30,14 +30,26 @@ export function falta(e) {
     return null;
 }
 
-/** Lo que aconseja. Del tratamiento solo dice dónde buscar: lo demás es cosa tuya. */
-export function consejo(e) {
+/**
+ * El siguiente paso, dicho con todas las letras: { clave, texto } y, para
+ * señalarlo en pantalla, `haz` [tipo, acción, opción] o `cerrar` [qué tiene, adónde va].
+ */
+export function pista(e) {
     const f = falta(e);
-    if (!f) return 'Ya tienes todo lo importante. Mira en la libreta qué encaja mejor y decide sin miedo.';
+    if (!f) {
+        const c = e.caso, destino = Object.keys(c.destinos).find((d) => c.destinos[d].bien);
+        const dx = c.diagnosticos.find((d) => d.id === c.diagnostico).nombre, adonde = CATALOGO.destinos.find((d) => d.id === destino).nombre;
+        return { clave: 'cierre', cerrar: [c.diagnostico, destino], texto: `Ya lo tienes todo. Ve a «Decidir»: es ${enFrase(dx)}. Destino: ${enFrase(adonde)}.` };
+    }
     const { tipo, accion, opcion } = f;
-    const donde = accion.opciones?.find((o) => o.id === opcion)?.nombre;
-    if (tipo === 'preguntas') return `Yo preguntaría esto: «${accion.nombre}»`;
-    if (tipo === 'exploracion') return `Yo exploraría un poco más. En «${accion.grupo}», toca «${accion.nombre}».`;
-    if (tipo === 'pruebas') return `Yo pediría una prueba: ${accion.nombre.toLowerCase().replace(/^tc/, 'TC')}${donde ? `, ${donde.toLowerCase()}` : ''}.`;
-    return `Ya puedes tratar. Busca en «${accion.grupo}», y si dudas, mira en el manual para qué sirve cada cosa.`;
+    const donde = accion.opciones?.find((o) => o.id === opcion)?.nombre, haz = [tipo, accion.id, opcion];
+    const que = `«${accion.nombre}»${donde ? `, en «${donde}»` : ''}`;
+    const texto = tipo === 'preguntas' ? `Pregúntale: ${que}`
+        : tipo === 'exploracion' ? `Ahora explora. En «${accion.grupo}», toca ${que}.`
+            : tipo === 'pruebas' ? `Pide una prueba. En «${accion.grupo}», toca ${que}.`
+                : `Toca tratar. En «${accion.grupo}», elige ${que}.`;
+    return { clave: haz.filter(Boolean).join('/'), haz, texto };
 }
+
+/** En mitad de una frase va en minúscula, menos las siglas. */
+const enFrase = (t) => (/^\p{Lu}{2}/u.test(t) ? t : t[0].toLowerCase() + t.slice(1));

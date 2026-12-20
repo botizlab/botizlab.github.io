@@ -5,14 +5,14 @@
 import * as sonido from './sonido.js';
 
 const CLAVE = 'guardia.ajustes';
-const DE_SERIE = { musica: 100, efectos: 100, vibrar: true, escenas: 'normales', letra: 'normal', mesa: 'auto', calma: false, lola: true, completa: true };   // lola: la guía de Ñeki, que antes se llamaba así
+const DE_SERIE = { musica: 100, efectos: 100, voces: 100, vibrar: true, escenas: 'normales', letra: 'normal', mesa: 'auto', calma: false, lola: true, completa: true };   // lola: la guía de Ñeki, que antes se llamaba así
 const LETRA = { normal: 1, grande: 1.15, enorme: 1.3 };
 const VELOCIDAD = { normales: 1, rapidas: 0.5, ninguna: 0 };
 
 /** Lo guardado puede estar a medias o tocado: lo que no valga, de serie. */
 export function limpios(a) {
     const b = { ...DE_SERIE };
-    for (const k of ['musica', 'efectos']) if (Number.isFinite(a?.[k])) b[k] = Math.min(100, Math.max(0, a[k]));
+    for (const k of ['musica', 'efectos', 'voces']) if (Number.isFinite(a?.[k])) b[k] = Math.min(100, Math.max(0, a[k]));
     for (const k of ['vibrar', 'calma', 'lola', 'completa']) if (typeof a?.[k] === 'boolean') b[k] = a[k];
     if (Object.hasOwn(LETRA, a?.letra ?? '')) b.letra = a.letra;
     if (Object.hasOwn(VELOCIDAD, a?.escenas ?? '')) b.escenas = a.escenas;
@@ -51,7 +51,7 @@ function aplicar() {
     const raiz = document.documentElement;
     raiz.style.setProperty('--letra', LETRA[ajustes.letra]);
     raiz.classList.toggle('calma', ajustes.calma);
-    sonido.volumen(ajustes.musica / 100, ajustes.efectos / 100);
+    sonido.volumen(ajustes.musica / 100, ajustes.efectos / 100, ajustes.voces / 100);
     sonido.vibracion(ajustes.vibrar);
 }
 
@@ -104,6 +104,7 @@ export function panel({ el, abrirHoja, hoja, conCuenta, reiniciar, abrirCuenta, 
                 interruptor('Sonido', '', sonido.suena(), () => { sonido.despertar(); sonido.alternar(); }),
                 barra('Música', 'musica'),
                 barra('Efectos', 'efectos', () => sonido.efecto('bien')),
+                barra('Voces', 'voces', () => sonido.voz('Así hablo yo', { edad: 30, sexo: 'm', nombre: 'Ajustes' })),
                 navigator.vibrate && interruptor('Vibración', '', ajustes.vibrar, (v) => cambiar('vibrar', v))),
             bloque('Imagen',
                 elegir('Tamaño de la letra', 'letra', [['normal', 'Normal'], ['grande', 'Grande'], ['enorme', 'Muy grande']]),

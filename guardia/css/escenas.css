@@ -183,6 +183,37 @@
 .plano path { stroke-dasharray: 1; animation: trazar 2.6s linear both; vector-effect: non-scaling-stroke; }
 @keyframes trazar { from { stroke-dashoffset: 1; } }
 
+/* Cuando un error gordo acaba mal */
+@media (min-aspect-ratio: 1/1) {
+    /* A lo ancho, que se vea entero: los ojos y la cicatriz son lo importante */
+    .grave .ojos svg.lienzo, .comico .ojos svg.lienzo, .quiro .t2 > svg.lienzo { inset: 0 auto 0 50%; width: 84vh; height: 100%; transform: translateX(-50%); overflow: visible; }
+    .escena .testigo { right: auto; left: 54%; width: 60vh; }
+}
+.esc-desplome, .esc-ataud, .esc-operado, .esc-seLoLleva { background: linear-gradient(#eef7fb 50%, #d5e2e9 50%); }
+.ojos, .ojos svg { position: absolute; inset: 0; }
+.ojos.o1 { animation: dentro .5s calc(var(--dur) * .14) both; }
+.ojos.o2 { animation: dentro .5s calc(var(--dur) * .28) both; }
+.grave .t1, .comico .t1, .quiro .t1 { animation-delay: calc(var(--dur) * .5); }
+.grave .t2, .comico .t2, .quiro .t2 { animation-delay: calc(var(--dur) * .5); }
+.grave .m-carro { animation: carro calc(var(--dur) * .5) calc(var(--dur) * .5) linear both; }
+.testigo { position: absolute; overflow: visible; right: -12%; bottom: 0; width: 66%; height: 82%; animation: asoma .4s calc(var(--dur) * .2) cubic-bezier(.3, 1.5, .6, 1) both, sacudir .22s calc(var(--dur) * .26) linear infinite; }
+.quiro .testigo { animation-delay: calc(var(--dur) * .62), calc(var(--dur) * .68); }
+@keyframes asoma { from { transform: translateX(120%); } }
+.lagrimas { animation: lagrimas .5s ease-in infinite; }
+@keyframes lagrimas { from { transform: translateY(-4px); opacity: 1; } to { transform: translateY(26px); opacity: 0; } }
+.alarma-roja { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, transparent 35%, rgba(229, 56, 59, .5)); animation: alarmaRoja 1.1s ease-in-out infinite alternate; }
+@keyframes alarmaRoja { from { opacity: 0; } to { opacity: 1; } }
+.m-ataud { animation: pasaAtaud calc(var(--dur) * .5) calc(var(--dur) * .5) linear both; }
+@keyframes pasaAtaud { from { transform: translateX(-280px); } to { transform: translateX(320px); } }
+.m-ataud > g { animation: botes .36s ease-in-out infinite alternate; }
+@keyframes botes { from { translate: 0 0; rotate: -2deg; } to { translate: 0 -12px; rotate: 2deg; } }
+.m-cielo { animation: alCielo calc(var(--dur) * .42) calc(var(--dur) * .54) ease-in both; }
+@keyframes alCielo { 0% { transform: translate(0, 90px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(24px, -190px); opacity: 1; } }
+.operando { animation: alarmaRoja .5s steps(2) infinite alternate; }
+.golpes-puerta path { animation: estrellaGolpe .8s ease-out infinite both; transform-box: fill-box; }
+.golpes-puerta path:nth-child(2) { animation-delay: .27s; } .golpes-puerta path:nth-child(3) { animation-delay: .54s; }
+@keyframes estrellaGolpe { 0% { scale: .2; opacity: 0; } 35% { scale: 1.2; opacity: 1; } 100% { scale: .8; opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   .escena *, .escena { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
 }

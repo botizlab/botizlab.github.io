@@ -9,12 +9,15 @@ import { BOTIZ } from '../guardia/js/botiz.js';
 import * as sonido from '../guardia/js/sonido.js';
 import { pintarFondo, CAJA, ALTAVOZ, nevar } from './dibujos.js';
 import { caja as cajita } from './musica.js';
+import { contar, alAsomar } from './historia.js';
 
 const $ = (id) => document.getElementById(id);
 const ms = (n) => new Promise((r) => setTimeout(r, n));
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const [id, llave] = location.hash.slice(1).split('.');
 const deTexto = (t) => Uint8Array.from(atob(t), (x) => x.charCodeAt(0));
+/** Solo la cabeza, para ponerla al lado de lo que dice. */
+const CARA = (a) => avatar(GORRO(a), { expresion: 'alivio' }).replace('viewBox="0 0 320 400"', 'viewBox="62 8 196 196"');
 const GORRO = (a) => ({ ...a, medico: { ...a.medico, gorro: 'navidad' } });
 
 $('fondo').innerHTML = pintarFondo();
@@ -87,6 +90,7 @@ async function abrir(carta) {
     $('titulo').textContent = carta.titulo || `Para ${fuera.nombre}`;
     $('firma').textContent = carta.firma || 'Carlos';
     $('textoJuego').textContent = carta.juego || '';
+    if (carta.historia) return contarla(carta);
     const parrafos = carta.mensaje.map((t) => Object.assign(document.createElement('p'), { textContent: t }));
     $('mensaje').replaceChildren(...parrafos);
     $('juego').hidden = !carta.juego;
@@ -96,6 +100,23 @@ async function abrir(carta) {
     $('carta').focus({ preventScroll: true });
     musica.fondo();
     leer([...parrafos, $('firma'), $('juego')]);
+}
+
+/** En vez de una carta, la historia del chat; el juego queda al final. */
+function contarla(carta) {
+    const escenas = contar(carta.historia, { C: CARA(BOTIZ), X: CARA(carta.medico) }, { C: 'Carlos', X: fuera.nombre });
+    $('abierto').classList.add('con-historia');
+    $('mensaje').replaceChildren(...(carta.mensaje || []).map((t) => Object.assign(document.createElement('p'), { textContent: t })));
+    $('carta').after(...escenas);
+    (escenas.at(-1).matches('.final') ? escenas.at(-1) : $('carta')).append($('firma'));
+    $('textoJuego').textContent = carta.juego || '';
+    $('juego').hidden = !carta.juego;
+    $('cerrado').hidden = true;
+    $('abierto').hidden = false;
+    scrollTo(0, 0);
+    $('carta').focus({ preventScroll: true });
+    musica.fondo();
+    alAsomar([...escenas, $('juego')]);
 }
 
 /** Sale párrafo a párrafo, con mi voz del juego. Al tocar la carta, sale entera. */

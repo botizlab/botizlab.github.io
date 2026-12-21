@@ -172,7 +172,7 @@ form label { font-weight: 800; }
 .paso.ya .final .firma { animation: firma 1.4s calc(1.9s + (var(--frases) - 1) * 1.5s) ease-out both; }
 @keyframes firma { from { opacity: 1; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
 
-/* El pase de guardia: se abre la caja y sale */
+/* El pase de My Clinic: se abre la caja y sale */
 .pase-final { position: relative; width: min(440px, 100%); display: grid; justify-items: center; }
 .pase-final .caja { width: min(260px, 64vw, 36vh); margin: 0; }
 .pase-final.abierto .caja { animation: se-va .6s 1.9s ease-in both; }

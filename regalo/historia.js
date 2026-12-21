@@ -159,7 +159,7 @@ export function confeti(desde = { x: 0.5, y: 0.35 }, cuantos = 140) {
     })(inicio);
 }
 
-/** El último paso: la caja se abre y sale su pase para entrar en la guardia. */
+/** El último paso: la caja se abre y sale su pase para entrar en My Clinic. */
 export function paseDeGuardia({ texto, acceso, cara, nombre, caja, enlace, cuenta }) {
     const s = nodo('section', 'pase-final'), regalo = nodo('div', 'caja');
     // Una cuenta atrás antes de abrir la caja: «5, 4, 3, 2, 1» y lo que toque
@@ -180,10 +180,10 @@ export function paseDeGuardia({ texto, acceso, cara, nombre, caja, enlace, cuent
         foto.setAttribute('aria-hidden', 'true');
         const datos = nodo('dl');
         for (const [k, v] of [['Usuario', acceso.usuario], ['Contraseña', acceso.clave]]) datos.append(nodo('dt', '', k), nodo('dd', '', v));
-        tarjeta.append(nodo('p', 'cabecera', 'Pase de guardia'), foto, nodo('p', 'quien', `Dra. ${nombre}`), datos);
+        tarjeta.append(nodo('p', 'cabecera', 'Pase de My Clinic'), foto, nodo('p', 'quien', `Dra. ${nombre}`), datos);
         dentro.append(tarjeta);
     }
-    const boton = Object.assign(nodo('a', 'boton', 'Entrar en la guardia'), { href: enlace });
+    const boton = Object.assign(nodo('a', 'boton', 'Entrar en My Clinic'), { href: enlace });
     dentro.append(boton, nodo('p', 'felices', '¡Feliz Navidad!'));
     s.append(regalo, dentro);
     return s;

@@ -5,7 +5,7 @@ La web de los proyectos de BotizLab, en https://botizlab.github.io. Es estática
 | Carpeta | Qué es |
 | --- | --- |
 | `index.html`, `css/`, `js/` | La portada, con un canal por proyecto |
-| `guardia/` | De guardia, el juego de urgencias. Tiene sus propias pruebas: `cd guardia; node --test pruebas/` |
+| `guardia/` | My Clinic, el juego de urgencias. Tiene sus propias pruebas: `cd guardia; node --test pruebas/` |
 | `juego/` | GymSpeak Runner, que se juega moviendo el cuerpo |
 | `raimon/` | Cómo está hecho el Proyecto Raimon |
 | `cuenta/` | La cuenta, común a todo |

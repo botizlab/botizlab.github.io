@@ -9,7 +9,7 @@ import { BOTIZ } from '../guardia/js/botiz.js';
 import * as sonido from '../guardia/js/sonido.js';
 import { pintarFondo, CAJA, ALTAVOZ, nevar } from './dibujos.js';
 import { caja as cajita } from './musica.js';
-import { contar, enStories, confeti, paseDeGuardia, recuerdo } from './historia.js?v=7';
+import { contar, enStories, confeti, paseDeGuardia, recuerdo } from './historia.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 const ms = (n) => new Promise((r) => setTimeout(r, n));

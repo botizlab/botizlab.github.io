@@ -1,5 +1,5 @@
 -- ============================================================================
--- De guardia: progreso, ranking, pacientes propios y entrar con el usuario.
+-- My Clinic: progreso, ranking, pacientes propios y entrar con el usuario.
 --
 -- Se pega entero en el editor SQL de Supabase. Se puede ejecutar dos veces sin
 -- romper nada. Solo añade cosas que empiezan por guardia_: no toca ninguna

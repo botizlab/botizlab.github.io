@@ -57,13 +57,58 @@ $('form').addEventListener('submit', async (ev) => {
     const carta = await abrirCofre(deTexto(fuera.dentro), llave, $('clave').value);
     $('abrir').disabled = false;
     $('abrir').textContent = 'Abrir';
-    if (carta) return abrir(carta);
+    if (carta) { await alaPantalla(); return abrir(carta); }
     $('fallo').textContent = 'Esa no es. El lazo no se mueve.';
     musica.no();
     $('caja').classList.remove('mal');
     void $('caja').offsetWidth;
     $('caja').classList.add('mal');
     $('clave').select();
+});
+
+/*
+ * Antes de empezar, a pantalla completa: un botón que hay que tocar (el navegador
+ * solo deja ponerla al tocar algo). Si a mitad se sale, vuelve a pedirla. El
+ * iPhone no deja a una página ponerse a pantalla completa: ahí el botón solo empieza.
+ */
+const raiz = document.documentElement;
+const puedeLlena = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const enLlena = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function ponerLlena() {
+    // Si el navegador ni la pone ni dice que no, a los dos segundos se sigue igual
+    try { return Promise.race([Promise.resolve((raiz.requestFullscreen || raiz.webkitRequestFullscreen).call(raiz, { navigationUI: 'hide' })).catch(() => {}), ms(2000)]); }
+    catch { return Promise.resolve(); }
+}
+const ICONO_LLENA = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18V6h12M30 6h12v12M42 30v12H30M18 42H6V30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let capa = null, empezado = false;
+function alaPantalla(volver = false) {
+    if (capa) return Promise.resolve();
+    const llena = puedeLlena();
+    capa = Object.assign(document.createElement('div'), { className: 'llena' });
+    capa.setAttribute('role', 'dialog');
+    capa.setAttribute('aria-modal', 'true');
+    const titulo = Object.assign(document.createElement('h2'), {
+        textContent: !llena ? 'Sube el volumen y empezamos' : volver ? 'Vuelve a pantalla completa para seguir' : 'Antes de empezar, ponlo a pantalla completa'
+    });
+    capa.setAttribute('aria-label', titulo.textContent);
+    const boton = Object.assign(document.createElement('button'), { type: 'button', className: 'boton' });
+    boton.innerHTML = llena ? ICONO_LLENA : '';
+    boton.append(llena ? (volver ? 'Volver a pantalla completa' : 'Pantalla completa') : 'Empezar');
+    capa.append(titulo, boton);
+    document.body.append(capa);
+    boton.focus();
+    return new Promise((listo) => boton.addEventListener('click', async () => {
+        if (llena) await ponerLlena();
+        capa.remove();
+        capa = null;
+        empezado = true;
+        listo();
+    }, { once: true }));
+}
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => {
+    if (!empezado || enLlena()) return;
+    for (const v of document.querySelectorAll('video')) v.pause();
+    alaPantalla(true);
 });
 
 async function abrir(carta) {

@@ -55,7 +55,7 @@ export default caso({
         ibuprofeno: { vida: -6, texto: 'La tensión sube un poco más.', nota: mal('ibuprofeno', 90, 'Ibuprofeno al final del embarazo: contraindicado, por el corazón del bebé y el riñón de la madre.') },
         furosemida: { vida: -6, hechos: ['via'], texto: 'Orina más, y al bebé le llega menos sangre.', nota: mal('furosemida', 70, 'Furosemida por los edemas: en la preeclampsia falta líquido dentro de los vasos, aunque parezca que sobra.') },
         suero: { vida: -6, hechos: ['via'], texto: 'Mucho líquido deprisa. Empieza a costarle respirar.', nota: mal('suero', 60, 'Suero en carga en una preeclampsia: puede acabar en edema de pulmón.') },
-        ansiolitico: { vida: -6, texto: 'Se adormila. Ahora cuesta vigilarla.', nota: mal('ansiolitico', 60, 'Benzodiacepina: para prevenir la convulsión, lo que funciona es el magnesio.') },
+        ansiolitico: { vida: -6, texto: 'Se adormila. Ahora cuesta vigilarla.', nota: mal('ansiolitico', 60, 'Diazepam: para prevenir la convulsión, lo que funciona es el magnesio.') },
         nitro: { vida: -4, texto: 'Le duele más la cabeza.', nota: mal('nitro', 40, 'Nitroglicerina: no es de primera línea en el embarazo. Labetalol, hidralazina o nifedipino.') }
     },
     claves: [['semanas', 40, 'Preguntar por el embarazo'], ['alarma', 60, 'Buscar signos de alarma: luces, dolor arriba, hinchazón'], ['reflejos', 30, 'Explorar los reflejos'], ['proteinas', 70, 'Buscar proteínas en la orina'], ['analitica', 60, 'Mirar plaquetas e hígado'], ['bebe', 40, 'Comprobar cómo está el bebé'], ['labetalol', 110, 'Bajar la tensión con labetalol'], ['magnesio', 120, 'Sulfato de magnesio para evitar convulsiones']],

@@ -76,9 +76,9 @@ export default {
         paracetamol: { vida: 2, hechos: ['via'], texto: 'Le baja algo la fiebre y el dolor.' },
         paracetamolO: { texto: 'Lo vomita a los cinco minutos.' },
         morfina: { vida: -8, hechos: ['via'], texto: 'Le alivia, pero ya no sabes si está dormido por la morfina o por la infección.',
-                   nota: { id: 'morfina', tipo: 'mal', puntos: -50, texto: 'Opioide en alguien confuso: no te deja ver si empeora.' } },
+                   nota: { id: 'morfina', tipo: 'mal', puntos: -50, texto: 'Morfina en alguien confuso: no te deja ver si empeora.' } },
         ansiolitico: { vida: -12, texto: 'Se queda dormido y cuesta despertarlo.',
-                       nota: { id: 'ansiolitico', tipo: 'mal', puntos: -80, texto: 'Benzodiacepina en alguien confuso y sin convulsiones: lo adormece y oculta cómo evoluciona.' } },
+                       nota: { id: 'ansiolitico', tipo: 'mal', puntos: -80, texto: 'Diazepam en alguien confuso y sin convulsiones: lo adormece y oculta cómo evoluciona.' } },
         suero: { vida: 2, hechos: ['via'], texto: 'Tenía la boca seca. La tensión se mantiene.' },
         oxigeno: { hechos: ['oxigeno'], texto: 'Saturaba bien. No nota diferencia.' },
         amoxicilina: { texto: 'La vomita.', nota: { id: 'amoxicilina', tipo: 'mal', puntos: -90, texto: 'Antibiótico por boca en una meningitis: no llega lo suficiente. Tiene que ir en vena.' } }

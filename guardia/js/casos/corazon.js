@@ -162,7 +162,7 @@ const hta = nuevo({
     T: {
         calma: ['Veinte minutos en silencio y vuelves a medir: 168/92. Ya ha bajado sola.', 'calma'], consejos: ['Retomar su pastilla hoy, menos sal, y la tensión de nuevo esta semana en su centro de salud. Si hay dolor en el pecho, habla rara o ahogo, corriendo.', 'consejos'],
         betabloqueante: ['Baja a 110 de golpe. Se marea y ve doble.', mal('bajar', 130, 'Bajar la tensión de golpe en la vena: sin ningún órgano dañado, puede provocar un ictus.'), '', { vida: -12 }], nitro: ['Baja de golpe y se marea.', mal('bajar', 130, 'Bajar la tensión de golpe: sin ningún órgano dañado, puede provocar un ictus.'), '', { vida: -12 }],
-        furosemida: ['Se pasa la tarde en el baño.', mal('furosemida', 50, 'Furosemida: no le sobra líquido.')], ansiolitico: ['Se duerme.', reg('ansiolitico', 20, 'Benzodiacepina: con un rato de calma bastaba.')]
+        furosemida: ['Se pasa la tarde en el baño.', mal('furosemida', 50, 'Furosemida: no le sobra líquido.')], ansiolitico: ['Se duerme.', reg('ansiolitico', 20, 'Diazepam: con un rato de calma bastaba.')]
     },
     claves: 'pecho 50 Preguntar por dolor en el pecho | alarma 70 Preguntar por vista, habla y ahogo | pastillas 70 Preguntar si toma su tratamiento | neuro 60 Exploración neurológica | ecg 60 Electrocardiograma | orina 40 Mirar proteínas y sangre en la orina | calma 100 Repetir la toma tras un rato de calma | consejos 100 Retomar su tratamiento y revisión',
     dxs: 'hta-cronica Tensión alta sin daño | hipertension Emergencia hipertensiva | ansiedad Crisis de ansiedad | ictus Ictus | iamsest Infarto',
@@ -187,7 +187,7 @@ const ansiedad = nuevo({
     L: { ecg: ['Pulso rápido y nada más.', 'ecg', 'ecg-ok', ecgBien], glucemia: azucar(96), troponina: ['Negativa.', reg('troponina', 25, 'Troponina: a esta edad y con esta historia no hacía falta.')], gasometria: ['Le falta CO₂ de tanto respirar.', reg('gasometria', 15, 'Gasometría: explica el hormigueo, pero duele y no cambia nada.')] },
     T: {
         calma: ['Te sientas a su lado. «Coge aire en cuatro, suéltalo en seis.» A los cinco minutos, las manos despiertan.', 'calma', '', { vida: 6 }], consejos: ['Le explicas qué ha pasado: asusta, pero no es peligroso. Si se repite, hay terapia que funciona. Y menos café.', 'consejos'],
-        ansiolitico: ['Se le pasa, medio dormida la tarde entera.', reg('ansiolitico', 25, 'Benzodiacepina: con compañía y respiración suele bastar.')], oxigeno: ['Se pone la mascarilla. Tiene el oxígeno al 99 %.', mal('oxigeno', 30, 'Oxígeno: satura al 99 %, no le falta.')]
+        ansiolitico: ['Se le pasa, medio dormida la tarde entera.', reg('ansiolitico', 25, 'Diazepam: con compañía y respiración suele bastar.')], oxigeno: ['Se pone la mascarilla. Tiene el oxígeno al 99 %.', mal('oxigeno', 30, 'Oxígeno: satura al 99 %, no le falta.')]
     },
     claves: 'inicio 60 Preguntar qué pasaba cuando empezó | otros 40 Preguntar por otros síntomas | antecedentes 40 Preguntar si le ha pasado antes | cafe 30 Preguntar por café y otras sustancias | corazon 50 Auscultar el corazón | pulmon 50 Auscultar los pulmones | ecg 90 Electrocardiograma: primero, descartar | calma 120 Quedarte a su lado y respirar despacio | consejos 80 Explicar qué ha pasado',
     dxs: 'ansiedad Crisis de ansiedad | tep Embolia de pulmón | iamsest Infarto | asma Crisis de asma | fa Fibrilación auricular',

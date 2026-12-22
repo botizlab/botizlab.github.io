@@ -66,8 +66,8 @@ export default caso({
             { si: 'gases', vida: 12, hechos: ['vni'], texto: 'La mascarilla que le apretaba. Le empuja el aire y va echando el CO₂.', nota: bien('vni') },
             { vida: 8, hechos: ['vni'], texto: 'Mejora. Aunque sin gasometría no sabías si la necesitaba.', nota: reg('vni-ciegas', 40, 'Ventilación no invasiva sin gasometría: se decide con el pH y el CO₂ delante.') }
         ],
-        ansiolitico: { vida: -18, texto: 'Se relaja tanto que casi no respira.', nota: mal('ansiolitico', 110, 'Benzodiacepina en alguien que retiene CO₂: le quita las ganas de respirar.') },
-        morfina: { vida: -18, hechos: ['via'], texto: 'Se relaja tanto que casi no respira.', nota: mal('morfina', 110, 'Opioide en alguien que retiene CO₂: le frena la respiración.') },
+        ansiolitico: { vida: -18, texto: 'Se relaja tanto que casi no respira.', nota: mal('ansiolitico', 110, 'Diazepam en alguien que retiene CO₂: le quita las ganas de respirar.') },
+        morfina: { vida: -18, hechos: ['via'], texto: 'Se relaja tanto que casi no respira.', nota: mal('morfina', 110, 'Morfina en alguien que retiene CO₂: le frena la respiración.') },
         furosemida: { vida: -3, hechos: ['via'], texto: 'Orina más. Los pulmones siguen pitando.', nota: mal('furosemida', 50, 'Furosemida: no hay edema ni crepitantes que hagan pensar en agua en los pulmones.') }
     },
     claves: [['antecedentes', 40, 'Preguntar por sus enfermedades'], ['esputo', 40, 'Preguntar por el esputo'], ['auscultar', 40, 'Auscultar los pulmones'], ['oxigeno', 100, 'Oxígeno controlado, con objetivo 88-92 %'], ['salbutamol', 60, 'Nebulizar salbutamol'], ['ipratropio', 40, 'Añadir ipratropio'], ['corticoide', 60, 'Dar corticoide'], ['antibiotico', 30, 'Antibiótico, porque el esputo es purulento'], ['gasometria', 80, 'Gasometría arterial'], ['vni', 100, 'Ventilación no invasiva']],

@@ -69,12 +69,12 @@ export default {
         morfina: [
             { si: 'volumen', hechos: ['via'], texto: 'Dosis pequeña y vigilando la tensión. Le alivia.' },
             { vida: -10, hechos: ['via'], texto: 'Le alivia, pero la tensión cae.',
-              nota: { id: 'morfina', tipo: 'mal', puntos: -50, texto: 'Opioide en pleno shock y sin reponer volumen: baja aún más la tensión.' } }
+              nota: { id: 'morfina', tipo: 'mal', puntos: -50, texto: 'Morfina en pleno shock y sin reponer volumen: baja aún más la tensión.' } }
         ],
         heparina: { vida: -35, texto: 'Sangra más. La tensión se hunde.',
                     nota: { id: 'heparina', tipo: 'mal', puntos: -250, texto: 'Anticoagular a alguien que se está desangrando por dentro.' } },
         aas: { vida: -12, texto: 'Se la traga con náuseas. Ahora sangrará más.',
-               nota: { id: 'aas', tipo: 'mal', puntos: -120, texto: 'Ácido acetilsalicílico en una hemorragia interna: dificulta que se forme el coágulo.' } },
+               nota: { id: 'aas', tipo: 'mal', puntos: -120, texto: 'Aspirina en una hemorragia interna: dificulta que se forme el coágulo.' } },
         ibuprofeno: { vida: -6, texto: 'No le quita el dolor.',
                       nota: { id: 'ibuprofeno', tipo: 'mal', puntos: -60, texto: 'Ibuprofeno en una hemorragia, y por boca a quien va a entrar en quirófano.' } },
         antibiotico: { hechos: ['via'], texto: 'Pasa la dosis. No cambia nada.',
@@ -91,7 +91,7 @@ export default {
         { haz: ['pruebas', 'eco', 'abdomen'], texto: 'Estrenas el ecógrafo. Busca líquido libre en el abdomen, sin moverla.' },
         { haz: ['exploracion', 'abdomen'], texto: 'Es sangre. Palpa el abdomen mientras avisan a ginecología.' },
         { haz: ['pruebas', 'analitica'], texto: 'Saca sangre para cruzar, y mira el Rh.' },
-        { haz: ['tratamientos', 'sangre'], texto: 'Con suero no basta. Ponle hematíes.' },
+        { haz: ['tratamientos', 'sangre'], texto: 'Con suero no basta. Ponle una transfusión de hematíes.' },
         { cerrar: ['ectopico', 'quirofano'], texto: 'La hemorragia no para sola. Decide adónde va, y rápido.' }
     ],
     claves: [

@@ -65,11 +65,11 @@ export const CATALOGO = {
         { id: 'inspeccion', grupo: 'Todo el cuerpo', nombre: 'Aspecto general', min: 1, escena: 'lupa', normal: 'Buen aspecto general, bien hidratado.' },
         { id: 'tension', grupo: 'Todo el cuerpo', nombre: 'Tensión, tumbado y de pie', min: 2, escena: 'lupa', normal: 'La tensión apenas cambia al ponerse de pie.' },
         { id: 'pulmon', grupo: 'Pecho', nombre: 'Auscultar los pulmones', min: 1, escena: 'fonendo', normal: 'Murmullo vesicular conservado, sin ruidos añadidos.' },
-        { id: 'percusion', grupo: 'Pecho', nombre: 'Percutir el tórax', min: 1, escena: 'percutir', normal: 'Claridad pulmonar normal en ambos lados.' },
+        { id: 'percusion', grupo: 'Pecho', nombre: 'Dar golpecitos en el pecho', min: 1, escena: 'percutir', normal: 'Claridad pulmonar normal en ambos lados.' },
         { id: 'corazon', grupo: 'Pecho', nombre: 'Auscultar el corazón', min: 1, escena: 'fonendo', normal: 'Tonos rítmicos, sin soplos.' },
         { id: 'cuello', grupo: 'Cabeza y cuello', nombre: 'Explorar el cuello', min: 1, escena: 'lupa-cuello', normal: 'Sin ingurgitación yugular ni bultos. Tráquea centrada.' },
         { id: 'abdomen', grupo: 'Abdomen y espalda', nombre: 'Palpar el abdomen', min: 1, escena: 'palpar', normal: 'Blando, sin dolor a la palpación.' },
-        { id: 'renal', grupo: 'Abdomen y espalda', nombre: 'Puñopercusión renal', min: 1, escena: 'percutir', normal: 'No duele en ningún lado.' },
+        { id: 'renal', grupo: 'Abdomen y espalda', nombre: 'Dar golpecitos en los riñones', min: 1, escena: 'percutir', normal: 'No duele en ningún lado.' },
         { id: 'garganta', grupo: 'Cabeza y cuello', nombre: 'Boca, nariz, garganta y oídos', min: 1, escena: 'linterna', normal: 'Sin hallazgos.' },
         { id: 'neuro', grupo: 'Cabeza y cuello', nombre: 'Pupilas y exploración neurológica', min: 2, escena: 'linterna', normal: 'Consciente, orientación normal. Sin déficits.' },
         { id: 'posicional', grupo: 'Cabeza y cuello', nombre: 'Tumbarle de golpe con la cabeza girada', min: 2, escena: null, normal: 'Ni mareo ni movimientos raros de los ojos.' },
@@ -88,7 +88,7 @@ export const CATALOGO = {
         { id: 'ecg', equipo: 'ecg', grupo: 'En el momento', nombre: 'Electrocardiograma', min: 3, escena: 'ecg', normal: 'Ritmo sinusal, sin alteraciones de la repolarización.', imagen: { tipo: 'ecg' } },
         { id: 'rx', equipo: 'rx', grupo: 'Imagen', nombre: 'Radiografía', min: 10, escena: 'rayos', opciones: ZONAS_RX, pide: '¿De qué zona?' },
         { id: 'eco', equipo: 'eco', grupo: 'Imagen', nombre: 'Ecografía a pie de cama', min: 2, escena: 'eco', opciones: ZONAS_ECO, pide: '¿Dónde pones la sonda?' },
-        { id: 'tc', equipo: 'tc', grupo: 'Imagen', nombre: 'TC', min: 25, escena: 'tc', opciones: ZONAS_TC, pide: '¿De qué zona?' },
+        { id: 'tc', equipo: 'tc', grupo: 'Imagen', nombre: 'TC (escáner)', min: 25, escena: 'tc', opciones: ZONAS_TC, pide: '¿De qué zona?' },
         { id: 'analitica', equipo: 'laboratorio', grupo: 'Sangre', nombre: 'Analítica general', min: 8, escena: 'sangre', normal: 'Hemograma, iones y función renal normales.' },
         { id: 'troponina', equipo: 'laboratorio', grupo: 'Sangre', nombre: 'Troponina', min: 8, escena: 'sangre', normal: 'Negativa.' },
         { id: 'dimero', equipo: 'laboratorio', grupo: 'Sangre', nombre: 'Dímero D', min: 8, escena: 'sangre', normal: 'Negativo.' },
@@ -116,10 +116,10 @@ export const CATALOGO = {
         { id: 'suerooral', grupo: 'Por boca', nombre: 'Suero oral, a sorbitos', min: 5, escena: 'vaso', normal: 'Se lo bebe. Sin cambios.' },
         { id: 'colchicina', grupo: 'Por boca', nombre: 'Colchicina', min: 1, escena: 'pastilla', normal: 'Se la toma. Sin cambios.' },
         { id: 'antihistaminico', grupo: 'Azúcar, alergia y nervios', nombre: 'Antihistamínico', min: 1, escena: 'pastilla', normal: 'Se lo toma. Le da sueño.' },
-        { id: 'antituberculosos', grupo: 'Antibióticos', nombre: 'Cuatro fármacos para la tuberculosis', min: 2, escena: 'pastilla', normal: 'Se los toma. Sin cambios.' },
+        { id: 'antituberculosos', grupo: 'Antibióticos', nombre: 'Cuatro pastillas para la tuberculosis', min: 2, escena: 'pastilla', normal: 'Se los toma. Sin cambios.' },
 
         { id: 'hierro', grupo: 'Por boca', nombre: 'Hierro por boca', min: 1, escena: 'pastilla', normal: 'Se lo toma. Le sienta regular al estómago.' },
-        { id: 'b12', grupo: 'Virus, hongos y vitaminas', nombre: 'Vitamina B12 intramuscular', min: 1, escena: 'inyeccion', normal: 'Le pones la inyección. Sin cambios.' },
+        { id: 'b12', grupo: 'Virus, hongos y vitaminas', nombre: 'Vitamina B12 en inyección', min: 1, escena: 'inyeccion', normal: 'Le pones la inyección. Sin cambios.' },
         { id: 'antiviral', grupo: 'Virus, hongos y vitaminas', nombre: 'Antiviral para el herpes', min: 1, escena: 'pastilla', normal: 'Se lo toma. Sin cambios.' },
         { id: 'antipaludico', grupo: 'Virus, hongos y vitaminas', nombre: 'Antipalúdicos', min: 2, escena: 'pastilla', normal: 'Se los toma. Sin cambios.' },
         { id: 'gotasoido', grupo: 'Virus, hongos y vitaminas', nombre: 'Gotas antibióticas para el oído', min: 1, escena: 'crema', normal: 'Se las pones. Sin cambios.' },
@@ -150,22 +150,22 @@ export const CATALOGO = {
         { id: 'calcio', equipo: 'via', grupo: 'Vía y sueros', nombre: 'Gluconato de calcio', min: 3, escena: 'gotero', normal: 'Pasa el calcio. Sin cambios.' },
         { id: 'insulinaglucosa', equipo: 'via', grupo: 'Vía y sueros', nombre: 'Insulina con glucosa', min: 5, escena: 'gotero', normal: 'Pasa la mezcla. Sin cambios.' },
 
-        { id: 'paracetamol', equipo: 'via', grupo: 'Dolor e inflamación', nombre: 'Paracetamol intravenoso', min: 2, escena: 'gotero', normal: 'Le alivia un poco.' },
-        { id: 'aine', equipo: 'via', grupo: 'Dolor e inflamación', nombre: 'Dexketoprofeno intravenoso', min: 2, escena: 'gotero', normal: 'Le alivia un poco.' },
-        { id: 'antiemetico', equipo: 'via', grupo: 'Vía y sueros', nombre: 'Antiemético intravenoso', min: 2, escena: 'inyeccion', normal: 'Sin cambios.' },
+        { id: 'paracetamol', equipo: 'via', grupo: 'Dolor e inflamación', nombre: 'Paracetamol en vena', min: 2, escena: 'gotero', normal: 'Le alivia un poco.' },
+        { id: 'aine', equipo: 'via', grupo: 'Dolor e inflamación', nombre: 'Antiinflamatorio en vena', min: 2, escena: 'gotero', normal: 'Le alivia un poco.' },
+        { id: 'antiemetico', equipo: 'via', grupo: 'Vía y sueros', nombre: 'Antiemético en vena', min: 2, escena: 'inyeccion', normal: 'Sin cambios.' },
         { id: 'naloxona', equipo: 'criticos', grupo: 'Azúcar, alergia y nervios', nombre: 'Naloxona', min: 1, escena: 'inyeccion', normal: 'No pasa nada: no había opioides que frenar.' },
-        { id: 'morfina', equipo: 'via', grupo: 'Dolor e inflamación', nombre: 'Cloruro mórfico intravenoso', min: 2, escena: 'inyeccion', normal: 'Le entra sueño.' },
-        { id: 'aas', grupo: 'Corazón y circulación', nombre: 'Ácido acetilsalicílico', min: 1, escena: 'pastilla', normal: 'Se toma la pastilla. Sin cambios.' },
+        { id: 'morfina', equipo: 'via', grupo: 'Dolor e inflamación', nombre: 'Morfina en vena', min: 2, escena: 'inyeccion', normal: 'Le entra sueño.' },
+        { id: 'aas', grupo: 'Corazón y circulación', nombre: 'Aspirina', min: 1, escena: 'pastilla', normal: 'Se toma la pastilla. Sin cambios.' },
         { id: 'nitro', equipo: 'criticos', grupo: 'Corazón y circulación', nombre: 'Nitroglicerina', min: 1, escena: 'pastilla', normal: 'Le baja algo la tensión.' },
         { id: 'heparina', equipo: 'via', grupo: 'Corazón y circulación', nombre: 'Heparina', min: 2, escena: 'inyeccion', normal: 'Queda con anticoagulación. Sin cambios.' },
-        { id: 'adrenalina', equipo: 'criticos', grupo: 'Azúcar, alergia y nervios', nombre: 'Adrenalina intramuscular', min: 1, escena: 'inyeccion', normal: 'Se le acelera el pulso. Nada más.' },
+        { id: 'adrenalina', equipo: 'criticos', grupo: 'Azúcar, alergia y nervios', nombre: 'Adrenalina en el muslo', min: 1, escena: 'inyeccion', normal: 'Se le acelera el pulso. Nada más.' },
         { id: 'insulina', equipo: 'via', grupo: 'Azúcar, alergia y nervios', nombre: 'Insulina rápida', min: 1, escena: 'inyeccion', normal: 'Le baja el azúcar sin necesidad.' },
-        { id: 'glucagon', equipo: 'criticos', grupo: 'Azúcar, alergia y nervios', nombre: 'Glucagón intramuscular', min: 1, escena: 'inyeccion', normal: 'Le sube el azúcar sin necesidad.' },
-        { id: 'betabloqueante', equipo: 'via', grupo: 'Corazón y circulación', nombre: 'Betabloqueante intravenoso', min: 3, escena: 'inyeccion', normal: 'Le baja el pulso y la tensión.' },
+        { id: 'glucagon', equipo: 'criticos', grupo: 'Azúcar, alergia y nervios', nombre: 'Glucagón en inyección', min: 1, escena: 'inyeccion', normal: 'Le sube el azúcar sin necesidad.' },
+        { id: 'betabloqueante', equipo: 'via', grupo: 'Corazón y circulación', nombre: 'Betabloqueante en vena', min: 3, escena: 'inyeccion', normal: 'Le baja el pulso y la tensión.' },
         { id: 'furosemida', equipo: 'via', grupo: 'Corazón y circulación', nombre: 'Furosemida', min: 2, escena: 'inyeccion', normal: 'Orina más. Sin otros cambios.' },
-        { id: 'antibiotico', equipo: 'via', grupo: 'Antibióticos', nombre: 'Antibiótico intravenoso', min: 3, escena: 'gotero', normal: 'Pasa la primera dosis. Sin cambios.' },
-        { id: 'corticoide', equipo: 'via', grupo: 'Dolor e inflamación', nombre: 'Corticoide intravenoso', min: 2, escena: 'inyeccion', normal: 'Sin cambios inmediatos.' },
-        { id: 'ansiolitico', grupo: 'Azúcar, alergia y nervios', nombre: 'Benzodiacepina', min: 1, escena: 'pastilla', normal: 'Se calma un poco.' },
+        { id: 'antibiotico', equipo: 'via', grupo: 'Antibióticos', nombre: 'Antibiótico en vena', min: 3, escena: 'gotero', normal: 'Pasa la primera dosis. Sin cambios.' },
+        { id: 'corticoide', equipo: 'via', grupo: 'Dolor e inflamación', nombre: 'Corticoide en vena', min: 2, escena: 'inyeccion', normal: 'Sin cambios inmediatos.' },
+        { id: 'ansiolitico', grupo: 'Azúcar, alergia y nervios', nombre: 'Diazepam', min: 1, escena: 'pastilla', normal: 'Se calma un poco.' },
         { id: 'crema', grupo: 'Dolor e inflamación', nombre: 'Crema de corticoide', min: 1, escena: 'crema', normal: 'Le extiendes la crema. Sin cambios.' },
 
         { id: 'aguja', equipo: 'criticos', grupo: 'Procedimientos', nombre: 'Descompresión torácica con aguja', min: 1, escena: 'aguja', opciones: PUNTOS_TORAX, pide: '¿Dónde pinchas?', mapa: true, normal: 'Pinchas y no sale aire.' },
@@ -174,7 +174,7 @@ export const CATALOGO = {
         { id: 'epley', grupo: 'Procedimientos', nombre: 'Maniobra de Epley', min: 5, escena: null, normal: 'Le giras la cabeza por pasos. Sigue igual.' },
         { id: 'puncion', equipo: 'via', grupo: 'Procedimientos', nombre: 'Drenar un absceso con aguja', min: 5, escena: 'hisopo', normal: 'No hay ningún absceso que drenar.' },
         { id: 'sonda', equipo: 'via', grupo: 'Procedimientos', nombre: 'Sonda vesical', min: 4, escena: 'gotero', normal: 'Sale orina clara.' },
-        { id: 'rcp', equipo: 'criticos', grupo: 'Corazón y circulación', nombre: 'Desfibrilar', min: 1, escena: 'descarga', normal: 'Le das una descarga estando consciente. Grita.' }
+        { id: 'rcp', equipo: 'criticos', grupo: 'Corazón y circulación', nombre: 'Desfibrilar (una descarga)', min: 1, escena: 'descarga', normal: 'Le das una descarga estando consciente. Grita.' }
     ],
 
     destinos: [
@@ -185,6 +185,47 @@ export const CATALOGO = {
         { id: 'hemodinamica', nombre: 'Hemodinámica (cateterismo)', escena: 'ingreso' },
         { id: 'quirofano', nombre: 'Quirófano urgente', escena: 'ingreso' }
     ]
+};
+
+/**
+ * Qué es cada cosa, para quien no se sabe el nombre. Dice lo que hace, no
+ * cuándo toca: eso está en el manual.
+ */
+export const QUE_ES = {
+    exploracion: {
+        inspeccion: 'Su color, cómo respira y cómo está', tension: 'Por si le baja al levantarse', pulmon: 'Con el fonendo', corazon: 'Con el fonendo', percusion: 'Percutir: si suena a hueco o a lleno',
+        cuello: 'Venas, ganglios y si está rígido', renal: 'Puñopercusión renal: si duele, es el riñón', neuro: 'Si está despierto, se orienta y mueve todo', posicional: 'Por si el mareo sale al moverse'
+    },
+    pruebas: {
+        cetonas: 'Suben si falta insulina o no come', ecg: 'El electro: cómo late el corazón', rx: 'Huesos y pulmones', eco: 'Líquido, órganos y venas', tc: 'Lo ve casi todo, pero irradia',
+        analitica: 'Defensas, hemoglobina, riñón y sales', troponina: 'Avisa si el corazón sufre', dimero: 'Rastro de coágulos', gasometria: 'Oxígeno, CO₂ y acidez de la sangre', mono: 'La enfermedad del beso',
+        frotis: 'Cómo son las células, una a una', hemocultivos: 'Si hay bacterias en la sangre', urocultivo: 'Qué bacteria hay en la orina', lumbar: 'El líquido que rodea el cerebro', esputo: 'Lo que echa al toser'
+    },
+    tratamientos: {
+        ibuprofeno: 'Antiinflamatorio: dolor e hinchazón', colchicina: 'Baja la inflamación de gota y corazón', antihistaminico: 'Quita el picor y las ronchas', fosfomicina: 'Antibiótico de la orina', azitromicina: 'Antibiótico sin penicilina', cefalexina: 'Antibiótico de la piel',
+        amoxicilina: 'Es de la familia de la penicilina', antibiotico: 'Por la vena: llega a todo el cuerpo', antituberculosos: 'Los antibióticos de la tuberculosis', antipaludico: 'Matan el parásito de la malaria', antifungico: 'Crema contra los hongos', antiviral: 'Aciclovir', suerooral: 'Agua con sales',
+        oxigeno: 'A tope', venturi: 'Poco y medido', salbutamol: 'Abre los bronquios', ipratropio: 'Abre los bronquios de otra forma', vni: 'Mascarilla que empuja el aire', suero: 'Líquido rápido por la vena', sangre: 'Bolsas de sangre', magnesio: 'Relaja bronquios y evita convulsiones',
+        calcio: 'Protege el corazón del potasio', insulinaglucosa: 'Baja el potasio', antiemetico: 'Para no vomitar', naloxona: 'Antídoto de la morfina y otros opioides', morfina: 'Opioide: el calmante más fuerte', aine: 'Dexketoprofeno: calmante sin opioides', aas: 'Ácido acetilsalicílico: evita coágulos',
+        nitro: 'Abre las arterias y baja la tensión', heparina: 'Anticoagulante: evita trombos', adrenalina: 'Sube la tensión y abre los bronquios', insulina: 'Baja el azúcar', glucagon: 'Sube el azúcar', betabloqueante: 'Labetalol: frena el pulso y la tensión', furosemida: 'Diurético: saca líquido orinando',
+        corticoide: 'Baja la inflamación, en horas', ansiolitico: 'Benzodiacepina: calma y da sueño', crema: 'Para el picor de la piel', aguja: 'Saca el aire atrapado entre pulmón y costillas', drenaje: 'Un tubo entre las costillas', epley: 'Recoloca los cristales del oído', puncion: 'Vaciar el pus', sonda: 'Un tubo para vaciar la vejiga',
+        b12: 'Repone la vitamina', hierro: 'Repone el hierro', rehab: 'Mover poco a poco lo que duele', retirar: 'Dejar algo que le está sentando mal'
+    }
+};
+export const queEs = (tipo, id) => QUE_ES[tipo]?.[id] || '';
+
+/** Qué hay dentro de cada grupo, para no tener que abrirlos todos. */
+const DENTRO = {
+    'Todo el cuerpo': 'inspeccion:aspecto tension:tensión piel:piel', Pecho: 'pulmon:pulmones corazon:corazón', 'Cabeza y cuello': 'garganta:garganta cuello:cuello neuro:nervios',
+    'Abdomen y espalda': 'abdomen:tripa renal:riñones', 'Brazos y piernas': 'manos:manos piernas:pies',
+    'En el momento': 'ecg:electro glucemia:azúcar estrepto:test', Imagen: 'rx:radiografía eco:ecografía tc:TC', Sangre: 'analitica:analítica troponina:troponina', 'Sangre, más a fondo': 'hemocultivos:cultivos vitaminas:hierro malaria:malaria', 'Orina y líquidos': 'orina:orina gestacion:embarazo lumbar:punción',
+    'Por boca': 'paracetamolO:paracetamol ibuprofeno:ibuprofeno hierro:hierro', Antibióticos: 'amoxicilina:amoxicilina antibiotico:en~vena', 'Azúcar, alergia y nervios': 'insulina:insulina adrenalina:adrenalina antihistaminico:picor', 'Virus, hongos y vitaminas': 'antiviral:herpes antipaludico:malaria b12:B12',
+    Cuidados: 'consejos:explicar calma:calmar tumbar:tumbar', 'Vendas y ejercicio': 'frio:frío vendaje:férula muletas:muletas', Respirar: 'oxigeno:oxígeno salbutamol:inhalados', 'Vía y sueros': 'suero:suero sangre:sangre antiemetico:vómitos',
+    'Dolor e inflamación': 'morfina:morfina paracetamol:paracetamol corticoide:corticoide crema:crema', 'Corazón y circulación': 'aas:aspirina heparina:heparina rcp:descarga', Procedimientos: 'aguja:aguja drenaje:tubos comprimir:nariz'
+};
+/** `ids`: lo que se puede hacer ahora mismo, según el material que haya. */
+export const dentroDe = (grupo, ids) => {
+    const t = (DENTRO[grupo] || '').split(' ').map((x) => x.split(':')).filter(([id]) => ids.includes(id)).slice(0, 3).map(([, n]) => n.replace('~', ' ')).join(', ');
+    return t && t[0].toUpperCase() + t.slice(1);
 };
 
 export const buscarAccion = (tipo, id) => {

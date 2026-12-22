@@ -64,9 +64,9 @@ export default {
         ibuprofeno: { texto: 'Le alivia algo, y le revuelve más el estómago.',
                       nota: { id: 'ibuprofeno', tipo: 'mal', puntos: -30, texto: 'Ibuprofeno con náuseas y sin saber la causa: tapa el síntoma y no trata nada.' } },
         ansiolitico: { vida: -12, texto: 'Se adormila. Ahora cuesta saber si empeora.',
-                       nota: { id: 'ansiolitico', tipo: 'mal', puntos: -90, texto: 'Benzodiacepina en una intoxicación que ya deprime el cerebro: la adormece y oculta los síntomas.' } },
+                       nota: { id: 'ansiolitico', tipo: 'mal', puntos: -90, texto: 'Diazepam en una intoxicación que ya deprime el cerebro: la adormece y oculta los síntomas.' } },
         morfina: { vida: -14, hechos: ['via'], texto: 'Se adormila y respira más despacio.',
-                   nota: { id: 'morfina', tipo: 'mal', puntos: -100, texto: 'Opioide en una intoxicación por monóxido: deprime la respiración, que es por donde se elimina.' } },
+                   nota: { id: 'morfina', tipo: 'mal', puntos: -100, texto: 'Morfina en una intoxicación por monóxido: deprime la respiración, que es por donde se elimina.' } },
         suero: { hechos: ['via'], texto: 'Pasa el suero. Sigue igual.' }
     },
     claves: [

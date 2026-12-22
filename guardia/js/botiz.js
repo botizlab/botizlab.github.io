@@ -15,9 +15,9 @@ const ORDEN = ['preguntas', 'exploracion', 'pruebas', 'tratamientos'];
 /** Con alguien muy grave no se empieza por la charla. */
 const ORDEN_URGENTE = ['exploracion', 'tratamientos', 'preguntas', 'pruebas'];
 
-/** Lo siguiente importante que aún no se ha hecho: { tipo, accion, opcion }, o null. */
-export function falta(e) {
-    const ids = new Set(e.caso.claves.map((c) => c.id).filter((id) => !e.notas.has(id)));
+/** Lo siguiente importante que aún no se ha hecho: { tipo, accion, opcion }, o null. `solo`: que sea esa y no otra. */
+export function falta(e, solo = null) {
+    const ids = new Set(e.caso.claves.map((c) => c.id).filter((id) => !e.notas.has(id) && (!solo || id === solo)));
     for (const tipo of e.caso.triaje === 1 ? ORDEN_URGENTE : ORDEN) for (const accion of CATALOGO[tipo]) {
         const reglas = [].concat(e.caso[tipo]?.[accion.id] || []);
         for (const r of reglas) {
@@ -34,8 +34,9 @@ export function falta(e) {
  * El siguiente paso, dicho con todas las letras: { clave, texto } y, para
  * señalarlo en pantalla, `haz` [tipo, acción, opción] o `cerrar` [qué tiene, adónde va].
  */
-export function pista(e) {
-    const f = falta(e);
+export function pista(e, solo = null) {
+    // Si esa todavía no se puede hacer, la que toque antes
+    const f = (solo && falta(e, solo)) || falta(e);
     if (!f) {
         const c = e.caso, destino = Object.keys(c.destinos).find((d) => c.destinos[d].bien);
         const dx = c.diagnosticos.find((d) => d.id === c.diagnostico).nombre, adonde = CATALOGO.destinos.find((d) => d.id === destino).nombre;

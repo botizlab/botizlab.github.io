@@ -56,7 +56,7 @@ export default caso({
         ],
         antihistaminico: segundaLinea('Antihistamínico', 'antihistaminico'),
         corticoide: segundaLinea('Corticoide', 'corticoide').map((r) => ({ ...r, hechos: ['via'] })),
-        ansiolitico: { vida: -14, texto: 'Se le cierran los ojos. La garganta, también.', nota: mal('ansiolitico', 110, 'Benzodiacepina: no es ansiedad, es que no le entra el aire.') }
+        ansiolitico: { vida: -14, texto: 'Se le cierran los ojos. La garganta, también.', nota: mal('ansiolitico', 110, 'Diazepam: no es ansiedad, es que no le entra el aire.') }
     },
     claves: [['causa', 40, 'Preguntar qué ha comido o tocado'], ['piel', 30, 'Mirar la piel'], ['pulmon', 30, 'Auscultar los pulmones'], ['adrenalina', 200, 'Adrenalina intramuscular en el muslo'], ['tumbar', 40, 'Tumbarla con las piernas en alto'], ['oxigeno', 40, 'Poner oxígeno'], ['suero', 50, 'Pasar suero deprisa']],
     diagnosticos: [['anafilaxia', 'Anafilaxia'], ['asma', 'Crisis asmática'], ['urticaria', 'Urticaria'], ['ansiedad', 'Crisis de ansiedad'], ['vasovagal', 'Síncope vasovagal'], ['escarlatina', 'Escarlatina']],

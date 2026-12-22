@@ -46,7 +46,7 @@ test('cada paciente se puede tratar con las máquinas que pide, y no viene antes
         const { e, p: nota } = jugar(c, pasos, destino, p.equipo);
         assert.equal(nota.estrellas, 3, `${c.id}: ${JSON.stringify(nota.partes)}`);
         assert.equal(nota.faltan.length, 0, `${c.id}: falta ${nota.faltan.map((f) => f.id)}`);
-        if (c.guia) assert.equal(pasoDeGuia(c.guia, e.registro, new Set(['libro', 'telefono'])), c.guia.at(-1));
+        if (c.guia) assert.equal(pasoDeGuia(c.guia, e.registro, new Set(['libreta', 'telefono'])), c.guia.at(-1));
         apuntar(p, c, 'cerrado', nota.puntos, nota.estrellas);
         assert.ok(!conGuia(p, c), 'la guía sale solo la primera vez');
     }

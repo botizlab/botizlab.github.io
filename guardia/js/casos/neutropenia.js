@@ -72,7 +72,7 @@ export default {
         ibuprofeno: { vida: -5, texto: 'Le baja la fiebre, y le sangra un poco la encía.',
                       nota: { id: 'ibuprofeno', tipo: 'mal', puntos: -70, texto: 'Ibuprofeno con las plaquetas bajas por la quimioterapia: aumenta el riesgo de sangrado.' } },
         aas: { vida: -6, texto: 'Le sangra la encía.',
-               nota: { id: 'aas', tipo: 'mal', puntos: -70, texto: 'Ácido acetilsalicílico con las plaquetas bajas: aumenta el riesgo de sangrado.' } },
+               nota: { id: 'aas', tipo: 'mal', puntos: -70, texto: 'Aspirina con las plaquetas bajas: aumenta el riesgo de sangrado.' } },
         corticoide: { vida: -6, hechos: ['via'], texto: 'Le baja la fiebre. Ahora cuesta más saber si empeora.',
                       nota: { id: 'corticoide', tipo: 'mal', puntos: -70, texto: 'Corticoide: no sube los neutrófilos y baja aún más las defensas.' } },
         suero: { hechos: ['via'], texto: 'Pasa el suero. La tensión sigue bien.' },

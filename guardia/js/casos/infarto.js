@@ -81,7 +81,7 @@ export default {
         furosemida: { vida: -8, texto: 'Orina mucho y le baja la tensión.',
                       nota: { id: 'furosemida', tipo: 'mal', puntos: -60, texto: 'Furosemida sin congestión: tenía los pulmones limpios.' } },
         ansiolitico: { texto: 'Se relaja un poco. La arteria sigue cerrada.',
-                       nota: { id: 'ansiolitico', tipo: 'mal', puntos: -40, texto: 'Benzodiacepina: no trata el infarto y hace perder tiempo.' } },
+                       nota: { id: 'ansiolitico', tipo: 'mal', puntos: -40, texto: 'Diazepam: no trata el infarto y hace perder tiempo.' } },
         suero: { hechos: ['via'], texto: 'Le coges la vía. Con la tensión así no necesita volumen.' },
         rcp: { vida: -25, texto: 'Le das una descarga estando consciente. Grita y empeora.',
                nota: { id: 'rcp', tipo: 'mal', puntos: -150, texto: 'Desfibrilar a un paciente consciente y con pulso. Basta con tener el desfibrilador al lado.' } }
@@ -90,7 +90,7 @@ export default {
         { haz: ['preguntas', 'dolor'], texto: 'Dolor en el pecho. Pregunta cómo es y adónde se va.' },
         { haz: ['pruebas', 'ecg'], texto: 'Estrenas el electro. En un dolor así, antes de diez minutos.' },
         { haz: ['preguntas', 'alergias'], texto: 'Mira ese ST: es un infarto. Antes de la aspirina, pregunta por alergias.' },
-        { haz: ['tratamientos', 'aas'], texto: 'Ácido acetilsalicílico, ya.' },
+        { haz: ['tratamientos', 'aas'], texto: 'Aspirina, ya.' },
         { haz: ['tratamientos', 'nitro'], texto: 'Tiene la tensión alta. Puedes aliviarle el dolor con nitroglicerina.' },
         { cerrar: ['iamcest', 'hemodinamica'], texto: 'No esperes la troponina. Hay que abrir esa arteria cuanto antes.' }
     ],
@@ -98,7 +98,7 @@ export default {
         { id: 'dolor', puntos: 40, texto: 'Preguntar cómo es el dolor y adónde va' },
         { id: 'ecg', puntos: 200, texto: 'Hacer un electrocardiograma en los primeros 10 minutos' },
         { id: 'alergias', puntos: 20, texto: 'Preguntar por alergias antes de la aspirina' },
-        { id: 'aas', puntos: 170, texto: 'Dar ácido acetilsalicílico cuanto antes' },
+        { id: 'aas', puntos: 170, texto: 'Dar aspirina cuanto antes' },
         { id: 'alivio', puntos: 70, texto: 'Aliviar el dolor' }
     ],
     diagnosticos: [

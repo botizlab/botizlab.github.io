@@ -16,8 +16,8 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/guardia.css?v=17" />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/guardia.css?v=18" />
   <link rel="stylesheet" href="css/escenas.css?v=9" />
 </head>
 <body>
@@ -103,7 +103,7 @@
           <div class="paciente" id="paciente"></div>
           <div class="doctora" id="doctora"></div>
           <div class="animo" id="animo"><i></i><span></span></div>
-          <button class="librito" id="librito" type="button" aria-label="Abrir el manual"></button>
+          <button class="librito libreta-mesa" id="librito" type="button"><i></i><b id="libritoCuenta"></b></button>
           <button class="librito telefono" id="telefono" type="button" aria-label="Llamar al doctor Botiz para que te ayude"></button>
           <p class="clave" id="clave" aria-hidden="true" hidden></p>
           <p class="bocadillo" id="bocadillo" role="status" aria-live="polite"></p>
@@ -116,7 +116,6 @@
           <p id="guiaTexto" role="status" aria-live="polite"></p>
           <button class="boton claro" id="guiaVale" type="button" hidden>Vale</button>
         </div>
-        <button class="tira" id="tira" type="button" hidden><i></i><span></span></button>
         <nav class="pestanas" id="pestanas" role="tablist"></nav>
         <div class="bandeja" id="bandeja" role="tabpanel"></div>
       </section>
@@ -132,6 +131,6 @@
   <dialog class="burbuja" id="burbuja" aria-label="Perfil"></dialog>
 
   <noscript>Este juego necesita JavaScript.</noscript>
-  <script type="module" src="js/app.js?v=22"></script>
+  <script type="module" src="js/app.js?v=23"></script>
 </body>
 </html>

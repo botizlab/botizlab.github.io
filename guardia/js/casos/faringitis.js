@@ -56,7 +56,8 @@ export default {
     guia: [
         { haz: ['preguntas', 'motivo'], texto: 'Tu primera paciente. Empieza por preguntarle qué le pasa.' },
         { haz: ['preguntas', 'otros'], texto: 'Fiebre sin tos hace pensar en una bacteria. Pregúntalo.' },
-        { mira: 'telefono', texto: 'Si te atascas, llama por teléfono al doctor Botiz: te dirá el siguiente paso. Baja la nota, así que guárdatelo para cuando haga falta.' },
+        { mira: 'libreta', texto: 'Mira: una misión tachada en tu libreta. Las que faltan salen con interrogantes. Tócala cuando no sepas qué hacer.' },
+        { mira: 'telefono', texto: 'Si aun así te atascas, llama por teléfono al doctor Botiz: te dirá el siguiente paso. Baja la nota, así que guárdatelo para cuando haga falta.' },
         { haz: ['exploracion', 'garganta'], texto: 'Ahora, explorar. Mírale la garganta con la linterna.' },
         { haz: ['exploracion', 'cuello'], texto: 'Hay placas. Busca ganglios en el cuello.' },
         { haz: ['pruebas', 'estrepto'], texto: 'Todo apunta al estreptococo. Confírmalo con el test rápido.' },

@@ -45,7 +45,7 @@ export default caso({
         oxigeno: { texto: 'Ya saturaba bien. No cambia nada.', nota: reg('oxigeno', 10, 'Oxígeno: con 97 % y sin ahogo, no lo necesitaba.') },
         aguja: [sano, { vida: -10, texto: 'Sale un poco de aire y mucho susto.', nota: mal('aguja', 100, 'Aguja en un neumotórax sin tensión ni ahogo: es para cuando la vida corre peligro.') }],
         drenaje: [sano, { vida: -12, texto: 'Un tubo en el pecho y varios días de ingreso, por algo que se iba a curar solo.', nota: mal('drenaje', 110, 'Drenaje en un neumotórax que casi no da síntomas: se puede observar, sea cual sea el tamaño.') }],
-        ansiolitico: { texto: 'Le entra sueño. El pinchazo sigue.', nota: mal('ansiolitico', 60, 'Benzodiacepina para un dolor que tenía explicación en la placa.') }
+        ansiolitico: { texto: 'Le entra sueño. El pinchazo sigue.', nota: mal('ansiolitico', 60, 'Diazepam para un dolor que tenía explicación en la placa.') }
     },
     claves: [['subito', 40, 'Preguntar cómo empezó'], ['ahogo', 60, 'Preguntar si le falta el aire'], ['auscultar', 50, 'Comparar los dos pulmones'], ['tension', 50, 'Descartar tensión mirando el cuello'], ['rx', 100, 'Radiografía de tórax'], ['analgesia', 40, 'Calmar el dolor'], ['consejos', 100, 'Explicar qué evitar y cuándo volver']],
     diagnosticos: [['neumotorax', 'Neumotórax sin tensión'], ['neumotorax-tension', 'Neumotórax a tensión'], ['tep', 'Embolia pulmonar'], ['pericarditis', 'Pericarditis aguda'], ['neumonia', 'Neumonía'], ['muscular', 'Dolor muscular'], ['ansiedad', 'Crisis de ansiedad']],

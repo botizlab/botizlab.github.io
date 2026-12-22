@@ -1,13 +1,15 @@
 /**
- * El manual de la esquina. En la consulta empieza por el paciente: lo que se
- * sabe de él, que se apunta solo, y qué podría ser. Debajo, y también en tu
- * sala, un buscador y los apuntes. Los datos están en manual.js.
+ * En tu sala es el manual. En la consulta es la libreta, con tres separadores:
+ * las misiones, que se tachan solas; qué puede ser, con lo que se ha apuntado;
+ * y el manual de siempre. Los datos están en manual.js, plan.js y libreta.js.
  *
  * Son tres pasos como mucho: el manual, un apartado con todo a la vista, y la
  * página. Al volver se sigue donde se estaba.
  */
 import { HALLAZGOS, NOMBRE, ENFERMEDADES, PRUEBAS, TRATAMIENTOS, CONSTANTES } from './manual.js';
-import { CATALOGO } from './catalogo.js';
+import { CATALOGO, buscarAccion, queEs } from './catalogo.js';
+import { PLAN } from './plan.js';
+import { misiones, porDonde, PESTANA } from './libreta.js';
 import { descubierto, posibles, enfermedad, nombres } from './pistas.js';
 
 const PEGA = { mucho: 'Encaja mucho', algo: 'Encaja algo', poco: 'Encaja poco', no: 'No encaja' };
@@ -22,8 +24,13 @@ const ICONOS = {
     constantes: dibujo('<path d="M3 12h4l2-6 4 12 2.500-6H21"/>')
 };
 
-/** `ui`: el, abrirHoja, hoja, historia() con todo lo hecho y partida(), la que esté en marcha. */
-export function libro({ el, abrirHoja, hoja, historia, partida }) {
+/**
+ * `ui`: el, abrirHoja, hoja, historia() con todo lo hecho, partida(), la que esté en marcha,
+ * llevar(tipo, id, opción), que deja delante del botón, puede(tipo, id), si hay material,
+ * preguntar(misión) al doctor Botiz, dibujoDe(pestaña) y elegido(), lo marcado en «Decidir».
+ */
+export function libro({ el, abrirHoja, hoja, historia, partida, llevar, puede, preguntar, dibujoDe, elegido }) {
+    let separador = 'misiones';
     const marcas = new Set();           // lo marcado a mano, sin paciente delante
     const opciones = () => ENFERMEDADES.filter((x) => x.como).map(({ id, nombre }) => ({ id, nombre }));
     let busca = '';
@@ -44,7 +51,10 @@ export function libro({ el, abrirHoja, hoja, historia, partida }) {
         pagina();
     };
     const volver = () => { camino.pop(); const { pagina, y } = camino.at(-1); pagina(); hoja.scrollTop = y; };
-    const pintar = (titulo, ...dentro) => abrirHoja(el('div', { className: 'libro' }, cabeza(titulo), ...dentro.filter(Boolean)));
+    const pintar = (titulo, ...dentro) => {
+        abrirHoja(el('div', { className: 'libro' }, cabeza(titulo), ...dentro.filter(Boolean)));
+        hoja.classList.toggle('libreta', !!partida());
+    };
     const fila = (texto, alTocar, detalle = '') => el('button', { type: 'button', className: 'accion rama', onclick: alTocar }, el('span', { textContent: texto }), detalle && el('small', { textContent: detalle }));
     const lista = (...filas) => el('div', { className: 'lista' }, ...filas);
     /** Un grupo que se despliega sin cambiar de página. */
@@ -55,13 +65,68 @@ export function libro({ el, abrirHoja, hoja, historia, partida }) {
         busca = '';
         camino = [];
         abiertos.clear();
-        ir(inicio);
+        if (donde !== 'constantes') separador = 'misiones';
+        ir(partida() ? libreta : inicio);
         if (donde === 'constantes') ir(constantes);
     }
 
-    // ─── La portada: tu paciente, buscar, o un apartado ───
+    // ─── La libreta de la consulta ───
 
-    function inicio() {
+    const SEPARADORES = [['misiones', 'Misiones'], ['sospechas', 'Qué puede ser'], ['manual', 'Manual']];
+    function libreta() {
+        const e = partida(), que = { misiones: hojaMisiones, sospechas: paciente, manual: apuntes }[separador];
+        pintar(`Libreta: ${e.caso.nombre}`,
+            el('nav', { className: 'separadores', role: 'tablist' }, ...SEPARADORES.map(([id, nombre]) =>
+                el('button', { type: 'button', role: 'tab', 'aria-selected': String(id === separador), className: `s-${id}`, textContent: nombre, onclick: () => { separador = id; libreta(); } }))),
+            ...[].concat(que(e)));
+    }
+
+    function hojaMisiones(e) {
+        const l = misiones(e), sigue = porDonde(e), hechas = l.filter((x) => x.hecha).length;
+        const capitulo = (tipo, filas, fin) => el('section', { className: 'capitulo' + (fin ? ' fin' : '') },
+            el('button', { type: 'button', className: 'cap-titulo' + (sigue.tipo === tipo ? ' sigue' : ''), onclick: () => llevar(tipo) },
+                el('i', { html: dibujoDe(tipo) }), el('span', { textContent: PESTANA[tipo] }), el('small', { textContent: 'Ir' })),
+            el('ul', { className: 'misiones' }, ...filas));
+        const fila = (x) => el('li', { className: x.hecha ? 'hecha' : x.dicha ? 'dicha' : 'secreta' },
+            x.hecha ? el('span', { className: 'mision' }, el('s', { textContent: x.texto }))
+                : el('button', { type: 'button', className: 'mision', 'aria-label': x.dicha ? x.texto : 'Misión secreta', textContent: x.dicha ? x.texto : '??????', onclick: () => (x.dicha ? llevar(...x.haz) : ir(() => secreta(x))) }));
+        const tipos = [...new Set(l.map((x) => x.tipo))], pone = elegido();
+        const decide = (listo, texto) => el('li', { className: listo ? 'hecha' : 'dicha' }, listo ? el('span', { className: 'mision' }, el('s', { textContent: texto })) : el('button', { type: 'button', className: 'mision', textContent: texto, onclick: () => llevar('cerrar') }));
+        return [
+            el('p', { className: 'sigue-por' }, el('b', { textContent: `${hechas} de ${l.length}` }), el('span', { textContent: sigue.texto })),
+            ...tipos.map((t) => { const f = l.filter((x) => x.tipo === t); return capitulo(t, f.map(fila), f.every((x) => x.hecha)); }),
+            capitulo('cerrar', [decide(!!pone.diagnostico, 'Decir qué tiene'), decide(!!pone.destino, 'Decir adónde va')], !!pone.diagnostico && !!pone.destino)
+        ];
+    }
+
+    /** Una misión tapada: dónde está y, si no sale, a quién preguntar. */
+    const secreta = (x) => pintar('Misión secreta',
+        el('p', { textContent: `Está en «${PESTANA[x.tipo]}». Se destapa sola cuando la haces.` }),
+        ['pruebas', 'tratamientos'].includes(x.tipo) && el('p', { textContent: 'Si no sabes cuál es, abre «Qué puede ser», toca la enfermedad que más encaje y mira qué se hace.' }),
+        boton(`Ir a ${PESTANA[x.tipo]}`, () => llevar(x.tipo)),
+        ['pruebas', 'tratamientos'].includes(x.tipo) && boton('Ver qué puede ser', () => { separador = 'sospechas'; volver(); }, 'claro'),
+        boton('Preguntar al doctor Botiz', () => preguntar(x.id), 'claro'));
+
+    /** Los pasos de una enfermedad, con el nombre del botón. En la consulta, cada uno lleva a él. */
+    function pasos(id) {
+        const plan = PLAN[id], e = partida();
+        if (!plan) return [];
+        const hecho = (tipo, y) => (tipo === 'destinos' ? !!e && elegido().destino === y.id : !!e?.registro.some((r) => r.tipo === tipo && r.id === y.id));
+        return [el('p', { className: 'tiempo', textContent: e ? 'Toca un paso y te lleva a su botón.' : 'Toca un paso para ver para qué sirve.' }),
+            el('ul', { className: 'misiones pasos' }, ...plan.map(({ tipo, una, cuando }) => el('li', { className: una.some((y) => hecho(tipo, y)) ? 'hecha' : 'dicha' },
+                el('div', {}, ...una.map((y, i) => {
+                    const a = buscarAccion(tipo, y.id), zona = a.opciones?.find((o) => o.id === y.opcion)?.nombre, hay = e ? puede(tipo, y.id) : tipo in TEXTOS;
+                    const nombre = zona ? `${a.nombre}: ${zona.toLowerCase()}` : a.nombre;
+                    return el('button', { type: 'button', className: 'mision', disabled: !hay, onclick: () => (e ? llevar(tipo, y.id, y.opcion) : tipo in TEXTOS && ir(() => accion(tipo, a))) },
+                        i > 0 && el('em', { textContent: 'o ' }), hecho(tipo, y) ? el('s', { textContent: nombre }) : nombre,
+                        el('small', { textContent: hay || !e ? [PESTANA[tipo], tipo === 'destinos' ? 'adónde va' : a.grupo].filter(Boolean).join(' › ') : 'Todavía no tienes el material' }));
+                }), cuando && el('small', { className: 'cuando-paso', textContent: cuando[0].toUpperCase() + cuando.slice(1) + '.' })))))];
+    }
+
+    // ─── El manual: buscar, o un apartado ───
+
+    const inicio = () => { pintar('Manual', ...apuntes()); };
+    function apuntes() {
         const e = partida();
         const APARTADOS = [
             !e && ['sintomas', '¿Qué puede ser?', 'Marca síntomas y te digo qué encaja', sintomas],
@@ -78,8 +143,8 @@ export function libro({ el, abrirHoja, hoja, historia, partida }) {
             apartados.hidden = !!hay;
             salen.replaceChildren(...(hay ? [hay.length ? lista(...hay) : el('p', { className: 'resultado', textContent: 'No sale nada con eso. Prueba con una palabra más corta.' })] : []));
         };
-        pintar('Manual', ...(e ? [paciente(e), el('h4', { textContent: 'Buscar en tus apuntes' })] : []), campo, salen, apartados);
         mirar();
+        return [campo, salen, apartados];
     }
 
     /** Lo que se sabe de quien está en la camilla, apuntado solo. */
@@ -88,9 +153,9 @@ export function libro({ el, abrirHoja, hoja, historia, partida }) {
         const encajan = l.filter((x) => x.pega !== 'no').slice(0, 3);
         return el('section', { className: 'tu-paciente' },
             el('h4', { textContent: `Lo que sabes de ${e.caso.nombre}` }),
-            s.length ? fichas(s) : el('p', { textContent: 'Todavía nada. Pregunta, explora o pide una prueba: se apunta solo, y aquí verás qué puede ser.' }),
-            ...(encajan.length ? [el('h4', { textContent: 'Qué puede ser' }), el('p', { className: 'tiempo', textContent: 'De más a menos probable. Toca una para leer cómo es y qué se hace.' }), el('div', { className: 'posibles' }, ...encajan.map(encaja))] : []),
-            duda.length > 0 && el('div', { className: 'duda' }, el('b', { textContent: 'Para salir de dudas, mira si tiene:' }), fichas(duda)),
+            s.length ? fichas(s) : el('p', { textContent: 'Todavía nada. Pregunta, explora o pide una prueba: se apunta solo.' }),
+            ...(!e.registro.length || !encajan.length ? [el('h4', { textContent: 'Qué puede ser' }), el('div', { className: 'posibles' }, ...['', '', ''].map(() => el('div', { className: 'posible tapado' }, el('b', { textContent: '??????' })))), el('p', { className: 'tiempo', textContent: 'Se destapan en cuanto sepas algo de lo que le pasa.' })] : [el('h4', { textContent: 'Qué puede ser' }), el('p', { className: 'tiempo', textContent: 'Toca una para ver cómo es y qué hay que hacer.' }), el('div', { className: 'posibles' }, ...encajan.map(encaja))]),
+            e.registro.length > 0 && duda.length > 0 && el('div', { className: 'duda' }, el('b', { textContent: 'Para salir de dudas, mira si tiene:' }), fichas(duda)),
             e.registro.length > 0 && boton('Ver todo lo que has hecho', historia, 'claro'));
     }
 
@@ -99,7 +164,7 @@ export function libro({ el, abrirHoja, hoja, historia, partida }) {
         const t = llano(texto.trim());
         if (t.length < 2) return null;
         const nota = (nombre, resto = '') => { const n = llano(nombre); return n.startsWith(t) ? 4 : n.includes(` ${t}`) ? 3 : n.includes(t) ? 2 : llano(resto).includes(t) ? 1 : 0; };
-        const de = (tipo, clase) => CATALOGO[tipo].map((a) => [nota(a.nombre), a.nombre, clase, () => accion(tipo, a)]);
+        const de = (tipo, clase) => CATALOGO[tipo].map((a) => [nota(a.nombre, queEs(tipo, a.id)), a.nombre, clase, () => accion(tipo, a)]);
         return [
             ...ENFERMEDADES.filter((x) => x.como).map((x) => [nota(x.nombre, x.como), x.nombre, 'Enfermedad', () => pagina(x.id)]),
             ...HALLAZGOS.flatMap((g) => g.lista).map((h) => [nota(h.nombre), h.nombre, 'Síntoma o dato', () => dato(h)]),
@@ -121,6 +186,7 @@ export function libro({ el, abrirHoja, hoja, historia, partida }) {
         pintar(nombre || x.nombre,
             ...trozo('Cómo suele ser', x.como),
             ...trozo('Qué se hace', x.hacer),
+            ...pasos(x.id),
             x.ojo && el('p', { className: 'ojo' }, el('b', { textContent: 'Ojo. ' }), x.ojo),
             ...lo('Suele tener', x.si, 'si'), ...lo('Si tiene esto, piensa en otra cosa', x.no, 'no'),
             el('a', { className: 'enlace', href: buscarEnMSD(x.nombre), target: '_blank', rel: 'noopener', textContent: 'Leer más en el Manual MSD' }));
@@ -166,7 +232,10 @@ export function libro({ el, abrirHoja, hoja, historia, partida }) {
         ...[...new Set(CATALOGO[tipo].map((a) => a.grupo))].map((g) => grupo(g, lista(...CATALOGO[tipo].filter((a) => a.grupo === g).map((a) => fila(a.nombre, () => ir(() => accion(tipo, a))))))));
     function accion(tipo, a) {
         const [cuando, ojo] = TEXTOS[tipo][a.id];
-        pintar(a.nombre, el('h4', { textContent: tipo === 'pruebas' ? 'Cuándo se pide' : 'Cuándo se da' }), el('p', { textContent: cuando }), ojo && el('p', { className: 'ojo' }, el('b', { textContent: 'Ojo. ' }), ojo));
+        const e = partida(), es = queEs(tipo, a.id);
+        pintar(a.nombre, es && el('p', { textContent: `${es}.` }), el('h4', { textContent: tipo === 'pruebas' ? 'Cuándo se pide' : 'Cuándo se da' }), el('p', { textContent: cuando }), ojo && el('p', { className: 'ojo' }, el('b', { textContent: 'Ojo. ' }), ojo),
+            el('h4', { textContent: 'Dónde está' }), el('p', { textContent: `En «${PESTANA[tipo]}», en «${a.grupo}».${e && !puede(tipo, a.id) ? ' Todavía no tienes el material.' : ''}` }),
+            e && puede(tipo, a.id) && boton('Llévame', () => llevar(tipo, a.id)));
     }
     const constantes = () => pintar('Constantes',
         el('p', { textContent: 'Lo normal en alguien adulto y en reposo.' }),
@@ -186,13 +255,5 @@ export function libro({ el, abrirHoja, hoja, historia, partida }) {
         return [...new Set(dos.flatMap((x) => Object.keys(x.si)))].filter((h) => !s.includes(h) && peso(h) >= 3).sort((a, b) => peso(b) - peso(a)).slice(0, 4);
     }
 
-    /** Lo que se lee en la franja de encima de las pestañas. */
-    function resumen() {
-        const e = partida();
-        if (!e) return null;
-        const l = posibles(descubierto(e), e.caso.diagnosticos).filter((x) => x.pega === 'mucho' || x.pega === 'algo').slice(0, 2);
-        return e.registro.length && l.length ? `Podría ser: ${l.map((x) => x.nombre.toLowerCase()).join(' o ')}.` : 'Toca para ver lo que sabes y qué puede ser.';
-    }
-
-    return { abrir, resumen };
+    return { abrir };
 }

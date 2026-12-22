@@ -66,7 +66,7 @@ export default caso({
         morfina: { vida: -6, hechos: ['via'], texto: 'Se calma, y respira más despacio.', nota: mal('morfina', 50, 'Morfina de rutina en la insuficiencia cardíaca aguda: ya no se recomienda.') },
         betabloqueante: { vida: -16, hechos: ['via'], texto: 'Le frenas un corazón que ya no podía.', nota: mal('betabloqueante', 110, 'Betabloqueante en plena descompensación: quita fuerza al corazón justo cuando le falta.') },
         antibiotico: { hechos: ['via'], texto: 'No cambia nada: no hay infección.', nota: mal('antibiotico', 50, 'Antibiótico: ni fiebre ni foco. Los crepitantes en los dos lados son agua.') },
-        ansiolitico: { vida: -10, texto: 'Se adormila, y respira peor.', nota: mal('ansiolitico', 80, 'Benzodiacepina en alguien que se ahoga: no es ansiedad.') }
+        ansiolitico: { vida: -10, texto: 'Se adormila, y respira peor.', nota: mal('ansiolitico', 80, 'Diazepam en alguien que se ahoga: no es ansiedad.') }
     },
     claves: [['tumbada', 50, 'Preguntar cómo duerme y por las piernas'], ['antecedentes', 40, 'Preguntar por el corazón y la medicación'], ['auscultar', 60, 'Auscultar los pulmones'], ['oxigeno', 70, 'Poner oxígeno, sentada'], ['furosemida', 120, 'Furosemida intravenosa'], ['nitro', 60, 'Nitroglicerina, con la tensión alta'], ['ecg', 50, 'Electrocardiograma, por si hay un infarto detrás'], ['rx', 40, 'Radiografía de tórax']],
     diagnosticos: [['eap', 'Edema agudo de pulmón'], ['neumonia', 'Neumonía'], ['epoc', 'Exacerbación de EPOC'], ['tep', 'Embolia pulmonar'], ['asma', 'Crisis asmática'], ['ansiedad', 'Crisis de ansiedad']],

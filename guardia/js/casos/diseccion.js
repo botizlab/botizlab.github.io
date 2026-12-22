@@ -49,7 +49,7 @@ export default caso({
         ],
         morfina: { vida: 5, hechos: ['analgesia', 'via'], texto: 'El dolor afloja, y con él la tensión.', nota: bien('analgesia') },
         paracetamol: { hechos: ['via'], texto: 'No le hace ni cosquillas.' },
-        aas: { vida: -14, texto: 'Se la toma. Ahora sangrará más.', nota: mal('aas', 120, 'Ácido acetilsalicílico sin descartar la disección: los brazos no tenían la misma tensión.') },
+        aas: { vida: -14, texto: 'Se la toma. Ahora sangrará más.', nota: mal('aas', 120, 'Aspirina sin descartar la disección: los brazos no tenían la misma tensión.') },
         heparina: { vida: -26, hechos: ['via'], texto: 'Se marea y se pone blanco. El desgarro sangra.', nota: mal('heparina', 170, 'Heparina en una disección de aorta: puede ser mortal. El dolor desgarrador y los pulsos distintos eran el aviso.') },
         nitro: [
             { si: 'labetalol', texto: 'Ahora sí, si la tensión sigue alta. Primero había que frenar el pulso.' },

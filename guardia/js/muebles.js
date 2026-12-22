@@ -47,6 +47,20 @@ export const manual = () => svg('0 0 116 96', `${sombra(60, 88, 52)}<path d="M18
   ${bulto('M22 8H98C104 8 108 12 108 18V62H26C20 62 14 66 14 74V18C14 12 16 8 22 8Z', '#2287b5', 'vol-ropa')}<path d="M14 74C14 66 20 62 26 62H108" fill="none" stroke="#14658a" stroke-width="3"/><path d="M24 8V62" stroke="#14658a" stroke-width="3"/>
   <circle cx="66" cy="31" r="16" fill="#fff"/><path d="M66 22V40M57 31H75" stroke="#dc3a40" stroke-width="7" stroke-linecap="round"/><rect x="44" y="51" width="44" height="5" rx="2.500" fill="#fff" opacity=".75"/><path d="M88 60V82L94 77L100 82V60Z" fill="#ffc233"/>`);
 
+/** Tu libreta de la consulta, de espiral y con su lápiz. Los renglones se van tachando según lo que lleves. */
+export function libreta(hechas = 0, total = 4) {
+    const n = Math.min(Math.max(total, 1), 5), listas = total ? Math.floor(hechas / total * n) : 0;
+    const renglon = (i) => {
+        const y = 33 + i * (52 / n), h = i < listas;
+        return `<rect x="24" y="${y - 5}" width="9" height="9" rx="2" fill="#fff" stroke="#34444e" stroke-width="2"/>${h ? `<path d="M25 ${y}l3 4 7-9" fill="none" stroke="#1f9d55" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><path d="M39 ${y}H${70 - i % 2 * 8}" stroke="#93a3ab" stroke-width="4" stroke-linecap="round"/><path d="M37 ${y + 1}L${73 - i % 2 * 8} ${y - 1}" stroke="#dc3a40" stroke-width="2" stroke-linecap="round"/>`
+            : `<text x="38" y="${y + 5}" font-size="13" font-weight="800" fill="#34444e" letter-spacing="1">????</text>`}`;
+    };
+    return svg('0 0 100 104', `${sombra(50, 98, 40, 6)}<g transform="rotate(-4 50 54)"><rect x="16" y="14" width="68" height="82" rx="7" fill="#c98a2b"/>${bulto('M14 12H82C85 12 87 14 87 17V88C87 91 85 93 82 93H14C11 93 9 91 9 88V17C9 14 11 12 14 12Z', '#fffbe8', 'vol-ropa')}<path d="M19 22V93" stroke="#f0a3a6" stroke-width="2"/>
+      ${Array.from({ length: n }, (_, i) => renglon(i)).join('')}
+      <g fill="none" stroke="#5c6f7a" stroke-width="3.500" stroke-linecap="round">${[20, 32, 44, 56, 68, 79].map((x) => `<path d="M${x} 18C${x - 6} 14 ${x - 4} 4 ${x + 1} 5S${x + 5} 12 ${x + 2} 16"/>`).join('')}</g></g>
+      <g transform="translate(84 40) rotate(16)">${caja(-5, 0, 10, 42, 2, '#ffc233')}<path d="M-5 42H5L0 54Z" fill="#f3d3ae" ${tr(2)}/><path d="M-1.800 49.500H1.800L0 54Z" fill="#34444e"/><rect x="-5" y="-7" width="10" height="9" rx="3" fill="#f58a96" ${tr(2)}/></g>`);
+}
+
 /** Lo de ver pacientes y comprar: 'movil' o 'pc'. */
 export const pantalla = (con) => (con === 'movil'
     ? svg('0 0 100 120', `${sombra(50, 112, 42)}${bulto('M20 112L30 88H70L80 112Z', '#b7c8d2', 'vol-ropa')}${caja(22, 4, 56, 94, 12, '#f7fbfd')}<rect x="28" y="14" width="44" height="74" rx="6" fill="#14384c"/><path d="M44 9H56" stroke="#9fb2bd" stroke-width="3" stroke-linecap="round"/>${pulso('M30 36H39l4 -11l6 22l6 -15h4l3 4H70')}<g><rect x="33" y="58" width="15" height="15" rx="4" fill="#2fb9e6"/><rect x="52" y="58" width="15" height="15" rx="4" fill="#ffc233"/></g>`)

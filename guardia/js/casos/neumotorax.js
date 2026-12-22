@@ -191,11 +191,11 @@ export default {
         ],
         ansiolitico: [
             { si: tenso, vida: -15, texto: 'Respira peor y más superficial.',
-              nota: { id: 'ansiolitico', tipo: 'mal', puntos: -100, texto: 'Benzodiacepina: no era ansiedad, era falta de oxígeno. Le has frenado la respiración.' } }
+              nota: { id: 'ansiolitico', tipo: 'mal', puntos: -100, texto: 'Diazepam: no era ansiedad, era falta de oxígeno. Le has frenado la respiración.' } }
         ],
         morfina: [
             { si: tenso, vida: -12, texto: 'Se adormila y la tensión baja.',
-              nota: { id: 'morfina', tipo: 'mal', puntos: -70, texto: 'Opioide antes de descomprimir: deprime la respiración y baja la tensión.' } },
+              nota: { id: 'morfina', tipo: 'mal', puntos: -70, texto: 'Morfina antes de descomprimir: deprime la respiración y baja la tensión.' } },
             { texto: 'Le alivia el dolor del tubo.', nota: { id: 'analgesia', tipo: 'bien' } }
         ],
         paracetamol: [
@@ -217,7 +217,7 @@ export default {
         { haz: ['tratamientos', 'aguja', 'd2'], texto: 'Saca el aire con la aguja, en el lado que no suena: el derecho.' },
         { haz: ['tratamientos', 'drenaje', 'd5'], texto: 'La aguja solo gana tiempo. Coloca el tubo de drenaje.' },
         { haz: ['pruebas', 'rx', 'torax'], texto: 'Ahora sí: radiografía para ver si el tubo está bien puesto.' },
-        { haz: ['tratamientos', 'paracetamol'], texto: 'El tubo duele. Ponle un analgésico.' },
+        { haz: ['tratamientos', 'paracetamol'], texto: 'El tubo duele. Ponle morfina o paracetamol en vena.' },
         { cerrar: ['neumotorax-tension', 'planta'], texto: 'Está estable. Decide qué tiene y dónde ingresa.' }
     ],
 

@@ -57,7 +57,7 @@ const paqueteDe = (id) => `guardia.paquete.${id}`;
 const texto = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x));
 
 /** El módulo de cuentas de la web. Trae el SDK, así que solo si hace falta. */
-const web = () => import('../../js/cuenta.js?v=24');
+const web = () => import('../../js/cuenta.js?v=25');
 
 // ═══════════════════ Abrir y cerrar ═══════════════════
 
@@ -143,12 +143,17 @@ export async function entrarConGoogle() {
     await (await web()).entrarConGoogle(location.origin + location.pathname);
 }
 
-/** Devuelve true si antes hay que confirmar el correo. */
-export async function registrar(usuario, correo, contrasena) {
-    const r = await (await web()).registrar(correo, contrasena, null, usuario, location.origin + location.pathname);
-    if (r.hayQueConfirmar) return true;
-    await conectar(r.sesion);
-    return false;
+const NO_SE_PUEDE = {
+    cogido: 'Ese usuario ya está cogido. Prueba con otro.',
+    usuario: 'El usuario lleva entre 3 y 24 letras, números, puntos o guiones bajos.',
+    clave: 'La contraseña tiene que tener entre 6 y 72 caracteres.',
+    espera: 'Se han creado muchas cuentas seguidas. Espera 15 minutos.'
+};
+/** Una cuenta nueva sin correo, y dentro. */
+export async function registrar(usuario, contrasena) {
+    const r = await (await web()).llamar('guardia_registrar', { p_usuario: usuario, p_clave: contrasena });
+    if (!r?.hecho) throw new Error(NO_SE_PUEDE[r?.error] || 'No se ha podido completar. Inténtalo de nuevo.');
+    await entrar(usuario, contrasena);
 }
 
 export async function salir() {

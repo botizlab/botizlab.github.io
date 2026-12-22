@@ -87,6 +87,51 @@ BEGIN
 END;
 $$;
 
+-- ─── Crear una cuenta sin correo ────────────────────────────────────────────
+-- Solo usuario y contraseña. Supabase exige un correo por cuenta, así que se le
+-- pone uno inventado: .example no existe ni puede existir, y nunca sale nada
+-- hacia ahí. El perfil lo crea handle_new_user, como en cualquier registro.
+CREATE OR REPLACE FUNCTION public.guardia_registrar(p_usuario TEXT, p_clave TEXT)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_usuario TEXT := lower(ltrim(trim(coalesce(p_usuario, '')), '@'));
+  v_cabeceras JSONB := coalesce(nullif(current_setting('request.headers', true), ''), '{}')::jsonb;
+  v_origen  TEXT := 'alta:' || md5(coalesce(v_cabeceras->>'cf-connecting-ip', split_part(v_cabeceras->>'x-forwarded-for', ',', 1), ''));
+  v_id      UUID := gen_random_uuid();
+  v_correo  TEXT := 'u-' || replace(v_id::text, '-', '') || '@guardia.example';
+BEGIN
+  IF v_usuario !~ '^[a-z0-9_.]{3,24}$' THEN RETURN '{"error": "usuario"}'::jsonb; END IF;
+  -- bcrypt no mira más allá de 72 bytes
+  IF length(coalesce(p_clave, '')) < 6 OR octet_length(p_clave) > 72 THEN RETURN '{"error": "clave"}'::jsonb; END IF;
+
+  -- De una en una, para que nadie cree cuentas a miles
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('guardia:altas'));
+  DELETE FROM public.guardia_intentos WHERE cuando < now() - interval '15 minutes';
+  IF (SELECT count(*) FROM public.guardia_intentos WHERE usuario = v_origen) >= 8
+    OR (SELECT count(*) FROM public.guardia_intentos WHERE usuario LIKE 'alta:%') >= 80 THEN
+    RETURN '{"error": "espera"}'::jsonb;
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.profiles WHERE lower(username) = v_usuario) THEN RETURN '{"error": "cogido"}'::jsonb; END IF;
+
+  INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+    confirmation_token, recovery_token, email_change_token_new, email_change,
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+  VALUES ('00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated', v_correo,
+    extensions.crypt(p_clave, extensions.gen_salt('bf', 10)), now(), '', '', '', '',
+    '{"provider": "email", "providers": ["email"]}', jsonb_build_object('username', v_usuario), now(), now());
+  INSERT INTO auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+  VALUES (v_id::text, v_id, jsonb_build_object('sub', v_id, 'email', v_correo, 'email_verified', true, 'phone_verified', false), 'email', now(), now(), now());
+  INSERT INTO public.guardia_intentos (usuario) VALUES (v_origen);
+  RETURN '{"hecho": true}'::jsonb;
+EXCEPTION WHEN unique_violation THEN
+  RETURN '{"error": "cogido"}'::jsonb;      -- alguien lo ha cogido en ese mismo instante
+END;
+$$;
+
 -- ─── Compañeras y amistades ─────────────────────────────────────────────────
 -- Las compañeras son las del mismo grupo, menos las ocultas. Las amistades se
 -- piden con el usuario y no valen hasta que la otra persona acepta.
@@ -421,11 +466,11 @@ $$;
 REVOKE ALL ON FUNCTION
   public.guardia_apoya(UUID), public.guardia_apuntar_apoyo(TEXT, UUID, INT), public.guardia_numero(JSONB, INT), public.guardia_ficha(UUID),
   public.guardia_nombre(UUID), public.guardia_conocidas(UUID), public.guardia_puede_escribir(UUID, UUID),
-  public.guardia_correo(TEXT, TEXT), public.guardia_ranking(INT), public.guardia_cargar(), public.guardia_guardar(JSONB),
+  public.guardia_correo(TEXT, TEXT), public.guardia_registrar(TEXT, TEXT), public.guardia_ranking(INT), public.guardia_cargar(), public.guardia_guardar(JSONB),
   public.guardia_companeras(), public.guardia_pedir_amistad(TEXT), public.guardia_responder_amistad(UUID, BOOLEAN),
   public.guardia_buzon(), public.guardia_escribir(UUID, TEXT), public.guardia_leer_carta(BIGINT)
 FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.guardia_correo(TEXT, TEXT), public.guardia_ranking(INT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.guardia_correo(TEXT, TEXT), public.guardia_registrar(TEXT, TEXT), public.guardia_ranking(INT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION
   public.guardia_cargar(), public.guardia_guardar(JSONB),
   public.guardia_companeras(), public.guardia_pedir_amistad(TEXT), public.guardia_responder_amistad(UUID, BOOLEAN),

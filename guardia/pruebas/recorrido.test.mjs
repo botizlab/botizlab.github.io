@@ -100,18 +100,45 @@ test('barajado o no, el caso guiado va antes que los que se le parecen, y los di
     }
 });
 
-test('quien no salió bien vuelve después de ver a otros tres', () => {
+test('quien no salió bien no vuelve mientras quede alguien nuevo', () => {
     const p = { ...progresoNuevo(), equipo: Object.keys(EQUIPO) };
     apuntar(p, CASOS[0], 'relevo', 0, 0);
     const vistos = [];
-    for (let i = 0; i < 4; i++) { const c = siguiente(p, CASOS); vistos.push(c.id); apuntar(p, c, 'cerrado', 900, 3); }
-    assert.deepEqual(vistos, [CASOS[1], CASOS[2], CASOS[3], CASOS[0]].map((c) => c.id));
-    const rep = p.reputacion;
-    const c = siguiente(p, CASOS);
-    apuntar(p, c, 'saltado', 0, 0);
-    assert.equal(p.reputacion, rep - 50);
-    assert.equal(p.racha, 0);
-    assert.notEqual(siguiente(p, CASOS).id, c.id);
+    for (let i = 0; i < CASOS.length; i++) {
+        if (i === 4) {
+            const rep = p.reputacion, c = siguiente(p, CASOS);
+            apuntar(p, c, 'saltado', 0, 0);
+            assert.equal(p.reputacion, rep - 50);
+            assert.equal(p.racha, 0);
+            vistos.push(c.id);
+            continue;
+        }
+        const c = siguiente(p, CASOS); vistos.push(c.id); apuntar(p, c, 'cerrado', 900, 3);
+    }
+    assert.deepEqual(vistos, [...CASOS.slice(1), CASOS[0]].map((c) => c.id));
+    assert.equal(siguiente(p, CASOS).id, CASOS[5].id, 'el saltado es el único que falta');
+});
+
+test('los suyos salen todos primero, intercalados y sin repetir a nadie, se falle a quien se falle', () => {
+    const propios = [...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `p${n}`, ultimo: n === 3, propio: true, estrena: ['tc'] })), ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `v${n}`, vuelve: `p${n}`, propio: true, estrena: ['ecg'] }))];
+    for (const modo of ['', 'sencillo', 'avanzado']) for (let vez = 0; vez < 20; vez++) {
+        const p = { ...progresoNuevo(), modo }, vistos = [];
+        for (let i = 0; i < 25; i++) {
+            const c = siguiente(p, CASOS, propios);
+            vistos.push(c.id);
+            const fin = ['cerrado', 'cerrado', 'saltado', 'relevo', 'enfado'][(i * 7 + vez) % 5];
+            apuntar(p, c, fin, 900, fin === 'cerrado' ? 3 : 0);
+        }
+        const salen = vistos.join();
+        assert.equal(new Set(vistos).size, 25, salen);
+        vistos.forEach((id, i) => assert.equal(/^[pv]\d$/.test(id), i % 2 === 1, salen));
+        assert.ok(vistos.slice(0, 13).filter((id) => /^p/.test(id)).length === 6 && vistos[11] === 'p3', salen);
+    }
+    // Quien ya llevaba muchos de los demás también empieza a alternar
+    const q = progresoNuevo();
+    for (const c of CASOS.filter((x) => !necesita(x).length).slice(0, 9)) apuntar(q, c, 'cerrado', 900, 3);
+    const l = Array.from({ length: 6 }, () => { const c = siguiente(q, CASOS, propios); apuntar(q, c, 'cerrado', 900, 3); return !!c.propio; });
+    assert.deepEqual(l, [true, false, true, false, true, false]);
 });
 
 test('la jornada cuenta los de hoy y los días seguidos', () => {
@@ -191,7 +218,7 @@ test('reiniciar borra el progreso, y otra copia vieja no lo resucita', () => {
     assert.ok(reiniciado(cero, 50).reinicio > cero.reinicio, 'un reloj atrasado no lo estropea');
 });
 
-test('el que va último cierra los suyos, y quien vuelve lo hace después y solo si se curó', () => {
+test('el que va último cierra los suyos, y quien vuelve lo hace después de conocer a todos', () => {
     const propios = [...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `p${n}`, ultimo: n === 3, propio: true })), ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `v${n}`, vuelve: `p${n}`, estrena: ['ecg'] }))];
     for (let i = 0; i < 40; i++) {
         const ids = cola(progresoNuevo(), CASOS, propios).map((c) => c.id);
@@ -200,17 +227,17 @@ test('el que va último cierra los suyos, y quien vuelve lo hace después y solo
         assert.equal(ids.length, CASOS.length + 12);
         for (let k = 1; k <= 6; k++) assert.ok(ids.indexOf(`v${k}`) > ids.indexOf('p3'));
     }
-    // Entera, fallando a uno a propósito: su regreso espera
+    // Entera, fallando a uno a propósito: ese caso se queda para el final
     const p = { ...progresoNuevo(), equipo: Object.keys(EQUIPO) }, vistos = [];
     for (let i = 0; i < CASOS.length + 13; i++) {
         const c = siguiente(p, CASOS, propios);
-        if (c.vuelve) assert.ok(p.resueltos.includes(c.vuelve), `${c.id} llega antes de curarse`);
+        if (c.vuelve) assert.ok(propios.slice(0, 6).every((x) => vistos.includes(x.id)), `${c.id} llega antes que otro amigo`);
         const falla = c.id === 'p1' && !vistos.includes('p1');
         vistos.push(c.id);
         apuntar(p, c, 'cerrado', falla ? 100 : 900, falla ? 0 : 3);
     }
     assert.equal(p.resueltos.length, CASOS.length + 12);
-    assert.ok(vistos.lastIndexOf('p1') < vistos.indexOf('v1'));
+    assert.equal(vistos.lastIndexOf('p1'), vistos.length - 1);
     // Sin aparatos para casi nadie, el último sigue esperando a los demás
     const q = progresoNuevo();
     for (let i = 0; i < 8; i++) {

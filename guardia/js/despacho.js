@@ -147,7 +147,7 @@ export function despacho({ el, abrirHoja, hoja, progreso, casos, proximo, atende
                 el('div', {}, el('dt', { textContent: 'Nota media' }), el('dd', { textContent: m === null ? '—' : sobreDiez(m) })),
                 el('div', {}, el('dt', { textContent: 'Mejor racha' }), el('dd', { textContent: progreso.mejorRacha }))),
             el('h4', { textContent: 'En la sala de espera' }), ...puerta(),
-            ...(pen.filter((c) => c !== prox).length ? [el('h4', { textContent: 'Volverán' }), el('div', { className: 'lista' }, ...pen.filter((c) => c !== prox).map(linea))] : []),
+            ...(pen.filter((c) => c !== prox).length ? [el('h4', { textContent: 'No salieron bien' }), el('div', { className: 'lista' }, ...pen.filter((c) => c !== prox).map(linea))] : []),
             ...(curados.length ? [el('h4', { textContent: 'Curados' }), lista(curados, linea)] : [el('p', { className: 'resultado', textContent: 'Aquí irá quedando cada paciente, con su nota y lo que tenía.' })])
         ];
     }

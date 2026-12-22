@@ -1,10 +1,10 @@
 /**
- * El manual de la esquina, para buscar y consultar, y la libreta, que apunta
- * sola lo que se descubre del paciente y dice qué podría ser. Los datos están
- * en manual.js.
+ * El manual de la esquina. En la consulta empieza por el paciente: lo que se
+ * sabe de él, que se apunta solo, y qué podría ser. Debajo, y también en tu
+ * sala, un buscador y los apuntes. Los datos están en manual.js.
  *
- * El manual enseña una cosa cada vez: un buscador, cinco apartados, una lista
- * y, al final, la página. Siempre se puede volver al paso de antes.
+ * Son tres pasos como mucho: el manual, un apartado con todo a la vista, y la
+ * página. Al volver se sigue donde se estaba.
  */
 import { HALLAZGOS, NOMBRE, ENFERMEDADES, PRUEBAS, TRATAMIENTOS, CONSTANTES } from './manual.js';
 import { CATALOGO } from './catalogo.js';
@@ -24,41 +24,53 @@ const ICONOS = {
 
 /** `ui`: el, abrirHoja, hoja, historia() con todo lo hecho y partida(), la que esté en marcha. */
 export function libro({ el, abrirHoja, hoja, historia, partida }) {
-    const sueltas = new Set();          // lo marcado a mano sin paciente delante
-    const marcas = () => { const e = partida(); return e ? (e.marcas ??= new Set()) : sueltas; };
+    const marcas = new Set();           // lo marcado a mano, sin paciente delante
     const opciones = () => ENFERMEDADES.filter((x) => x.como).map(({ id, nombre }) => ({ id, nombre }));
-    let nota = '';                      // lo que dice Ñeki la primera vez
     let busca = '';
-    let camino = [];                    // las páginas por las que se ha pasado, para volver
+    let camino = [];                    // las páginas por las que se ha pasado, y por dónde iba cada una
+    const abiertos = new Set();         // los grupos desplegados
 
     const boton = (texto, onclick, clase = '') => el('button', { type: 'button', className: `boton ${clase}`, textContent: texto, onclick });
     const ficha = (h) => el('span', { className: 'ficha', textContent: NOMBRE[h] });
+    const fichas = (l) => el('div', { className: 'fichas' }, ...l.map(ficha));
     const cabeza = (titulo) => el('header', {},
         camino.length > 1 && el('button', { type: 'button', className: 'cerrar-libro atras', 'aria-label': 'Volver', html: dibujo('<path d="M15 5l-7 7 7 7"/>'), onclick: volver }),
         el('h3', { textContent: titulo }),
         el('button', { type: 'button', className: 'cerrar-libro', 'aria-label': 'Cerrar', textContent: '✕', onclick: () => hoja.close() }));
 
-    const ir = (pagina) => { camino.push(pagina); pagina(); };
-    const volver = () => { camino.pop(); camino.at(-1)(); };
+    const ir = (pagina) => {
+        if (camino.length) camino.at(-1).y = hoja.scrollTop;
+        camino.push({ pagina, y: 0 });
+        pagina();
+    };
+    const volver = () => { camino.pop(); const { pagina, y } = camino.at(-1); pagina(); hoja.scrollTop = y; };
     const pintar = (titulo, ...dentro) => abrirHoja(el('div', { className: 'libro' }, cabeza(titulo), ...dentro.filter(Boolean)));
     const fila = (texto, alTocar, detalle = '') => el('button', { type: 'button', className: 'accion rama', onclick: alTocar }, el('span', { textContent: texto }), detalle && el('small', { textContent: detalle }));
     const lista = (...filas) => el('div', { className: 'lista' }, ...filas);
+    /** Un grupo que se despliega sin cambiar de página. */
+    const grupo = (nombre, dentro, cuantos = 0) => el('details', { className: 'grupo', open: abiertos.has(nombre), ontoggle: (ev) => abiertos[ev.currentTarget.open ? 'add' : 'delete'](nombre) },
+        el('summary', {}, el('span', { textContent: nombre }), el('b', { textContent: cuantos || '', hidden: !cuantos })), dentro);
 
-    function abrir(donde, explica = '') {
-        nota = explica;
+    function abrir(donde) {
         busca = '';
         camino = [];
+        abiertos.clear();
         ir(inicio);
         if (donde === 'constantes') ir(constantes);
     }
 
-    // ─── La portada: buscar, o elegir apartado ───
+    // ─── La portada: tu paciente, buscar, o un apartado ───
 
     function inicio() {
-        const APARTADOS = [['sintomas', '¿Qué puede ser?', sintomas], ['enfermedades', 'Enfermedades', zonas], ['pruebas', 'Pruebas', () => grupos('pruebas', 'Pruebas')],
-            ['tratamientos', 'Tratamientos', () => grupos('tratamientos', 'Tratamientos')], ['constantes', 'Constantes', constantes]];
-        const apartados = el('div', { className: 'apartados' }, ...APARTADOS.map(([id, nombre, pagina]) =>
-            el('button', { type: 'button', html: `${ICONOS[id]}<span>${nombre}</span>`, onclick: () => ir(pagina) })));
+        const e = partida();
+        const APARTADOS = [
+            !e && ['sintomas', '¿Qué puede ser?', 'Marca síntomas y te digo qué encaja', sintomas],
+            ['enfermedades', 'Enfermedades', 'Cómo es cada una y qué se hace', enfermedades],
+            ['pruebas', 'Pruebas', 'Cuándo se pide cada una', () => acciones('pruebas', 'Pruebas', 'Toca una para ver cuándo se pide.')],
+            ['tratamientos', 'Tratamientos', 'Cuándo se da cada uno', () => acciones('tratamientos', 'Tratamientos', 'Toca uno para ver cuándo se da.')],
+            ['constantes', 'Constantes', 'Lo normal de pulso, tensión, oxígeno…', constantes]].filter(Boolean);
+        const apartados = el('div', { className: 'lista' }, ...APARTADOS.map(([id, nombre, para, pagina]) =>
+            el('button', { type: 'button', className: 'accion rama apartado', onclick: () => ir(pagina) }, el('i', { html: ICONOS[id] }), el('span', {}, el('b', { textContent: nombre }), el('small', { textContent: para })))));
         const salen = el('div', { 'aria-live': 'polite' });
         const campo = el('input', { type: 'search', className: 'campo', placeholder: 'Busca: fiebre, anemia, ibuprofeno…', 'aria-label': 'Buscar en el manual', autocomplete: 'off', spellcheck: false, value: busca, oninput: () => { busca = campo.value; mirar(); } });
         const mirar = () => {
@@ -66,8 +78,20 @@ export function libro({ el, abrirHoja, hoja, historia, partida }) {
             apartados.hidden = !!hay;
             salen.replaceChildren(...(hay ? [hay.length ? lista(...hay) : el('p', { className: 'resultado', textContent: 'No sale nada con eso. Prueba con una palabra más corta.' })] : []));
         };
-        pintar('Manual', nota && el('p', { className: 'duda', textContent: nota }), campo, apartados, salen);
+        pintar('Manual', ...(e ? [paciente(e), el('h4', { textContent: 'Buscar en tus apuntes' })] : []), campo, salen, apartados);
         mirar();
+    }
+
+    /** Lo que se sabe de quien está en la camilla, apuntado solo. */
+    function paciente(e) {
+        const s = descubierto(e), l = s.length ? posibles(s, e.caso.diagnosticos) : [], duda = siguientePista(l, s);
+        const encajan = l.filter((x) => x.pega !== 'no').slice(0, 3);
+        return el('section', { className: 'tu-paciente' },
+            el('h4', { textContent: `Lo que sabes de ${e.caso.nombre}` }),
+            s.length ? fichas(s) : el('p', { textContent: 'Todavía nada. Pregunta, explora o pide una prueba: se apunta solo, y aquí verás qué puede ser.' }),
+            ...(encajan.length ? [el('h4', { textContent: 'Qué puede ser' }), el('p', { className: 'tiempo', textContent: 'De más a menos probable. Toca una para leer cómo es y qué se hace.' }), el('div', { className: 'posibles' }, ...encajan.map(encaja))] : []),
+            duda.length > 0 && el('div', { className: 'duda' }, el('b', { textContent: 'Para salir de dudas, mira si tiene:' }), fichas(duda)),
+            e.registro.length > 0 && boton('Ver todo lo que has hecho', historia, 'claro'));
     }
 
     /** Filas con lo que encaja, o null si aún no se ha escrito nada. */
@@ -85,19 +109,21 @@ export function libro({ el, abrirHoja, hoja, historia, partida }) {
 
     // ─── Enfermedades ───
 
-    const zonas = () => pintar('Enfermedades', lista(...[...new Set(ENFERMEDADES.map((x) => x.zona))].map((z) => fila(z, () => ir(() => zona(z))))));
-    const zona = (z) => pintar(z, lista(...ENFERMEDADES.filter((x) => x.zona === z && x.como).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map((x) => fila(x.nombre, () => ir(() => pagina(x.id))))));
+    const enfermedades = () => pintar('Enfermedades',
+        el('p', { textContent: 'Abre una zona y toca una para ver cómo es y qué se hace.' }),
+        ...[...new Set(ENFERMEDADES.map((x) => x.zona))].map((z) => grupo(z, lista(...ENFERMEDADES.filter((x) => x.zona === z && x.como)
+            .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map((x) => fila(x.nombre, () => ir(() => pagina(x.id))))))));
 
     function pagina(id, nombre) {
         const x = enfermedad(id);
         const trozo = (t, texto) => (texto ? [el('h4', { textContent: t }), el('p', { textContent: texto })] : []);
-        const fichas = (t, pesos, clase) => { const l = Object.keys(pesos).sort((a, b) => pesos[b] - pesos[a]).slice(0, 6); return l.length ? [el('h4', { textContent: t }), el('div', { className: `fichas ${clase}` }, ...l.map(ficha))] : []; };
+        const lo = (t, pesos, clase) => { const l = Object.keys(pesos).sort((a, b) => pesos[b] - pesos[a]).slice(0, 6); return l.length ? [el('h4', { textContent: t }), el('div', { className: `fichas ${clase}` }, ...l.map(ficha))] : []; };
         pintar(nombre || x.nombre,
             ...trozo('Cómo suele ser', x.como),
             ...trozo('Qué se hace', x.hacer),
             x.ojo && el('p', { className: 'ojo' }, el('b', { textContent: 'Ojo. ' }), x.ojo),
-            el('details', { className: 'grupo' }, el('summary', {}, el('span', { textContent: 'Síntomas a favor y en contra' })), el('div', {}, ...fichas('Apunta a esto', x.si, 'si'), ...fichas('Lo hace raro', x.no, 'no'))),
-            el('a', { className: 'enlace', href: buscarEnMSD(x.nombre), target: '_blank', rel: 'noopener', textContent: 'Buscarlo en el Manual MSD' }));
+            ...lo('Suele tener', x.si, 'si'), ...lo('Si tiene esto, piensa en otra cosa', x.no, 'no'),
+            el('a', { className: 'enlace', href: buscarEnMSD(x.nombre), target: '_blank', rel: 'noopener', textContent: 'Leer más en el Manual MSD' }));
     }
 
     /** Un síntoma suelto: en qué enfermedades pesa más. */
@@ -108,60 +134,49 @@ export function libro({ el, abrirHoja, hoja, historia, partida }) {
 
     // ─── ¿Qué puede ser? Marcar síntomas a mano ───
 
+    /** Lo que encaja va arriba, siempre a la vista, y cambia con cada marca. */
     function sintomas() {
-        const s = [...marcas()];
-        const l = s.length ? posibles(s, opciones()).filter((x) => x.puntos > 1).slice(0, 3) : [];
-        pintar('¿Qué puede ser?',
-            !s.length && el('p', { textContent: 'Elige una zona y marca lo que sepas del paciente.' }),
-            s.length > 0 && el('div', { className: 'fichas' }, ...s.map((h) => el('button', { type: 'button', className: 'ficha quitar', 'aria-label': `Quitar ${NOMBRE[h]}`, textContent: NOMBRE[h], onclick: () => { marcas().delete(h); sintomas(); } }))),
-            l.length > 0 && el('div', { className: 'posibles' }, ...l.map((x) => encaja(x, false))),
-            lista(...HALLAZGOS.map((g) => { const n = g.lista.filter((h) => s.includes(h.id)).length; return fila(g.nombre, () => ir(() => marcar(g)), n ? `${n} marcado${n === 1 ? '' : 's'}` : ''); })));
+        const sale = el('div', { className: 'encajan', 'aria-live': 'polite' });
+        const mirar = () => {
+            const l = marcas.size ? posibles([...marcas], opciones()).filter((x) => x.puntos > 1).slice(0, 3) : [];
+            sale.replaceChildren(...(l.length
+                ? [el('b', { textContent: 'Lo que más encaja' }), el('div', { className: 'fichas' }, ...l.map((x) => el('button', { type: 'button', className: 'ficha', textContent: x.nombre, onclick: () => ir(() => pagina(x.id)) }))), el('button', { type: 'button', className: 'enlace-libro', textContent: 'Quitar las marcas', onclick: () => { marcas.clear(); sintomas(); } })]
+                : [el('b', { textContent: marcas.size ? 'Con eso aún no se sabe. Marca algo más.' : 'Marca lo que tiene y aquí saldrá qué puede ser.' })]));
+        };
+        pintar('¿Qué puede ser?', sale, ...HALLAZGOS.map((g) => {
+            const cuantos = () => g.lista.filter((h) => marcas.has(h.id)).length;
+            const caja = grupo(g.nombre, el('div', { className: 'fichas' }, ...g.lista.map((h) => el('label', { className: 'ficha elegir' },
+                el('input', { type: 'checkbox', checked: marcas.has(h.id), onchange: (ev) => {
+                    marcas[ev.target.checked ? 'add' : 'delete'](h.id);
+                    const n = caja.querySelector('summary b');
+                    n.textContent = cuantos() || '';
+                    n.hidden = !cuantos();
+                    mirar();
+                } }),
+                el('span', { textContent: h.nombre })))), cuantos());
+            return caja;
+        }));
+        mirar();
     }
-    const marcar = (g) => pintar(g.nombre,
-        el('div', { className: 'fichas' }, ...g.lista.map((h) => el('label', { className: 'ficha elegir' },
-            el('input', { type: 'checkbox', checked: marcas().has(h.id), onchange: (ev) => marcas()[ev.target.checked ? 'add' : 'delete'](h.id) }),
-            el('span', { textContent: h.nombre })))),
-        boton('Ver qué puede ser', volver));
 
     // ─── Pruebas, tratamientos y constantes ───
 
     const TEXTOS = { pruebas: PRUEBAS, tratamientos: TRATAMIENTOS };
-    const grupos = (tipo, titulo) => pintar(titulo, lista(...[...new Set(CATALOGO[tipo].map((a) => a.grupo))].map((g) => fila(g, () => ir(() => grupo(tipo, g))))));
-    const grupo = (tipo, g) => pintar(g, lista(...CATALOGO[tipo].filter((a) => a.grupo === g).map((a) => fila(a.nombre, () => ir(() => accion(tipo, a))))));
+    const acciones = (tipo, titulo, para) => pintar(titulo, el('p', { textContent: para }),
+        ...[...new Set(CATALOGO[tipo].map((a) => a.grupo))].map((g) => grupo(g, lista(...CATALOGO[tipo].filter((a) => a.grupo === g).map((a) => fila(a.nombre, () => ir(() => accion(tipo, a))))))));
     function accion(tipo, a) {
         const [cuando, ojo] = TEXTOS[tipo][a.id];
-        pintar(a.nombre, el('h4', { textContent: 'Cuándo' }), el('p', { textContent: cuando }), ojo && el('p', { className: 'ojo' }, el('b', { textContent: 'Ojo. ' }), ojo));
+        pintar(a.nombre, el('h4', { textContent: tipo === 'pruebas' ? 'Cuándo se pide' : 'Cuándo se da' }), el('p', { textContent: cuando }), ojo && el('p', { className: 'ojo' }, el('b', { textContent: 'Ojo. ' }), ojo));
     }
     const constantes = () => pintar('Constantes',
         el('p', { textContent: 'Lo normal en alguien adulto y en reposo.' }),
         el('dl', { className: 'cuando' }, ...CONSTANTES.map(([n, v, t]) => el('div', {}, el('dt', { textContent: `${n}: ${v}` }), el('dd', { textContent: t })))),
         el('p', { className: 'aviso-juego', textContent: 'Es un juego para repasar. No sirve para tratar a nadie de verdad.' }));
 
-    // ─── La libreta ───
-
-    function libreta() {
-        const e = partida(), s = descubierto(e);
-        const l = s.length ? posibles(s, e.caso.diagnosticos) : [];
-        const duda = siguientePista(l, s);
-        camino = [libreta];
-        abrirHoja(
-            el('div', { className: 'libro libreta' },
-                cabeza(`${e.caso.nombre}, ${e.caso.edad} ${e.caso.edad === 1 ? 'año' : 'años'}`),
-                el('h4', { textContent: 'Lo que has visto' }),
-                s.length ? el('div', { className: 'fichas' }, ...s.map(ficha)) : el('p', { textContent: 'Todavía nada. Pregunta, explora o pide una prueba.' }),
-                ...(l.length ? [el('h4', { textContent: 'Qué podría ser' }), el('div', { className: 'posibles' }, ...l.map((x, i) => encaja(x, i < 2)))] : []),
-                duda.length > 0 && el('div', { className: 'duda' }, el('b', { textContent: 'Para salir de dudas, mira si tiene:' }), el('div', { className: 'fichas' }, ...duda.map(ficha)))),
-            boton('Seguir', () => hoja.close()),
-            e.registro.length > 0 && boton('Todo lo que has hecho', historia, 'claro')
-        );
-    }
-
-    const encaja = (x, detalle) => el('button', { type: 'button', className: `posible ${x.pega}`, onclick: () => ir(() => pagina(x.id, x.nombre)) },
+    const encaja = (x) => el('button', { type: 'button', className: `posible ${x.pega}`, onclick: () => ir(() => pagina(x.id, x.nombre)) },
         el('b', { textContent: x.nombre }), el('small', { textContent: PEGA[x.pega] }),
         el('i', { className: 'barrita', style: `--v:${Math.round(x.encaja * 100)}%` }),
-        detalle && (x.favor.length > 0 || x.contra.length > 0) && el('span', { textContent: [
-            x.favor.length && `A favor: ${nombres(x.favor.slice(0, 4)).join(', ').toLowerCase()}.`,
-            x.contra.length && `En contra: ${nombres(x.contra.slice(0, 3)).join(', ').toLowerCase()}.`].filter(Boolean).join(' ') }));
+        x.favor.length > 0 && el('span', { textContent: `Porque tiene: ${nombres(x.favor.slice(0, 3)).join(', ').toLowerCase()}.` }));
 
     /** Lo que más separa a las dos primeras y aún no se ha mirado. */
     function siguientePista(l, s) {
@@ -176,8 +191,8 @@ export function libro({ el, abrirHoja, hoja, historia, partida }) {
         const e = partida();
         if (!e) return null;
         const l = posibles(descubierto(e), e.caso.diagnosticos).filter((x) => x.pega === 'mucho' || x.pega === 'algo').slice(0, 2);
-        return e.registro.length && l.length ? `Podría ser: ${l.map((x) => x.nombre.toLowerCase()).join(' o ')}.` : 'Tu libreta va apuntando lo que descubras.';
+        return e.registro.length && l.length ? `Podría ser: ${l.map((x) => x.nombre.toLowerCase()).join(' o ')}.` : 'Toca para ver lo que sabes y qué puede ser.';
     }
 
-    return { abrir, libreta, resumen };
+    return { abrir, resumen };
 }

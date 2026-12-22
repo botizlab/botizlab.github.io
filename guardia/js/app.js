@@ -177,7 +177,7 @@ function presentar(todo = false) {
             { texto: `Hola${cuenta?.nombre || muestra ? `, ${cuenta?.nombre || muestra}` : ''}. Soy Ñeki, enfermera de urgencias. Esta es tu sala, y te la enseño en un momento.` },
             { que: $('btnMedico'), texto: 'En el armario cambias tu aspecto: el pelo, la bata, los gorros. En el espejo ves cómo te queda.' },
             { que: $('btnLlamar'), texto: 'Si te atascas con algún paciente, llama por teléfono. Vendrá el doctor Botiz a ayudarte, para que no se te muera el paciente. ¡Aunque sé que no necesitas ayuda! :)' },
-            { que: $('btnLibro'), texto: 'Este es tu manual. Aquí tienes todos tus apuntes del año para no cagarla, aunque sé que lo harás perfecto. El teléfono y el manual estarán también en la consulta.' }]),
+            { que: $('btnLibro'), texto: 'Este es tu manual. Aquí tienes todos tus apuntes del año para no cagarla, aunque sé que lo harás perfecto. El teléfono y el manual estarán también en la consulta, y allí el manual te dirá qué puede tener el paciente.' }]),
         ...(facil || vista(SALA_AVANZADA) ? [] : [
             { que: $('btnPacientes'), texto: `Aquí está el ${mesaCon() === 'movil' ? 'móvil' : 'ordenador'}: todo médico cualificado necesita uno. En él verás a tus pacientes y tu clínica, y también podrás comprar el material médico que te haga falta.` },
             { que: $('btnMedico').lastElementChild, texto: 'Se compran con tiritas, que ganas curando. También valen para la ropa del armario.' },
@@ -330,7 +330,7 @@ function pintarGuia() {
 
 const manual = libro({ el, abrirHoja, hoja, historia: verHistoria, partida: () => (e && !e.fin ? e : null) });
 
-/** La franja de la libreta: lo que podría ser, según lo que se ha visto. */
+/** La franja del manual: lo que podría ser, según lo que se ha visto. */
 function pintarLibro() {
     const r = e && !e.fin ? manual.resumen() : null;
     $('tira').hidden = !r || !!paso();
@@ -340,11 +340,6 @@ function abrirLibro(donde) {
     if (ocupado || charlando) return;
     sonido.efecto('toque');
     manual.abrir(donde);
-}
-function abrirLibreta() {
-    if (ocupado || charlando) return;
-    sonido.efecto('toque');
-    manual.libreta();
 }
 /** Si te atascas: el doctor Botiz dice cuál es el siguiente paso, y cada pista baja la nota. */
 function llamar() {
@@ -383,11 +378,11 @@ async function dicePista(p) {
 }
 $('librito').innerHTML = muebles.manual();
 $('telefono').innerHTML = muebles.telefono();
-$('tira').firstElementChild.innerHTML = muebles.libreta();
+$('tira').firstElementChild.innerHTML = muebles.manual();
 $('librito').addEventListener('click', (ev) => { ev.stopPropagation(); abrirLibro(); });
 $('telefono').addEventListener('click', (ev) => { ev.stopPropagation(); llamar(); });
 $('guiaVale').addEventListener('click', () => { sonido.efecto('toque'); e.vistos.add('telefono'); pintarBandeja(); });
-$('tira').addEventListener('click', () => abrirLibreta());
+$('tira').addEventListener('click', () => abrirLibro());
 $('btnLibro').addEventListener('click', () => abrirLibro());
 $('monitor').addEventListener('click', () => abrirLibro('constantes'));
 $('monitor').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') abrirLibro('constantes'); });

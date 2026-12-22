@@ -114,6 +114,8 @@ export async function registrar(email, clave, nombre, usuario, volverA) {
         options: { data: { display_name: nombre || null, username: usuario || null }, ...(volverA && { emailRedirectTo: volverA }) }
     });
     if (error) throw new Error(traducir(error.message));
+    // Si el correo ya tiene cuenta, Supabase no da error ni manda nada: contesta sin identidades
+    if (!data.session && data.user?.identities?.length === 0) throw new Error(traducir('already registered'));
     // Con la verificación por correo activada no hay sesión hasta confirmar
     return { sesion: data.session, hayQueConfirmar: !data.session };
 }
@@ -170,6 +172,7 @@ function traducir(msg) {
     const m = String(msg || '').toLowerCase();
     if (m.includes('invalid login')) return 'Ese correo o esa contraseña no son correctos.';
     if (m.includes('email not confirmed')) return 'Te falta confirmar el correo. Mira tu bandeja de entrada, y la carpeta de spam.';
+    if (m.includes('error sending')) return 'Ahora mismo no podemos mandar correos. Prueba más tarde.';
     if (m.includes('already registered') || m.includes('already been registered')) return 'Ya hay una cuenta con ese correo. Inicia sesión.';
     if (m.includes('password') && m.includes('at least')) return 'La contraseña necesita al menos 6 caracteres.';
     if (m.includes('database error saving new user')) return 'Ese nombre de usuario ya está cogido. Prueba con otro.';

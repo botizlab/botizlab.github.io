@@ -8,7 +8,7 @@
 import {
     sesion, entrar, registrar, salir, recuperar,
     perfil, guardarPerfil, comoTeLlamas, confirmar
-} from '../js/cuenta.js?v=15';
+} from '../js/cuenta.js?v=25';
 
 const $ = (id) => document.getElementById(id);
 const EMOJIS = ['💪', '🏋️', '🔥', '⚡', '🏃', '🥇', '🧠', '🦍', '🐺', '🚀', '🎯', '🥋'];
@@ -171,7 +171,7 @@ $('btnOlvide').addEventListener('click', async () => {
 async function pintarPerfil(p) {
     $('nombreGrande').textContent = comoTeLlamas(p);
     $('usuarioChico').textContent = p.username ? '@' + p.username : 'Sin nombre de usuario';
-    $('correo').textContent = p.email || '';
+    $('correo').textContent = /@guardia\.example$/.test(p.email) ? 'Sin correo' : p.email || '';
     $('emoji').textContent = p.avatar_emoji || '💪';
     $('desde').textContent = p.created_at
         ? new Date(p.created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })

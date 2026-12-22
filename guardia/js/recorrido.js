@@ -3,6 +3,7 @@
  *
  * Van por familias: uno con guía y después dos parecidos, sin ayuda. En las
  * cuentas que traen sus propios pacientes se alternan: uno suyo, uno de todos.
+ * Nadie repite mientras quede gente por conocer.
  * Las máquinas se compran (tienda.js), y quien necesite una que aún no hay no
  * viene hasta que esté. En el modo sencillo no hay compras: lo que pide cada
  * paciente aparece cuando llega.
@@ -13,7 +14,7 @@ export const progresoNuevo = () => ({
     reputacion: 0,
     mejores: {},       // id del caso → mejor puntuación
     resueltos: [],     // los que ya han salido bien
-    pendientes: [],    // saltados o fallados: volverán
+    pendientes: [],    // saltados o fallados: solo vuelven cuando no queda nadie nuevo
     modo: '',          // 'sencillo' o 'avanzado'. Solo lo eligen las cuentas con pacientes propios
     guiados: [],       // casos cuya guía ya se ha usado, y lo que Ñeki ha enseñado de la sala
     equipo: [],        // máquinas instaladas
@@ -38,8 +39,6 @@ export const progresoNuevo = () => ({
 });
 
 const VISITAS = 60;
-/** Un paciente que no salió bien vuelve después de ver a otros tres. */
-const VUELVE_TRAS = 3;
 
 /** De cero. Se quedan el médico y su ropa, que no son progreso. */
 export const reiniciado = (p, ahora = Date.now()) => ({ ...progresoNuevo(), medico: p.medico, modo: p.modo || '', regalos: [...new Set([...(p.regalos || []), ...(p.ropa || [])])], reinicio: Math.max(ahora, (p.reinicio || 0) + 1) });
@@ -124,33 +123,36 @@ export function cola(p, casos, propios = []) {
     return todos;
 }
 
-/** Un regreso espera a que la primera visita saliera bien, y el último de los suyos, a los demás. */
-const leToca = (p, c, casos) => (!c.vuelve || p.resueltos.includes(c.vuelve))
-    && (!c.ultimo || !casos.some((x) => x.propio && !x.ultimo && !x.vuelve && !p.resueltos.includes(x.id)));
+/** ¿Ya ha pasado por aquí, saliera como saliera? */
+const visto = (p, id) => p.resueltos.includes(id) || p.pendientes.includes(id);
+
+/** Un regreso espera a conocer a todos los suyos, y el último de ellos, a los demás. */
+const leToca = (p, c, casos) => (!c.vuelve || (visto(p, c.vuelve) && !casos.some((x) => x.propio && !x.vuelve && !visto(p, x.id))))
+    && (!c.ultimo || !casos.some((x) => x.propio && !x.ultimo && !x.vuelve && !visto(p, x.id)));
 
 /** Los que quedan por curar y ya podrían llegar, si hubiera con qué atenderlos. */
 export const porCurar = (p, casos) => casos.filter((c) => !p.resueltos.includes(c.id) && leToca(p, c, casos));
 
 export const sencillo = (p) => p.modo === 'sencillo';
 
-/** ¿Se puede usar esta máquina? En el modo sencillo, las de los pacientes que ya han venido y las de quien se atiende. */
-export const hay = (p, m, casos, caso) => p.equipo.includes(m) || (sencillo(p) && casos.some((c) => (c === caso || p.resueltos.includes(c.id) || p.pendientes.includes(c.id)) && necesita(c).includes(m)));
+/** ¿Se puede usar esta máquina? Con un paciente propio, las que pida. En el modo sencillo, las de los que ya han venido y las de quien se atiende. */
+export const hay = (p, m, casos, caso) => p.equipo.includes(m) || (!!caso?.propio && necesita(caso).includes(m)) || (sencillo(p) && casos.some((c) => (c === caso || p.resueltos.includes(c.id) || p.pendientes.includes(c.id)) && necesita(c).includes(m)));
 
-/** Lo que falta en la clínica para poder atenderlo. */
-export const leFalta = (p, caso) => (sencillo(p) ? [] : necesita(caso)).filter((m) => !p.equipo.includes(m));
+/** Lo que falta en la clínica para poder atenderlo. Los propios no esperan a que se compre nada. */
+export const leFalta = (p, caso) => (sencillo(p) || caso.propio ? [] : necesita(caso)).filter((m) => !p.equipo.includes(m));
 
-/** Cuánta gente ha pasado desde la última vez que se vio a este paciente. */
-function desde(p, id) {
-    const i = p.visitas.map((v) => v[0]).lastIndexOf(id);
-    return i < 0 ? Infinity : new Set(p.visitas.slice(i + 1).map((v) => v[0])).size;
-}
-
+/**
+ * Quién llega ahora. Después de uno suyo, uno de los demás, y al revés, aunque
+ * se haya empezado antes de que fuera así. Quien no salió bien no vuelve solo
+ * hasta que no queda nadie nuevo; antes, se le puede llamar desde su ficha.
+ */
 export function siguiente(p, casos, propios = [], azar = Math.random) {
     const fila = cola(p, casos, propios);
     const todos = fila.filter((c) => leToca(p, c, fila) && !leFalta(p, c).length);
     const falta = (c) => !p.resueltos.includes(c.id);
-    const pendiente = (c) => falta(c) && p.pendientes.includes(c.id);
-    const nuevo = todos.find((c) => pendiente(c) && desde(p, c.id) >= VUELVE_TRAS) || todos.find((c) => falta(c) && !pendiente(c))
+    const nuevos = todos.filter((c) => !visto(p, c.id)), suyo = (c) => propios.some((x) => x.id === c.id);
+    const tocaSuyo = p.visitas.length > 0 && !propios.some((x) => x.id === p.ultimo);
+    const nuevo = nuevos.find((c) => suyo(c) === tocaSuyo) || nuevos[0]
         || todos.find((c) => falta(c) && c.id !== p.ultimo) || todos.find(falta);
     if (nuevo) return nuevo;
     // Nadie nuevo: sigue habiendo guardia, empezando por quien peor quedó

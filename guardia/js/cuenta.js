@@ -57,7 +57,7 @@ const paqueteDe = (id) => `guardia.paquete.${id}`;
 const texto = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x));
 
 /** El módulo de cuentas de la web. Trae el SDK, así que solo si hace falta. */
-const web = () => import('../../js/cuenta.js?v=25');
+const web = () => import('../../js/cuenta.js?v=26');
 
 // ═══════════════════ Abrir y cerrar ═══════════════════
 

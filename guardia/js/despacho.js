@@ -167,7 +167,7 @@ export function despacho({ el, abrirHoja, hoja, progreso, casos, proximo, atende
             el('label', { htmlFor: 'mis-notas', className: 'rotulo', textContent: 'Tus notas' }), notas,
             visitas.length > 0 && el('h4', { textContent: 'Visitas' }),
             visitas.length > 0 && el('ul', { className: 'visitas' }, ...visitas.slice(0, 6).map(([, pts, fin, t]) => el('li', {}, el('time', { textContent: new Date(t).toLocaleDateString('es', { day: 'numeric', month: 'short' }) }), el('span', { textContent: COMO_FUE[fin] || '' }), el('b', { textContent: fin === 'cerrado' ? sobreDiez(pts) : '—' })))),
-            boton(curado ? 'Atenderlo otra vez' : 'Atender ahora', () => { hoja.close(); atender(c); }),
+            boton(curado ? 'Atender otra vez' : 'Atender ahora', () => { hoja.close(); atender(c); }),
             boton('Volver', () => ordenador(), 'claro')
         );
     }

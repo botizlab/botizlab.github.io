@@ -260,7 +260,7 @@
   <script type="module">
     // La cuenta va aparte y en módulo: solo se descarga el SDK de Supabase si
     // hace falta, y la portada no espera por ello para pintarse.
-    import { montarBoton, perfil, comoTeLlamas, sesion } from './js/cuenta.js?v=16';
+    import { montarBoton, perfil, comoTeLlamas, sesion } from './js/cuenta.js?v=26';
     import { montarCorredor } from './js/corredor.js?v=16';
 
     montarCorredor('.nav-inner');
@@ -278,7 +278,8 @@
       if (!p) return;
       const form = document.getElementById('formContacto');
       if (!form.nombre.value) form.nombre.value = comoTeLlamas(p);
-      if (!form.email.value) form.email.value = p.email || '';
+      // Quien se registró solo con usuario lleva un correo inventado: ahí no llega nada
+      if (!form.email.value && !/@guardia\.example$/.test(p.email || '')) form.email.value = p.email || '';
     });
   </script>
 </body>

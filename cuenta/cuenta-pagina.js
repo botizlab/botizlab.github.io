@@ -6,9 +6,9 @@
  */
 
 import {
-    sesion, entrar, registrar, salir, recuperar,
+    sesion, entrarConUsuario, registrar, salir, recuperar,
     perfil, guardarPerfil, comoTeLlamas, confirmar
-} from '../js/cuenta.js?v=25';
+} from '../js/cuenta.js?v=26';
 
 const $ = (id) => document.getElementById(id);
 const EMOJIS = ['💪', '🏋️', '🔥', '⚡', '🏃', '🥇', '🧠', '🦍', '🐺', '🚀', '🎯', '🥋'];
@@ -33,7 +33,9 @@ const REGLAS = {
     usuario: (v) => (!v ? null
         : !USUARIO.test(v.toLowerCase()) ? 'Entre 3 y 24 caracteres: letras, números, punto o guion bajo.'
         : null),
-    email: (v) => (!v ? 'Hace falta tu correo.'
+    // Para entrar vale también el usuario: hay cuentas que no tienen correo
+    email: (v) => (!v ? (modo === 'registro' ? 'Hace falta tu correo.' : 'Escribe tu usuario o tu correo.')
+        : modo === 'entrar' && !v.includes('@') ? null
         : !CORREO.test(v) ? 'Eso no parece un correo.'
         : null),
     clave: (v) => (!v ? 'Hace falta la contraseña.'
@@ -65,6 +67,9 @@ function aplicarModo() {
         : 'Si ya tienes cuenta de BotizLab, inicia sesión.';
     $('cambiarTexto').textContent = registro ? '¿Ya tienes cuenta?' : '¿No tienes cuenta?';
     $('btnCambiar').textContent = registro ? 'Iniciar sesión' : 'Crear una';
+    $('queCorreo').textContent = registro ? 'Correo' : 'Usuario o correo';
+    formAcceso.elements.email.type = registro ? 'email' : 'text';
+    formAcceso.elements.email.setAttribute('autocomplete', registro ? 'email' : 'username');
     formAcceso.elements.clave.setAttribute('autocomplete', registro ? 'new-password' : 'current-password');
     document.querySelectorAll('[data-modo]').forEach((o) =>
         o.setAttribute('aria-selected', String(o.dataset.modo === modo)));
@@ -134,7 +139,7 @@ formAcceso.addEventListener('submit', async (e) => {
                 return;
             }
         } else {
-            await entrar(datos.email.value, datos.clave.value);
+            await entrarConUsuario(datos.email.value, datos.clave.value);
         }
         datos.clave.value = '';
         await pintarSegunSesion();
@@ -153,8 +158,8 @@ formAcceso.elements.acepto?.addEventListener('change', (ev) => {
 
 $('btnOlvide').addEventListener('click', async () => {
     const email = formAcceso.elements.email.value.trim();
-    if (!revisar(formAcceso.elements.email, 'e-email', REGLAS.email)) {
-        decir($('avisoAcceso'), 'Escribe tu correo arriba y vuelve a darle.', 'mal');
+    if (!CORREO.test(email)) {
+        decir($('avisoAcceso'), 'Escribe tu correo arriba y vuelve a darle. Las cuentas sin correo no se pueden recuperar.', 'mal');
         formAcceso.elements.email.focus();
         return;
     }
@@ -273,8 +278,10 @@ $('btnSalir').addEventListener('click', async () => {
 // ═══════════════════ Qué se enseña ═══════════════════
 
 async function pintarSegunSesion() {
+    let s = null;
+    try { s = await sesion(); }
+    catch { decir($('avisoAcceso'), 'No hay conexión con el servidor. Prueba otra vez en un momento.', 'mal'); }
     $('cargando').hidden = true;
-    const s = await sesion();
     // La tarjeta de acceso se centra en vertical; el perfil no, que es largo
     document.body.classList.toggle('centrado', !s);
     if (!s) {

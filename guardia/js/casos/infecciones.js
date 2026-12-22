@@ -215,7 +215,7 @@ const vppb = nuevo({
     X: {
         neuro: ['Habla, cara, fuerza y coordinación normales. Camina recto.', 'neuro', 'neuro-ok'],
         posicional: ['Al tumbarle con la cabeza a la derecha, los ojos se disparan en círculos. A los veinte segundos, paran.', 'posicional', 'dix gira'],
-        garganta: 'Oídos normales.', tension: ['Igual tumbado que de pie.', reg('tension', 0, 'Tensión tumbado y de pie: descarta la otra causa habitual de mareo.'), 'tension-ok']
+        garganta: 'Oídos normales.', tension: ['La misma en la camilla que de pie.', reg('tension', 0, 'Tensión tumbado y de pie: descarta la otra causa habitual de mareo.'), 'tension-ok']
     },
     L: {
         glucemia: ['98 mg/dl.', reg('glucemia', 0, 'Glucemia: rápida y razonable en un mareo.'), 'azucar-ok', { imagen: { tipo: 'glucometro', valor: 98 } }],

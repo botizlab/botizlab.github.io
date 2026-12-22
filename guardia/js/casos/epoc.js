@@ -58,7 +58,7 @@ export default caso({
         oxigeno: { vida: -14, hechos: ['oxigeno'], texto: 'Sube a 97 %. Parece que mejora, hasta que deja de contestar: respira cada vez menos.', nota: mal('mucho-oxigeno', 130, 'Oxígeno a tope en una EPOC que retiene CO₂: se adormila y deja de respirar. El objetivo es 88-92 %.') },
         salbutamol: { vida: 5, hechos: ['abierto'], texto: 'Nebulizado con aire, y con el oxígeno controlado aparte. Afloja un poco.', nota: bien('salbutamol') },
         ipratropio: { vida: 3, hechos: ['abierto'], texto: 'Junto con el salbutamol. Entra algo más de aire.', nota: bien('ipratropio') },
-        corticoide: { vida: 4, hechos: ['via'], texto: 'Cinco días de corticoide acortan la recaída. Por boca también vale si traga bien.', nota: bien('corticoide') },
+        corticoide: { vida: 4, hechos: ['via'], texto: 'Cinco días de corticoide aceleran la recuperación. Por boca también vale si traga bien.', nota: bien('corticoide') },
         antibiotico: { vida: 2, hechos: ['via', 'antibiotico'], texto: 'Con el moco verde, más cantidad y más ahogo, está indicado.', nota: bien('antibiotico') },
         amoxicilina: { hechos: ['antibiotico'], texto: 'Con el moco verde, más cantidad y más ahogo, está indicado.', nota: bien('antibiotico') },
         vni: [

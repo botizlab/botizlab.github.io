@@ -430,7 +430,7 @@ function arrancar() {
 function parar() { cancelAnimationFrame(cuadro); cuadro = 0; }
 
 function latir(ahora) {
-    const dt = Math.min(0.05, (ahora - antes) / 1000);
+    const dt = Math.min(0.05, Math.max(0, ahora - antes) / 1000);
     antes = ahora;
     reloj += dt;
     if (reloj >= toma) { toma = reloj + 0.8; pintarMonitor(); }
@@ -973,7 +973,7 @@ function contar(p) {
     if (quieto()) return sonido.efecto(p.estrellas >= 2 ? 'bien' : 'mal');
     const t0 = performance.now(), dura = 1100;
     const paso = (t) => {
-        const f = Math.min(1, (t - t0) / dura);
+        const f = Math.min(1, Math.max(0, t - t0) / dura);   // el primer cuadro puede ir con la hora de antes
         caja.textContent = `${Math.round(p.puntos * (1 - (1 - f) ** 3))} puntos`;
         if (f < 1 && caja.isConnected) requestAnimationFrame(paso);
     };

@@ -20,13 +20,17 @@ const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
 
 let cliente = null;
 
-/** El SDK solo se descarga cuando de verdad hace falta. */
-async function conectar() {
-    if (cliente) return cliente;
-    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
-    cliente = createClient(SUPABASE_URL, SUPABASE_ANON, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
-    });
+/**
+ * El SDK solo se descarga cuando de verdad hace falta. Se guarda la promesa y
+ * no el cliente: si dos partes de la página lo piden a la vez, salía uno para
+ * cada una. Si falla la descarga, la próxima vez se vuelve a intentar.
+ */
+function conectar() {
+    cliente ??= import('https://esm.sh/@supabase/supabase-js@2')
+        .then(({ createClient }) => createClient(SUPABASE_URL, SUPABASE_ANON, {
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+        }))
+        .catch(() => { cliente = null; throw new Error('No hay conexión con el servidor.'); });
     return cliente;
 }
 

@@ -64,8 +64,8 @@
         </div>
 
         <label>
-          <span>Correo</span>
-          <input type="email" name="email" maxlength="120" required autocomplete="email" aria-describedby="e-email" />
+          <span id="queCorreo">Usuario o correo</span>
+          <input type="text" name="email" maxlength="120" required autocapitalize="none" spellcheck="false" autocomplete="username" aria-describedby="e-email" />
           <small class="fallo" id="e-email"></small>
         </label>
 
@@ -189,10 +189,11 @@
     </div>
   </footer>
 
-  <script type="module" src="cuenta-pagina.js?v=17"></script>
+  <script src="../js/main.js?v=16"></script>
+  <script type="module" src="cuenta-pagina.js?v=18"></script>
   <script type="module">
     import { montarCorredor } from '../js/corredor.js?v=16';
-    import { montarBoton } from '../js/cuenta.js?v=16';
+    import { montarBoton } from '../js/cuenta.js?v=26';
     montarCorredor('.nav-inner');
     montarBoton(document.getElementById('huecoCuenta'), { rutaPerfil: '/cuenta/' });
   </script>

@@ -51,3 +51,11 @@ test('sin hacer nada, solo se sabe lo del monitor; y lo normal también enseña'
     assert.deepEqual(hallazgosDe(e.caso, r), ['renal-ok']);
     assert.ok(descubierto(e).includes('renal-ok'));
 });
+
+test('a nadie se le apunta un hallazgo que no puede tener', () => {
+    const suyos = { h: ['pildora', 'embarazo', 'retraso', 'regla-abundante', 'flujo', 'cuello-utero', 'ovario', 'utero-vacio'], m: ['testiculo'] };
+    for (const c of TODOS) {
+        const tiene = Object.values(c.pistas).flat().flatMap((x) => x.split(' '));
+        for (const h of suyos[c.sexo]) assert.ok(!tiene.includes(h), `${c.id}: ${NOMBRE[h]}`);
+    }
+});

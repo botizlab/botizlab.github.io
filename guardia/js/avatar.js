@@ -227,7 +227,9 @@ export function avatar(a, est = {}, opciones = {}) {
         .map(([x, y]) => `<circle cx="${160 + x * (s / 72)}" cy="${y}" r="3.2"/>`).join('');
 
     const m = a.medico;
-    const gorro = m && Object.hasOwn(GORROS, m.gorro || '') ? GORROS[m.gorro](160 - w, 160 + w, m.pijama) : '';
+    // El gorro va con el uniforme o, sin él, suelto (el de Navidad, por ejemplo)
+    const cual = m ? m.gorro : a.gorro;
+    const gorro = Object.hasOwn(GORROS, cual || '') ? GORROS[cual](160 - w, 160 + w, m?.pijama) : '';
     const chapa = m && Object.hasOwn(CHAPAS, m.pin || '') ? `<g transform="translate(${(160 - s * 0.62 - 6).toFixed(1)} 268)">${CHAPAS[m.pin]}</g>` : '';
     const estampado = m && ESTAMPADOS.includes(m.estampado) ? `<path d="M${160 - g.cuello - 5} 194L140 296L136 410H184L180 296L${160 + g.cuello + 5} 194Z" fill="url(#est-${m.estampado})"/>` : '';
     // De paciente, la bata del hospital; de médico, pijama, bata blanca y fonendo
